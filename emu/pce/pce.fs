@@ -1,0 +1,10 @@
+\ Load from the repository root. Public words are in PCE.
+BASE @ DECIMAL
+VOCABULARY PCE ALSO PCE DEFINITIONS
+INCLUDE emu/pce/bus.fs
+INCLUDE emu/pce/cpu.fs
+INCLUDE emu/pce/opcodes.fs
+INCLUDE emu/pce/video.fs
+INCLUDE emu/pce/psg.fs
+INCLUDE emu/pce/system.fs
+PREVIOUS DEFINITIONS BASE !

@@ -1,0 +1,97 @@
+# PCENGINEemu
+
+[FORTH/Sigma](https://github.com/fukuyori/ForthSigma)で書いた、標準PC-ENGINE / HuCard向けエミュレーターの初期実装です。CPU、メモリ、映像、音声、入力をForthで処理します。Pythonはテストと自作デモROMの生成にだけ使います。
+
+現在は自作ROMの描画・スクロール・スプライト・入力・音声が動作します。市販ゲームの互換性は未確認です。実時間速度と、映像・音声の正確なタイミングは改善中です。
+
+## 起動
+
+LinuxのFORTH/Sigma **0.15.2 フル版**で動作確認しています。Sigma自体への改造や追加のネイティブモジュールは不要です。すべてのコマンドはリポジトリのルートから実行します。
+
+```sh
+# Python 3で、オリジナルの8 KiB HuCardデモを生成
+python3 tools/demo.py
+
+# ウィンドウと音声を使って起動
+sigma emu/pce/play.fs build/demo.pce
+
+# 手元の通常HuCardを読み込む
+sigma emu/pce/play.fs game.pce
+```
+
+デモでは背景がスクロールし、左右キーで四角いスプライトが動きます。Iボタンを押している間は音を消します。市販ROMやBIOSは同梱していません。
+
+| キー | 操作 |
+| --- | --- |
+| 矢印 | 方向 |
+| X / Z | I / II |
+| Tab / Enter | SELECT / RUN |
+| Esc / ウィンドウを閉じる | 終了 |
+
+音声デバイスを開けない場合はメッセージを出して無音で続行します。`--mute`でも音声出力を止められます。WAV記録はその場合も利用できます。
+
+```sh
+# ディスプレイと音声デバイスを使わず、60フレーム実行
+sigma emu/pce/play.fs --headless --frames 60 \
+  --ppm build/screen.ppm --wav build/sound.wav build/demo.pce
+
+sigma emu/pce/play.fs --help
+```
+
+`--frames N`は実行フレーム数、`--scale N`はウィンドウ倍率（1〜6、既定値2）です。ヘッドレス時はフレーム数省略で60フレーム、通常起動は終了操作まで実行します。PPMは最後の画面、WAVは実行中の48 kHz・16 bit・ステレオPCMです。
+
+## 実装範囲
+
+- HuC6280の234命令と予約NOP、BCD、Tフラグ、MPR、5種のブロック転送。
+- ROM読込と8 KiB RAM、MPRの8 KiBバンクマッピング。ROM容量は8 KiB〜1 MiBの2の累乗、および384 / 768 KiB。512バイトのコピー用ヘッダに対応。
+- 高速・低速CPUクロック、タイマー、IRQマスク・ACK、VDC IRQ。
+- VDCのレジスタ、64 KiB VRAM、読出しバッファ、自動加算、VRAM/SATB DMA。
+- 背景タイル、スクロール、パレット、スプライトのサイズ・反転・優先順位、衝突・ライン制限の基本処理。
+- 標準2ボタンパッド1台のSEL/CLR読み出し。
+- PSGの6波形チャンネル、音量・左右バランス、DDA、ノイズ、基本的なLFO。
+
+CPUの最終状態・命令サイクルは外部テスト627,508ケースで照合済みです。これはCPU単体の結果であり、ゲーム互換性やバスの全アクセス順序を保証するものではありません。
+
+## 現在の制限
+
+- 周辺機器は命令境界で進めます。長いブロック転送は一括処理されるため、その間の走査線・音声レジスタ操作のタイミングは正確ではありません。
+- DMAは即時転送です。VDCのビジー時間、VRAMアクセス競合、SATB転送完了の遅延は未再現です。
+- 標準4bpp描画が対象です。特殊なVRAMアクセスモード、正確な表示開始位置・ラッチ、VCEの白黒表示・全映像タイミングは未対応です。
+- PSGは48 kHzでサンプリングする簡易実装です。LFO・ノイズ・波形書込みの細部やアンチエイリアスは検証・改善が必要です。
+- この開発環境では、デモ60フレームのヘッドレス実行が約2.3秒です。常時約60 fpsでの実行には達していません。
+- CD-ROM²、SuperGrafx、特殊HuCardマッパー、バッテリ保存、ステート保存、マルチタップ、機器としてのゲームパッド、ZIP読込、暗号化/ビット反転ROMには未対応です。
+
+## テストと構成
+
+```sh
+make test         # Forth単体テストとCLI/自作ROM統合テスト（ネットワーク不要）
+make public-test  # 明示的に外部CPUベクトルをダウンロードし、全件照合
+```
+
+外部ベクトルの取得先、除外条件、結果は[検証記録](docs/VALIDATION.md)に記載しています。
+
+| ファイル | 役割 |
+| --- | --- |
+| `emu/pce/pce.fs` | ライブラリ入口。`PCE`語彙にロード |
+| `emu/pce/bus.fs` | HuCard読込・メモリバス |
+| `emu/pce/cpu.fs` / `opcodes.fs` | HuC6280 CPUと命令ディスパッチ |
+| `emu/pce/video.fs` | VDC/VCEと走査線描画 |
+| `emu/pce/psg.fs` | PSGとPCM生成 |
+| `emu/pce/system.fs` | クロック・タイマー・IRQ・パッド |
+| `emu/pce/play.fs` | CLI・ウィンドウ・キー・音声・画像/WAV出力 |
+| `tools/opcodes.py` | 命令ディスパッチの生成元 |
+| `tools/demo.py` | オリジナルのデモROMを組み立てるツール |
+
+```forth
+INCLUDE emu/pce/pce.fs
+ALSO PCE
+S" build/demo.pce" LOAD-ROM RESET
+RUN-FRAME
+0 PCM-SIZE !       \ 次のフレームの前にPCMを消費または破棄
+```
+
+`MACHINE-STEP`で1命令または割込みを実行し、`BUTTONS`のbit 0〜7でI・II・SELECT・RUN・上・右・下・左の押下を指定できます。`FRAME-RGB`は1画素4バイトのRGB、ストライドは`MAX-W * 4`。`PCM-DATA`はステレオ16 bit little endian、`PCM-SIZE`はバイト数です。`RESET`は読み込んだROMを維持して本体を初期化します。
+
+計画は[docs/PLAN.md](docs/PLAN.md)、タスクはtque **#1867「PC Engine」配下 #1881〜#1894**で管理しています。
+
+MIT License。参照資料は[docs/SOURCES.md](docs/SOURCES.md)を参照してください。

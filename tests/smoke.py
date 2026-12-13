@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""CLI, cartridge loader and original ROM end-to-end checks (standard library only)."""
+from pathlib import Path
+import hashlib
+import os
+import struct
+import subprocess
+import sys
+import tempfile
+import wave
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+from demo import make_demo
+SIGMA=os.environ.get('SIGMA','sigma')
+checks=0
+
+def check(flag,message):
+    global checks
+    checks+=1
+    if not flag: raise AssertionError(message)
+def run(args,good=True):
+    r=subprocess.run([SIGMA,'emu/pce/play.fs',*map(str,args)],cwd=ROOT,capture_output=True,text=True,timeout=30)
+    check((r.returncode==0)==good,(args,r.stdout,r.stderr))
+    return r
+
+def capture(folder,rom,tag):
+    ppm=folder/(tag+'.ppm'); wav=folder/(tag+'.wav')
+    r=run(['--headless','--frames','5','--ppm',ppm,'--wav',wav,rom])
+    check('Frames: 5' in r.stdout,'frame limit')
+    raw=ppm.read_bytes(); magic,size,maxval,pixels=raw.split(b'\n',3)
+    check((magic,size,maxval)==(b'P6',b'256 240',b'255'),'PPM header')
+    check(len(pixels)==256*240*3,'PPM size')
+    colors=set(zip(*[iter(pixels)]*3))
+    check(len(colors)>=8,'rendered tile palettes')
+    # A red frame and white interior belong to the SATB sprite, at x112..127, y96..111.
+    def pixel(x,y): return tuple(pixels[(y*256+x)*3:(y*256+x)*3+3])
+    check(pixel(112,96)==(255,0,0),'sprite border')
+    check(pixel(113,97)==(255,255,255),'sprite interior')
+    with wave.open(str(wav),'rb') as f:
+        check((f.getnchannels(),f.getsampwidth(),f.getframerate())==(2,2,48000),'WAV format')
+        check(f.getnframes()==3996,'sample clock')
+        raw_pcm=f.readframes(f.getnframes())
+        samples=struct.unpack('<'+'h'*(len(raw_pcm)//2),raw_pcm)
+        check(min(samples)<0<max(samples),'audible waveform')
+        check(samples[::2]==samples[1::2],'centered stereo balance')
+    return hashlib.sha256(pixels).hexdigest(),hashlib.sha256(raw_pcm).hexdigest()
+
+with tempfile.TemporaryDirectory(prefix='pce-smoke-') as directory:
+    d=Path(directory); rom=d/'original demo.pce'; rom.write_bytes(make_demo())
+    a=capture(d,rom,'first'); b=capture(d,rom,'again'); check(a==b,'deterministic replay')
+    headed=d/'header.pce'; headed.write_bytes(bytes(512)+rom.read_bytes())
+    check(capture(d,headed,'header')==a,'512-byte copier header')
+    for count in [0,1,8191,8193,24576,1048576+8192]:
+        bad=d/'bad.pce'; bad.write_bytes(bytes(count)); run(['--headless','--frames','1',bad],False)
+    run(['--headless',d/'missing.pce'],False)
+    for args in [[],['--wat'],['--frames'],['--frames','0',rom],['--frames','-1',rom],
+                 ['--frames','abc',rom],['--scale','7',rom],['--ppm'],[rom,rom]]: run(args,False)
+    check('Usage:' in run(['--help']).stdout,'help')
+    check('Frames: 60' in run(['--headless',rom]).stdout,'headless default limit')
+    run(['--headless','--frames','1','--wav',d/'missing-dir'/'out.wav',rom],False)
+    run(['--headless','--frames','1','--ppm',d/'missing-dir'/'out.ppm',rom],False)
+    # The library keeps ROM protection, RAM aliases, and the input protocol in Forth.
+    script=d/'input.fs'
+    script.write_text('''INCLUDE emu/pce/pce.fs ALSO PCE
+S" '''+str(rom)+'''" LOAD-ROM RESET
+: FRAMES 5 0 DO RUN-FRAME 0 PCM-SIZE ! LOOP ;
+FRAMES 32 BUTTONS ! FRAMES
+RAM 1+ C@ 144 <= IF -4799 THROW THEN
+: STACK-CHECK DEPTH 0<> IF -4799 THROW THEN ; STACK-CHECK
+BYE
+'''.replace('RAM 1+ C@ 144 <= IF -4799 THROW THEN',': MOVED? RAM 1+ C@ 144 <= IF -4799 THROW THEN ; MOVED?'))
+    r=subprocess.run([SIGMA,str(script)],cwd=ROOT,capture_output=True,text=True,timeout=30)
+    check(r.returncode==0,('ROM responds to Right input',r.stdout,r.stderr))
+    print('image sha256:',a[0]); print('PCM sha256:',a[1])
+print(f'{checks} integration checks, 0 failures')

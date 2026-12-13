@@ -1,0 +1,8 @@
+/build/
+__pycache__/
+*.pyc
+*.pce
+*.sgx
+*.zip
+*.wav
+*.ppm
