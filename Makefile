@@ -1,7 +1,7 @@
 SIGMA ?= sigma
 PYTHON ?= python3
 
-.PHONY: test smoke demo raster-demo sprites-demo audio-demo scroll-demo modes-demo play public-test benchmark
+.PHONY: test smoke demo raster-demo sprites-demo audio-demo scroll-demo modes-demo dma-demo play public-test benchmark
 
 benchmark:
 	$(PYTHON) tools/benchmark.py --sigma $(SIGMA)
@@ -12,6 +12,7 @@ test:
 	$(PYTHON) tests/audio.py --sigma $(SIGMA)
 	$(PYTHON) tests/scroll.py --sigma $(SIGMA)
 	$(PYTHON) tests/modes.py --sigma $(SIGMA)
+	$(PYTHON) tests/dma.py --sigma $(SIGMA)
 	SIGMA=$(SIGMA) $(PYTHON) tests/smoke.py
 
 smoke:
@@ -32,6 +33,9 @@ modes-demo:
 	$(PYTHON) tools/modes_demo.py --mode bg-cg1
 	$(PYTHON) tools/modes_demo.py --mode sp-pair0
 	$(PYTHON) tools/modes_demo.py --mode sp-pair1
+
+dma-demo:
+	$(PYTHON) tools/dma_demo.py
 
 sprites-demo:
 	$(PYTHON) tools/sprite_demo.py

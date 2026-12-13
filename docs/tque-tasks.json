@@ -74,7 +74,7 @@
       },
       {
         "id": 1931,
-        "title": "キーボード・終了操作のホスト経路を検証",
+        "title": "[P] キーボード・終了操作のホスト経路を検証",
         "done": false
       },
       {
@@ -234,6 +234,57 @@
         "id": 1979,
         "title": "[P] 特殊VRAMモードの自作ROMと全画素照合を追加",
         "done": true
+      }
+    ],
+    "1928": [
+      {
+        "id": 1981,
+        "title": "DMA開始予約と完了フラグ・IRQ条件を修正",
+        "done": true
+      },
+      {
+        "id": 1982,
+        "title": "VRAM DMAを読み書きの段階転送へ変更",
+        "done": false
+      },
+      {
+        "id": 1983,
+        "title": "SATB DMAをドットクロック別の段階転送へ変更",
+        "done": false
+      },
+      {
+        "id": 1984,
+        "title": "DMA許可区間と二重DMAの優先・再開を検証",
+        "done": false
+      },
+      {
+        "id": 1985,
+        "title": "CPUとDMAのVRAM競合を検証ROMで切り分け",
+        "done": false
+      }
+    ],
+    "1981": [
+      {
+        "id": 1986,
+        "title": "[P] DMA開始・完了条件の独立した回帰テストを追加",
+        "done": true
+      },
+      {
+        "id": 1987,
+        "title": "[P] DMA完了フラグを検証する自作ROMを追加",
+        "done": true
+      }
+    ],
+    "1931": [
+      {
+        "id": 1988,
+        "title": "仮想Xサーバーでホストキーの押下・解放を検証",
+        "done": false
+      },
+      {
+        "id": 1989,
+        "title": "Escapeとウィンドウ終了の後始末を検証",
+        "done": false
       }
     ]
   }

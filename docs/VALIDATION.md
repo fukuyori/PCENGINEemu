@@ -6,11 +6,12 @@
 
 `make test`:
 
-- `sigma tests/run.fs`: **898,253 checks, 0 failures**。
+- `sigma tests/run.fs`: **931,195 checks, 0 failures**。
 - `sigma tests/host-audio.fs`: **851 host audio checks, 0 failures**。
 - `python3 tests/audio.py`: **10 cases / 12,746 stereo frames、PCMバイト列が参照モデルと一致**。
 - `python3 tests/scroll.py`: **2 ROM / 全4,096画素・遅延書込みの時刻が一致**。
 - `python3 tests/modes.py`: **4 ROM / 全8,192画素が期待画像と一致**。
+- `python3 tests/dma.py`: **CPUの完了状態・転送値・全2,048画素が一致**。
 - `python3 tests/smoke.py`: **94 integration checks, 0 failures**。
 
 Forth側は、全8bit入力の加減算・有効なBCD値、CPUの主要な境界条件、5種類のブロック転送と長さ0（65536バイト）、退避スタック、ROM/RAM/バンク境界、384/768 KiBミラー、VRAMポートとDMA、パレット、スプライト反転・衝突・ライン上限、タイマー・IRQ・パッド、PSGのサンプル生成を確認する。
@@ -278,3 +279,18 @@ PSG変更後にも提供CPU_Testを120フレーム起動し、RAMの2サイク�
 ホームブリューの選定と600フレーム継続検証も別担当で実施した。対象と利用条件は[選定記録](investigations/homebrew.md)、実行・入力結果とRUN操作の制限は[検証記録](investigations/homebrew-validation.md)にまとめる。第三者ROMはローカル参照だけで、通常の`make test`には必要ない。
 
 特殊モードの最終コードでもPongの600フレームを追加1回実行し、全11地点が前回結果と一致した（`build/homebrew-modes-final/report.json`）。CPU_Testも120フレーム実行し、RAM2ページの画像ハッシュが前回と一致した。最終コードでの全16ページ再実行ではない。
+
+
+## DMA開始予約と完了フラグ条件（#1981）
+
+DVSSRは上位バイト書込みでSATB転送を予約する。低位バイトはソース値だけを更新し、選択・読出し・未使用ポートの操作では予約しない。VRAM DMAは従来どおりLENR上位バイト書込みで始まる。DV/DSの完了フラグは、完了時にDCR bit1/bit0が有効な場合だけラッチする。禁止中に終わった転送を後で有効化しても過去イベントは通知しない。データ転送自体はIRQ許可と独立して行う。根拠は[固定参照実装とのDMA比較](investigations/video-dma.md)。
+
+新規`tests/dma.fs`の独立ドライバは32,943チェック成功（stack確認1件を含む）。DVSSR/LENR開始、LENR=0/1/ffff、4方向・16bit wrap・実装領域境界、完了時の許可切替・ACK・one-shot/repeatを検証。旧版`5deda7b`で同じ回帰群の13件失敗を再現した。既存の完了通知テストもDCRを転送前に有効化するよう更新し、過去イベントの後からの通知を期待しない。
+
+`make dma-demo`でCPU側からDCR/VRAM DMA/statusを操作する自作ROMを生成する。各1word転送後には100 NOPの余裕を置き、禁止中の完了/その後の許可/許可中の次転送/ACK後の順にRAMへ`[0,0,16,0]`を記録。転送先2箇所が`$1234`、RAMの完了印`$A5`と成功値1、64×32の緑色全2,048画素を確認。画像データSHA-256は`b92349a4bd005864c879f55405257501775315f38a4648027360e7a64a0f64de`。旧版は最初の記録が16となり、赤色画面の全画素不一致を再現した。
+
+`make test`はForth931,195件、host音声851件、PSG参照12,746フレーム、スクロール4,096画素、特殊モード8,192画素、DMA2,048画素、統合94件で成功。既存画像/PCMハッシュは維持。提供CPU_TestのRAM2ページ120フレームも画像一致。
+
+Pongも600フレームを追加実行（`build/homebrew-dma-control/report.json`）。全11地点の画像・SATB・主要ゲーム変数・PC/サイクル/サンプル数は以前と一致した。全RAMハッシュは変わったが、差は`int_vdcStatus`（物理RAM offset `$11`）と残ったstackの`$1F4/$1F6`だけで、いずれも`$28`→`$20`。DCRでSATB完了IRQを許可していないときの余分なDS bitを除去した結果と整合する。[上流IRQ](https://github.com/freem/freem_pong/blob/e7236e05d304cafe5ac7341bbc05607e5c3172c4/src/lib/pce/irq1.asm)が読んだstatusを保存するため、全RAM一致と表現しない。
+
+この変更は転送開始・完了通知の条件だけで、VRAMの即時コピーとSATBの4行遅延はまだ暫定モデル。段階転送・許可区間・CPU競合は後続タスクで進める。待ちテストは`DMA-COMPLETE-VRAM`/`DMA-COMPLETE-SAT`へ分離してある。

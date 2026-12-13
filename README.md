@@ -70,7 +70,7 @@ sigma emu/pce/play.fs build/audio-lfo.pce
 - HuC6280の234命令と予約NOP、BCD、Tフラグ、MPR、5種のブロック転送。
 - ROM読込と8 KiB RAM、MPRの8 KiBバンクマッピング。ROM容量は8 KiB〜1 MiBの2の累乗、および384 / 768 KiB。512バイトのコピー用ヘッダに対応。
 - 高速・低速CPUクロック、タイマー、IRQマスク・ACK、VDC IRQ。CSH/CSLの最終サイクルとVDC/VCEアクセスの1サイクル待ちを反映。
-- VDCのレジスタ、64 KiB VRAM、読出しバッファ、自動加算、VRAM/SATB DMA。実装領域外への書込みを無視し、VWRの低位ラッチとMARRの読出し時の加算条件を再現。
+- VDCのレジスタ、64 KiB VRAM、読出しバッファ、自動加算、VRAM/SATB DMA。実装領域外への書込みを無視し、VWRの低位ラッチとMARRの読出し時の加算条件を再現。DVSSR上位書込みでSATBを予約し、DMA完了状態は対応するDCR許可時だけラッチ。
 - 背景タイル、BXR/BYRの水平捕捉、縦スクロールカウンタ、ラスタIRQ、走査線内の時刻に応じたパレット変更、スプライトのサイズ・反転・優先順位、衝突・ライン制限。32画素幅の片側だけが上限内に残る場合にも対応。
 - 特殊MWRモードの背景CG0/CG1とスプライトSP0/1・SP2/3の面選択。
 - 標準2ボタンパッド1台のSEL/CLR読み出し。
@@ -91,6 +91,7 @@ CPUの最終状態・命令サイクルは外部テスト627,508ケースで照�
 ## テストと構成
 
 ```sh
+make dma-demo     # DMA完了フラグとACKを検証する自作ROM
 make modes-demo   # 背景・スプライトの特殊MWR面選択4種
 make scroll-demo  # 遅延BXR/BYR書込みの自作ROM2種
 make benchmark    # コア実行時間の切り分け（build/benchmark.json）
