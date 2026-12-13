@@ -1,10 +1,12 @@
 SIGMA ?= sigma
 PYTHON ?= python3
 
-.PHONY: test smoke demo raster-demo sprites-demo play public-test
+.PHONY: test smoke demo raster-demo sprites-demo audio-demo play public-test
 
 test:
 	$(SIGMA) tests/run.fs
+	$(SIGMA) tests/host-audio.fs
+	$(PYTHON) tests/audio.py --sigma $(SIGMA)
 	SIGMA=$(SIGMA) $(PYTHON) tests/smoke.py
 
 smoke:
@@ -19,6 +21,12 @@ raster-demo:
 sprites-demo:
 	$(PYTHON) tools/sprite_demo.py
 	$(PYTHON) tools/sprite_demo.py --wide
+
+audio-demo:
+	$(PYTHON) tools/audio_demo.py --mode wave
+	$(PYTHON) tools/audio_demo.py --mode dda
+	$(PYTHON) tools/audio_demo.py --mode noise
+	$(PYTHON) tools/audio_demo.py --mode lfo
 
 play: demo
 	$(SIGMA) emu/pce/play.fs build/demo.pce

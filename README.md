@@ -53,6 +53,16 @@ sigma emu/pce/play.fs build/sprites-16.pce
 sigma emu/pce/play.fs build/sprites-32.pce
 ```
 
+音源の確認用ROMは次のコマンドで生成できます。波形6音の和音、タイマーIRQによるDDA、2系統のノイズ、LFOによるビブラートをそれぞれ再生します。
+
+```sh
+make audio-demo
+sigma emu/pce/play.fs build/audio-wave.pce
+sigma emu/pce/play.fs build/audio-dda.pce
+sigma emu/pce/play.fs build/audio-noise.pce
+sigma emu/pce/play.fs build/audio-lfo.pce
+```
+
 `--frames N`は実行フレーム数、`--scale N`はウィンドウ倍率（1〜6、既定値2）です。ヘッドレス時はフレーム数省略で60フレーム、通常起動は終了操作まで実行します。PPMは最後の画面、WAVは実行中の48 kHz・16 bit・ステレオPCMです。
 
 ## 実装範囲
@@ -63,7 +73,7 @@ sigma emu/pce/play.fs build/sprites-32.pce
 - VDCのレジスタ、64 KiB VRAM、読出しバッファ、自動加算、VRAM/SATB DMA。実装領域外への書込みを無視し、VWRの低位ラッチとMARRの読出し時の加算条件を再現。
 - 背景タイル、縦スクロールカウンタ、ラスタIRQ、走査線内の時刻に応じたパレット変更、スプライトのサイズ・反転・優先順位、衝突・ライン制限。32画素幅の片側だけが上限内に残る場合にも対応。
 - 標準2ボタンパッド1台のSEL/CLR読み出し。
-- PSGの6波形チャンネル、音量・左右バランス、DDA、ノイズ、基本的なLFO。
+- PSGの6波形チャンネル、共通の波形読書き位置、再生中の波形更新、独立したDDAラッチ、消音中も進む18bitノイズ、LFOの3段階・リセット・第2チャンネルの発音。音源をマスタークロックの6分周で進め、48 kHzへサンプリング。
 
 CPUの最終状態・命令サイクルは外部テスト627,508ケースで照合済みです。これはCPU単体の結果であり、ゲーム互換性やバスの全アクセス順序を保証するものではありません。
 
@@ -73,14 +83,14 @@ CPUの最終状態・命令サイクルは外部テスト627,508ケースで照�
 - VRAMの未実装領域（ワードアドレス`$8000〜$FFFF`）の読出しは、暫定的に直前のVRAM読出し値を保持します。実機のオープンバス・データ化けは未検証です。
 - DMAのデータは即時転送です。SATB完了IRQは4走査線遅らせますが、VDCのビジー時間、VRAMアクセス競合・待ちスロット、転送中のバス動作は未再現です。
 - 標準4bpp描画が対象です。特殊なVRAMアクセスモード、表示位相・スクロールラッチの厳密な動作、VCEの白黒表示・全映像タイミングは未対応です。
-- PSGは48 kHzでサンプリングする簡易実装です。LFO・ノイズ・波形書込みの細部やアンチエイリアスは検証・改善が必要です。
-- この開発環境では、デモ60フレームのヘッドレス実行が約2.6秒です。常時約60 fpsでの実行には達していません。
+- PSGは整数クロックのデジタルモデルを48 kHzで点サンプリングします。アンチエイリアス、実機アナログ回路、HuC6280/HuC6280AのDCバイアスやクリック音の違いは未再現です。DDAとノイズ/LFOを同時に設定する特殊な組合せも実機未検証です。
+- この開発環境では、デモ60フレームのヘッドレス実行が約2.8秒です。常時約60 fpsでの実行には達していません。
 - CD-ROM²、SuperGrafx、特殊HuCardマッパー、バッテリ保存、ステート保存、マルチタップ、機器としてのゲームパッド、ZIP読込、暗号化/ビット反転ROMには未対応です。
 
 ## テストと構成
 
 ```sh
-make test         # Forth単体テストとCLI/自作ROM統合テスト（ネットワーク不要）
+make test         # Forth・音源参照モデル・音声出力・ROM統合テスト（ネットワーク不要）
 make public-test  # 明示的に外部CPUベクトルをダウンロードし、全件照合
 ```
 
@@ -92,6 +102,8 @@ make public-test  # 明示的に外部CPUベクトルをダウンロードし、
 python3 tests/compat.py roms/CPU_Test/CPU_Test_10.pce
 # 画像と境界位置の集計: build/cpu-test-*.ppm / build/compat-report.json
 ```
+
+PSGは1クロックずつ進む別実装の参照モデルと、音量・左右バランスの全組合せなど計12,746ステレオサンプルフレームをバイト単位で照合しています。バッファ満杯時には出力側へ渡し、送出が進んでいる間は累計待ち回数で誤ってタイムアウトしないようにしています。実時間速度の不足による音切れは残るため、デジタルデータの検証と聴感の確認は別に扱います。
 
 `roms/`はローカル検証用としてGit管理から除外しています。ROMデータの取得・配布は行いません。
 
@@ -105,7 +117,7 @@ python3 tests/compat.py roms/CPU_Test/CPU_Test_10.pce
 | `emu/pce/system.fs` | クロック・タイマー・IRQ・パッド |
 | `emu/pce/play.fs` | CLI・ウィンドウ・キー・音声・画像/WAV出力 |
 | `tools/opcodes.py` | 命令ディスパッチの生成元 |
-| `tools/demo.py` / `raster_demo.py` / `sprite_demo.py` | オリジナルのデモ・ラスタIRQ・スプライト検証ROMを組み立てるツール |
+| `tools/demo.py` / `raster_demo.py` / `sprite_demo.py` / `audio_demo.py` | オリジナルの描画・音源検証ROMを組み立てるツール |
 
 ```forth
 INCLUDE emu/pce/pce.fs
@@ -115,7 +127,7 @@ RUN-FRAME
 0 PCM-SIZE !       \ 次のフレームの前にPCMを消費または破棄
 ```
 
-`MACHINE-STEP`で1命令または割込みを実行し、`BUTTONS`のbit 0〜7でI・II・SELECT・RUN・上・右・下・左の押下を指定できます。`FRAME-RGB`は1画素4バイトのRGB、ストライドは`MAX-W * 4`。`PCM-DATA`はステレオ16 bit little endian、`PCM-SIZE`はバイト数です。`RESET`は読み込んだROMを維持して本体を初期化します。
+`MACHINE-STEP`で1命令または割込みを実行し、`BUTTONS`のbit 0〜7でI・II・SELECT・RUN・上・右・下・左の押下を指定できます。`FRAME-RGB`は1画素4バイトのRGB、ストライドは`MAX-W * 4`。`PCM-DATA`はステレオ16 bit little endian、`PCM-SIZE`はバイト数です。`RESET`は読み込んだROMを維持して本体を初期化します。ライブラリで大きな時間をまとめて進める場合は`PCM-FULL`にPCM消費用のwordを設定できます。未設定、またはコールバックがバッファを空けなかった場合は`-4706`で停止します。通常のCLIはWAV/デバイス送出へ接続済みです。
 
 計画は[docs/PLAN.md](docs/PLAN.md)、タスクはtque **#1867「PC Engine」配下 #1881〜#1894**で管理しています。
 

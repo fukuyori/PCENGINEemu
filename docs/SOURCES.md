@@ -18,3 +18,7 @@ CPUと周辺機器の実装はこのリポジトリ用に作成したもので�
 ローカルの `roms/CPU_Test/CPU_Test_10.pce` は、ユーザーが用意したChris Covell氏の **PC-Engine CPU Timing Test 1.0**。付属readme/sourceを確認し、RAM/ROMのページ操作と画像による診断に使用。検証結果は `docs/VALIDATION.md` に記載し、提供データ自体はGit管理に含めない。
 
 スプライト選択の16画素単位の上限、衝突/オーバーフローフラグ、VRAMポートの読出し・ラッチ条件は [Mesen2 PceVdc](https://github.com/SourMesen/Mesen2/blob/master/Core/PCE/PceVdc.cpp) と照合。実装領域外への書込みが無視される点は [HuDK VDC documentation](https://blockos.github.io/HuDK/doc/files/docs/vdc-txt.html) でも確認。領域外の読出し結果には資料・実装間で差があるため、最後の読出し値を保持する暫定モデルとして扱う。
+
+PSGの追加検証では、[HuC6280 PSG manual](https://www.scribd.com/document/813650987/HuC6280-CMOS-Programmable-Sound-Generator-Manual)、[MAME c6280](https://github.com/mamedev/mame/blob/master/src/devices/sound/c6280.cpp)、[Mesen2 PcePsg](https://github.com/SourMesen/Mesen2/blob/master/Core/PCE/PcePsg.cpp) / [PcePsgChannel](https://github.com/SourMesen/Mesen2/blob/master/Core/PCE/PcePsgChannel.cpp)を参照した。LFOの倍率は1/4/16であり、第2チャンネルを自動消音しない。ノイズの18bit LFSRは右シフト時のbit 0/1/11/12/17をXORし、seed=1から開始する。初期位相と特殊周波数は決定的なモデルとして固定し、実機のアナログ出力と同一とする根拠にはしない。
+
+参照実装間では混在モードなどに差がある。今回のモデルは、R7ノイズ周期が最高設定なら32 PSGクロック、他は(31-NF)*64、DDA/ノイズ同時指定ではノイズを優先する。出力は5bit値から16を引いたsigned値とし、音量はMAMEのbalance level表と1.5dB段階の数式を使う。これらは再実装したデジタルモデルであり、第三者の実装コード・音源データは同梱していない。

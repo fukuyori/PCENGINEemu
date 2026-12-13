@@ -13,6 +13,7 @@ sys.path.insert(0,str(ROOT/'tools'))
 from demo import make_demo
 from raster_demo import make_raster_demo
 from sprite_demo import make_sprite_demo
+from audio_demo import make_audio_demo, MODES
 SIGMA=os.environ.get('SIGMA','sigma')
 checks=0
 
@@ -105,6 +106,37 @@ BYE
                             at=((16+row*72+y)*256+8+flip*64+x)*3; expected[at:at+3]=rgb
         check(pixels==expected,'all sprite matrix pixels match independent reference')
         print('sprite'+str(32 if wide else 16)+' image sha256:',hashlib.sha256(pixels).hexdigest())
+    stream=d/'stream.wav'; stream_script=d/'stream.fs'
+    stream_script.write_text('''TRUE CONSTANT NO-PLAY-START
+INCLUDE emu/pce/play.fs ALSO PCE
+S" '''+str(stream)+'''" DUP WAV-LEN ! WAV-NAME SWAP MOVE
+OPEN-WAVE PSG-RESET ' SEND-SOUND IS PCM-FULL
+255 1 PSG-WRITE 255 5 PSG-WRITE 223 4 PSG-WRITE 31 6 PSG-WRITE
+21477270 AUDIO-TICK SEND-SOUND CLOSE-WAVE
+: VERIFIED PCM-SIZE @ 0<> WAV-BYTES @ 192000 <> OR SAMPLE-COUNT @ 48000 <> OR IF -4799 THROW THEN ;
+VERIFIED BYE
+''')
+    r=subprocess.run([SIGMA,str(stream_script)],cwd=ROOT,capture_output=True,text=True,timeout=30)
+    check(r.returncode==0,('streaming PCM drain',r.stdout,r.stderr))
+    with wave.open(str(stream),'rb') as f:
+        check(f.getnframes()==48000,'full second WAV retains all sample frames')
+        check(f.readframes(48000)==struct.pack('<hh',3840,3840)*48000,'PCM drains preserve every sample in order')
+    for mode in MODES:
+        audio_rom=d/('audio-'+mode+'.pce'); audio_rom.write_bytes(make_audio_demo(mode))
+        audio_wav=audio_rom.with_suffix('.wav')
+        run(['--headless','--frames','20','--wav',audio_wav,audio_rom])
+        with wave.open(str(audio_wav),'rb') as f:
+            check((f.getnchannels(),f.getsampwidth(),f.getframerate())==(2,2,48000),'audio ROM PCM format')
+            samples=struct.unpack('<'+'h'*(f.getnframes()*2),f.readframes(f.getnframes()))
+        left=samples[::2]; right=samples[1::2]
+        check(min(left)<0<max(left) and min(right)<0<max(right),'audio ROM generates bipolar stereo')
+        check(max(map(abs,samples))<32767,'audio ROM is not clipped')
+        check((left!=right)==(mode in ['wave','noise']),'audio ROM channel balance')
+        if mode=='dda':
+            sound=left[4096:]; crossings=sum(a<=0<b for a,b in zip(sound,sound[1:]))
+            frequency=crossings*48000/len(sound)
+            check(210<frequency<225,'timer IRQ drives DDA near 218 Hz')
+            print('timer DDA frequency:',round(frequency,2),'Hz')
     print('raster image sha256:',raster_hash)
     print('image sha256:',a[0]); print('PCM sha256:',a[1])
 print(f'{checks} integration checks, 0 failures')
