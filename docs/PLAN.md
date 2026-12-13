@@ -113,3 +113,9 @@ P09のDMA開始/終了条件は#1981、段階転送はVRAM #1982→SATB #1983、
 | #2044 [P] 背景描画の画素ループを測定して高速化 | dma_research | video.fs描画部分、画素比較 |
 
 変更前の4fc70f1をbuild/perf-before/sourceへ固定して測定する。benchmark.pyにはvram.fsの読み込みを追加し、前後とも同じ測定用スクリプトを使う。共有ファイルの変更と最終測定・コミットはメインが統合する。
+
+### 一次資料照合後の映像修正
+
+21:36〜21:44 JSTに未完VRAM DMAの通常表示開始時取消をメインが実装し、dma_researchが独立回帰を追加。21:38〜21:44にscroll_romがMWR effective値とVM/SM/SCREENのVBlank・CMの次行反映を実装。メインがCPU slot/描画fixtureを統合し全回帰と提供CPU_Test全16ページ670framesを再実行した。971,683 Forth checksほか全自動検証が成功し、既存画像/PCMハッシュは維持。メーカー資料との対応・未規定の選択はdocs/investigations/video-accuracy.mdへ記録した。
+
+600frame連続再生は約19.3fpsで実時間速度には届かず、P14は継続する。映像の厳密dot位相・sprite専用fetch占有・実機同条件比較も未完了であり、P13の物理的な精度保証とはしない。

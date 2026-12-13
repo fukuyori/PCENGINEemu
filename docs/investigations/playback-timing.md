@@ -84,3 +84,69 @@ core/draw/send/paceは互いに分けた時間だが、PCM APIのwrite/wait時�
 - 全6runでAPI照会エラー0、frame数60、計測後のデータスタック深さ0。音声/無音のcontrolも正常終了。
 
 この条件では通常デモのコア実行がloop wall timeの約99.5%を占める。音声を無効にしても約17.7 fpsのままであり、PCMの空き待ちや表示転送より先にコア側を改善する根拠となる。約1秒分の音声を約3.4秒かけて生成しているため、8192frameの入力容量を大きくするだけで継続的な生成不足を解決することはできない。改善後は同じROM・ソース識別・計測条件で再測定し、engine episodeの減少と実時間速度を確認する。
+
+## 改善後の600frame継続測定
+
+2026-12-13 21:34 JST開始。タスク #1941 として、統合した性能改善後の固定コピー `build/perf-after/source` を測定した。基準版と同じLinux / Sigmaバイナリ / ROM / private Xvfb / 計測ツールを使い、CPUを使う他の性能測定を重ねず、音声あり3回、control1回、mute3回、control1回を順番に実行した。
+
+```sh
+python3 tools/playback_probe.py --source build/perf-after/source \
+  --frames 600 --runs 3 --output build/playback-after-long
+python3 tools/playback_probe.py --source build/perf-after/source \
+  --frames 60 --runs 3 --output build/playback-after-short
+```
+
+600frameの測定終了後、21:38 JSTから60frameも同じ固定コピーで直列に測定した。結果は各出力先の `report.json` とrun別ログにある。両測定の全ソースSHA-256は一致し、元の `build/perf-after/report.json` に記録されたエミュレーターのソースSHA-256とも一致した。SigmaバイナリとROMのSHA-256は上記の基準測定と同じ。
+
+今回の主要なソース識別子:
+
+- `system.fs`: `8dd3fd57ce89c91612edd1d7c5db9277c6f4957d963056b1eb86b93d20fb9be0`
+- `video.fs`: `6d74b460843878e17cf0d12420443da9d26700d7a1383cd2749fc9c0589e1a52`
+- `psg.fs`: `57a3e713973afa63a54fb9013bcc1ebac56fcd9ac6ae9124c976c0ae5a53582c`
+- `vram.fs`: `040d7a5b8cce1ea59adac04182ff53d1df06d259c5d02bd9b9f32f7c032fb2d3`
+- `play.fs`: `d4f91fc6642080c435d2a14d89726567157e84e8f50b08251ac8967211c0b8b4`
+
+性能改善に加え、基準採取時から音声cleanupの修正も入っている。基準も今回も複数変更を含む作業ツリーの固定コピーであり、単一コミットや単一最適化だけの効果とは扱わない。
+
+### 長時間実行の結果
+
+各セルは3回の中央値。fpsはwindowありの計測loopであり、描画を省略したコア単体のbenchmarkとは条件が異なる。
+
+| 指標 | 音声あり | `--mute` |
+| --- | ---: | ---: |
+| 600frame loop wall time | 31.137932秒 | 31.224217秒 |
+| 実行速度 | 19.269 fps | 19.216 fps |
+| frame時間中央値 | 51.596 ms | 51.724 ms |
+| frame時間95 percentile | 53.787 ms | 53.412 ms |
+| 最終deadlineからの遅延 | 21146.996 ms | 21233.282 ms |
+| core累積 | 31000.986 ms | 31090.823 ms |
+| HOST-DRAW累積 | 130.948 ms | 130.537 ms |
+| SEND-SOUND累積 | 2.420 ms | 0.164 ms |
+| HOST-PACE累積 | 0.405 ms | 0.449 ms |
+
+全6runで214,578,006 master clocks（9.990934881秒相当）と479,564 stereo sample framesを生成し、600frameまで正常終了した。約9.991秒分の生成に約31.1秒かかるため、実時間速度には達していない。coreはloop wall timeの約99.6%を占め、muteでも速度はほぼ同じだった。
+
+- 音声あり全3回: write600回、479,564framesすべて受理。0書込み・部分書込み・write ior・PCM-WAIT・API照会エラーはすべて0。write API累積時間の中央値は1.629 ms。
+- 音声あり全3回でengine underrunは599 episodes。基準の60frame / 59 episodesから、空バッファの継続的な発生は改善していない。異なる総frame数のcounterをそのまま増悪の比率に使わない。
+- frame末のqueue観測は0〜800frames、最後は799frames。run 1 / 2 / 3で0を観測した点はそれぞれ3 / 6 / 5回あり、途中には548 / 615 / 643framesの観測もあった。consumerは非同期であり、送出直後の点観測だけからframe間の空バッファを数えない。
+- 音声あり全3回でPCM handleを観測し、`SND-DEVICE=-1`。muteのPCM関連0は未測定を表す。
+- 全6runでdeadline差は600回すべて負、正/0はなく、sleep要求は0 ms。frame数・sample数・stack深さ0も一致した。
+
+非計測controlのprocess wall timeは音声31.529秒、mute30.795秒。計測版のprocess wall中央値は音声31.313秒、mute31.234秒だった。controlは各1回で実行間の揺らぎを含むため、差を計測overheadとして補正しない。長時間測定のload average（1 / 5 / 15分）は開始時0.657 / 0.484 / 0.303、終了時1.067 / 0.871 / 0.518だった。
+
+### 同じ60frame条件での基準比較
+
+600frameと基準60frameでは実行時間とframe分布が異なるため、比較用の60frameを別に測った。次の中央値は同じROM・frame数・Sigmaバイナリ・window/PCM計測経路によるもの。ただし測定時刻とhost負荷は同一ではなく、before/afterを交互には測っていない。
+
+| 指標 | 基準60frame 音声 | 改善後60frame 音声 | 基準60frame mute | 改善後60frame mute |
+| --- | ---: | ---: | ---: | ---: |
+| loop wall time | 3.391123秒 | 3.113854秒 | 3.386553秒 | 3.114494秒 |
+| fps | 17.693 | 19.269 | 17.717 | 19.265 |
+| frame時間95 percentile | 57.798 ms | 54.324 ms | 57.770 ms | 52.713 ms |
+| 最終deadlineからの遅延 | 2392.029 ms | 2114.759 ms | 2387.459 ms | 2115.400 ms |
+
+同じ60frame条件ではfpsが音声約8.9%、mute約8.7%向上し、loop wall timeはそれぞれ約8.2%、約8.0%短縮した。改善後の60frameと600frameは約19.2fpsで近く、600frameまで延ばしても実時間速度の不足が解消する結果にはならなかった。
+
+改善後60frameも全6runで21,457,806 master clocksと47,956 stereo sample framesを生成し、基準60frameと生成量が一致した。音声ありは全3回で59 engine episodes、write60回、全frames受理、PCM-WAIT / iorは0。全runでsleep要求0、stack深さ0、各controlも正常終了した。
+
+この再測定もSigma engineのqueueとempty episodeを観測したもので、物理deviceのxrun、聴感、録音による音切れやend-to-end latencyは未測定。長時間の正常終了とPCM API成功を、実時間音声再生や物理出力の合格へ読み替えない。

@@ -35,30 +35,34 @@
  VRAM-WRITE? @ 0<> -1 EQ VRAM-CLOCK @ 0 EQ
  blocked 0 VDC-DMA-WINDOW-TICK VRAM-CLOCK @ 0 EQ VRAM-WRITE? @ 0<> -1 EQ
  half blocked VDC-DMA-WINDOW-TICK $200 VR@ $CAFE EQ ;
-: CHECK-DMA-VISIBLE-PAUSE { mode -- }
+: CHECK-DMA-VISIBLE-CANCEL { mode -- }
  mode DMA-WINDOW-SCENE 192 5 VD!
  DOT-DIVISOR 8 * { blocked } DOT-DIVISOR 2* { half }
  VISIBLE-START 1- SCANLINE ! DMA-ALLOWED? 0<> -1 EQ
  half 1- blocked VDC-DMA-WINDOW-TICK VRAM-CLOCK @ half 1- EQ
  VISIBLE-START 1- SCANLINE ! VIDEO-LINE DMA-ALLOWED? 0 S" visible-entry event blocks normal DMA" CHECK
+ VRAM-RUNNING @ 0 S" visible entry cancels unfinished VRAM DMA" CHECK
  1365 0 VDC-DMA-WINDOW-TICK
- VRAM-CLOCK @ half 1- S" visible pause preserves a partially accumulated read period" CHECK
- VRAM-WRITE? @ 0 EQ
+ VRAM-CLOCK @ half 1- S" cancellation retains provisional partial read clocks" CHECK
+ VRAM-WRITE? @ 0 EQ VSTATUS @ 16 AND 0 EQ
  0 5 VD! DMA-BURST @ 0 S" disabling CR mid-frame does not enter BURST" CHECK
- DMA-ALLOWED? 0 EQ 1 blocked VDC-DMA-WINDOW-TICK VRAM-CLOCK @ half 1- EQ
+ DMA-ALLOWED? 0 EQ
  VISIBLE-START HEIGHT @ + 1- SCANLINE ! VIDEO-LINE
  DMA-ALLOWED? 0 S" first blank line remains blocked before vblank notification" CHECK
  VIDEO-LINE DMA-ALLOWED? 0<> -1 EQ
- 1 blocked VDC-DMA-WINDOW-TICK
- VRAM-CLOCK @ 0 EQ VRAM-WRITE? @ 0<> -1 EQ VRAM-DATA @ $CAFE EQ
- half blocked 1+ VDC-DMA-WINDOW-TICK $200 VR@ $CAFE EQ
- \ A captured read also survives the entire visible interval before its write.
+ half 2* blocked VDC-DMA-WINDOW-TICK
+ VRAM-RUNNING @ 0 EQ $200 VR@ $BEEF S" next blank does not restart cancelled transfer" CHECK
+ 0 18 VD! half 2* blocked VDC-DMA-WINDOW-TICK
+ $200 VR@ $CAFE S" LENR high explicitly rearms a cancelled transfer" CHECK
+ \ A captured read is also cancelled, never written in the next blank.
  mode DMA-WINDOW-SCENE half blocked VDC-DMA-WINDOW-TICK
  VISIBLE-START 1- SCANLINE ! VIDEO-LINE $AAAA $100 VR!
  1365 0 VDC-DMA-WINDOW-TICK
- VRAM-WRITE? @ 0<> -1 EQ VRAM-DATA @ $CAFE EQ VRAM-CLOCK @ 0 EQ
+ VRAM-RUNNING @ 0 EQ VRAM-WRITE? @ 0<> -1 EQ VRAM-DATA @ $CAFE EQ
  VISIBLE-START HEIGHT @ + SCANLINE ! VIDEO-LINE half blocked VDC-DMA-WINDOW-TICK
- $200 VR@ $CAFE S" blank resume writes the pre-pause buffer rather than rereading source" CHECK
+ $200 VR@ $BEEF S" next blank never commits a cancelled read buffer" CHECK
+ 0 18 VD! half 2* blocked VDC-DMA-WINDOW-TICK
+ $200 VR@ $AAAA S" explicit rearm reads current source instead of cancelled buffer" CHECK
  \ SATB receives no clocks during VDW either, and keeps its partial word.
  mode DMA-WINDOW-BASE DMA-WINDOW-SAT
  DOT-DIVISOR 4 * 1- blocked VDC-DMA-WINDOW-TICK
@@ -143,7 +147,7 @@ CREATE DMA-WINDOW-EXPECTED DMA-WINDOW-STATE-CELLS 6 * CELLS ALLOT
  6 0 DO I DMA-WINDOW-LINE 3 DMA-WINDOW-DRIVE I DMA-WINDOW-COMPARE LOOP ;
 : TEST-DMA-WINDOWS
  3 0 DO
-  I CHECK-DMA-HSYNC-WINDOW I CHECK-DMA-VISIBLE-PAUSE I CHECK-DMA-BURST-LATCH
+  I CHECK-DMA-HSYNC-WINDOW I CHECK-DMA-VISIBLE-CANCEL I CHECK-DMA-BURST-LATCH
   I 0 CHECK-DMA-BURST-ENABLES I 15 CHECK-DMA-BURST-ENABLES
   I 64 CHECK-DMA-BURST-ENABLES I 128 CHECK-DMA-BURST-ENABLES I 192 CHECK-DMA-BURST-ENABLES
   I CHECK-DMA-WINDOW-CHUNKS

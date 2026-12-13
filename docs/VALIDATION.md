@@ -411,3 +411,13 @@ CLI・出力フック・フレーム制御/異常系の初期統合は完了。�
 ## コア高速化の統合検証（#1940）
 
 [性能改善の記録](investigations/core-performance.md)を参照。4変更を並行実装し、固定ソースの60frames各3回で通常デモ17.94→19.67 fps、6音デモ27.53→31.37 fps。全8診断条件のCPU終了状態・sample数が変更前後で一致。971,118 Forth checks、音声・ROM・描画の全回帰も成功した。約60 fpsには未達で、実時間性能は継続課題。
+
+## MWR反映時期と未完VRAM DMA取消
+
+[メーカー資料との照合と採用モデル](investigations/video-accuracy.md)を参照。VM/SM/SCREENはVBlankで捕捉、CMはrender後に次行へ反映する。CPU slotもeffective VMを使用する。非BURSTの通常表示開始で未完VRAM DMAを取消し、次blankの自動再開と取消時DV発生を防ぐ。未規定の内部レジスタ/半word保持は暫定モデルとして区別した。
+
+独立DMA取消526 checks成功（旧d936eb0は135 failures）、MWR38 checks成功。統合`make test`で971,683 Forth checks・868 host audio checks・PSG既存12,746＋新2,047 stereo frames・全自作ROM検証・94 integration checksが成功。96 render casesの1,879,648 bytes goldenも維持。render fixtureはraw/effectiveを同値に初期化し、pixel/fetch回帰と反映時期のunitを分けた。CPU命令自体は変更しておらず、外部627,508ケースは前回記録を参照。
+
+高速化版の600frame連続再生では約19.3 fps、PCM API待ち/エラー0、engine empty599 episodes。実時間速度と音声供給不足は解消していない。上記映像修正より前の固定ソースでの測定であり、最新の全変更を同一測定条件で確認した数値と混同しない。
+
+同じ映像修正後に提供CPU_Test_10.pce（既知SHA63a568b8...）を全670フレーム再実行し、RAM/ROM各2〜8/Xの16ページを取得。Xの単一色境界はRAM31〜40、ROM32〜40、各46 rows。自動チェックの完走・16ヘッダー識別は実機タイミング合格を意味しない。結果はbuild/compat-report.json、ROM/画像素材はGit対象外。

@@ -38,7 +38,7 @@ CREATE FIX-WIDTHS 1 , 7 , 8 , 9 , 31 , 32 , 63 , 64 , 127 , 256 , 511 , 512 ,
  512 0 DO FIX-RANDOM 511 AND I COLOR! LOOP
  0 COLOR-COUNT ! 0 COLOR-NEXT ! RGB LINE-RGB 512 CELLS MOVE
  FIX-WIDTHS width-kind CELLS + @ WIDTH !
- FIX-RANDOM 255 AND 9 REG!
+ FIX-RANDOM 255 AND DUP 9 REG! MWR-LATCH !
  FIX-RANDOM 1023 AND 7 REG! FIX-RANDOM 511 AND 8 REG!
  64 0 DO
   64 FIX-RANDOM 15 AND + SATB I 4 * CELLS + !
@@ -64,6 +64,10 @@ CREATE FIX-WIDTHS 1 , 7 , 8 , 9 , 31 , 32 , 63 , 64 , 127 , 256 , 511 , 512 ,
 
 
 def instrument_video(source):
+    # Align effective/raw mode in these static render fixtures. Older baselines
+    # need a compatibility cell for the common current VRAM scheduler.
+    if "VARIABLE MWR-LATCH" not in source:
+        source = "VARIABLE MWR-LATCH\n" + source
     if source.count(': VR@ ') != 1 or source.count(': VR! ') != 1:
         raise RuntimeError('VRAM instrumentation marker changed')
     source = source.replace(': VR@ ', ': FIX-RAW-VR@ ', 1)

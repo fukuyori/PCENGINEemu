@@ -32,7 +32,7 @@ DEFER CPU-VRAM-ADVANCE
  phase start >= phase finish < AND AND IF
   \ Reserve BG fetch slots even if only its color output was disabled mid-frame.
   phase start - divisor / 7 AND { index }
-  9 REG@ 3 AND CASE
+  MWR-LATCH @ 3 AND CASE
    0 OF index 1 AND 0= ENDOF
    1 OF index 2 = index 3 = OR ENDOF
    2 OF index 2 = index 3 = OR ENDOF
