@@ -45,6 +45,14 @@ python3 tools/raster_demo.py
 sigma emu/pce/play.fs build/raster.pce
 ```
 
+スプライトのサイズ・反転・パレットを確認するデモも生成できます。上から高さ16・32・64、左から反転なし・左右・上下・両方の順です。
+
+```sh
+make sprites-demo
+sigma emu/pce/play.fs build/sprites-16.pce
+sigma emu/pce/play.fs build/sprites-32.pce
+```
+
 `--frames N`は実行フレーム数、`--scale N`はウィンドウ倍率（1〜6、既定値2）です。ヘッドレス時はフレーム数省略で60フレーム、通常起動は終了操作まで実行します。PPMは最後の画面、WAVは実行中の48 kHz・16 bit・ステレオPCMです。
 
 ## 実装範囲
@@ -52,8 +60,8 @@ sigma emu/pce/play.fs build/raster.pce
 - HuC6280の234命令と予約NOP、BCD、Tフラグ、MPR、5種のブロック転送。
 - ROM読込と8 KiB RAM、MPRの8 KiBバンクマッピング。ROM容量は8 KiB〜1 MiBの2の累乗、および384 / 768 KiB。512バイトのコピー用ヘッダに対応。
 - 高速・低速CPUクロック、タイマー、IRQマスク・ACK、VDC IRQ。CSH/CSLの最終サイクルとVDC/VCEアクセスの1サイクル待ちを反映。
-- VDCのレジスタ、64 KiB VRAM、読出しバッファ、自動加算、VRAM/SATB DMA。
-- 背景タイル、縦スクロールカウンタ、ラスタIRQ、走査線内の時刻に応じたパレット変更、スプライトのサイズ・反転・優先順位、衝突・ライン制限の基本処理。
+- VDCのレジスタ、64 KiB VRAM、読出しバッファ、自動加算、VRAM/SATB DMA。実装領域外への書込みを無視し、VWRの低位ラッチとMARRの読出し時の加算条件を再現。
+- 背景タイル、縦スクロールカウンタ、ラスタIRQ、走査線内の時刻に応じたパレット変更、スプライトのサイズ・反転・優先順位、衝突・ライン制限。32画素幅の片側だけが上限内に残る場合にも対応。
 - 標準2ボタンパッド1台のSEL/CLR読み出し。
 - PSGの6波形チャンネル、音量・左右バランス、DDA、ノイズ、基本的なLFO。
 
@@ -62,6 +70,7 @@ CPUの最終状態・命令サイクルは外部テスト627,508ケースで照�
 ## 現在の制限
 
 - 周辺機器は通常は命令境界、ブロック転送は固定費17サイクルと各バイト6サイクル（映像I/Oでは追加待ちあり）の単位で進めます。転送中のIRQは転送終了後に受け付けます。バスの1アクセスごとの正確な実行時刻は未再現です。
+- VRAMの未実装領域（ワードアドレス`$8000〜$FFFF`）の読出しは、暫定的に直前のVRAM読出し値を保持します。実機のオープンバス・データ化けは未検証です。
 - DMAのデータは即時転送です。SATB完了IRQは4走査線遅らせますが、VDCのビジー時間、VRAMアクセス競合・待ちスロット、転送中のバス動作は未再現です。
 - 標準4bpp描画が対象です。特殊なVRAMアクセスモード、表示位相・スクロールラッチの厳密な動作、VCEの白黒表示・全映像タイミングは未対応です。
 - PSGは48 kHzでサンプリングする簡易実装です。LFO・ノイズ・波形書込みの細部やアンチエイリアスは検証・改善が必要です。
@@ -96,7 +105,7 @@ python3 tests/compat.py roms/CPU_Test/CPU_Test_10.pce
 | `emu/pce/system.fs` | クロック・タイマー・IRQ・パッド |
 | `emu/pce/play.fs` | CLI・ウィンドウ・キー・音声・画像/WAV出力 |
 | `tools/opcodes.py` | 命令ディスパッチの生成元 |
-| `tools/demo.py` / `raster_demo.py` | オリジナルのデモ・ラスタIRQ検証ROMを組み立てるツール |
+| `tools/demo.py` / `raster_demo.py` / `sprite_demo.py` | オリジナルのデモ・ラスタIRQ・スプライト検証ROMを組み立てるツール |
 
 ```forth
 INCLUDE emu/pce/pce.fs

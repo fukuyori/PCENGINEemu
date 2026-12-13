@@ -12,6 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from demo import make_demo
 from raster_demo import make_raster_demo
+from sprite_demo import make_sprite_demo
 SIGMA=os.environ.get('SIGMA','sigma')
 checks=0
 
@@ -81,6 +82,29 @@ BYE
     # IRQ at visible row 15 resets BYR. Rows 16..22 then sample BG rows 1..7.
     reference=b''.join(color*64 for color in [red]*8+[green]*8+[red]*7+[green]*8+[blue])
     check(pixels==reference,'IRQ1/RTI scroll split matches every reference pixel')
-    print('raster image sha256:',hashlib.sha256(pixels).hexdigest())
+    raster_hash=hashlib.sha256(pixels).hexdigest()
+    for wide in [False,True]:
+        sprite_rom=d/('sprite32.pce' if wide else 'sprite16.pce')
+        sprite_rom.write_bytes(make_sprite_demo(wide)); sprite_ppm=sprite_rom.with_suffix('.ppm')
+        run(['--headless','--frames','3','--ppm',sprite_ppm,sprite_rom])
+        magic,size,maxval,pixels=sprite_ppm.read_bytes().split(b'\n',3)
+        check((magic,size,maxval)==(b'P6',b'256 240',b'255'),'sprite matrix geometry')
+        expected=bytearray(256*240*3)
+        # Manual base-tile alignment for 16/32/64 heights at raw tile number $107.
+        bases=[6,4,0] if wide else [7,5,1]
+        for row,height in enumerate([16,32,64]):
+            for flip in range(4):
+                width=32 if wide else 16
+                for y in range(height):
+                    for x in range(width):
+                        sx=width-1-x if flip&1 else x; sy=height-1-y if flip&2 else y
+                        tile=bases[row]+2*(sy//16)+sx//16
+                        color=(tile+1+2*((sy%16)//4)+(sx%16)//4)%16
+                        if color:
+                            rgb=bytes([(color&7)*255//7,((color>>1)&7)*255//7,((color*3)&7)*255//7])
+                            at=((16+row*72+y)*256+8+flip*64+x)*3; expected[at:at+3]=rgb
+        check(pixels==expected,'all sprite matrix pixels match independent reference')
+        print('sprite'+str(32 if wide else 16)+' image sha256:',hashlib.sha256(pixels).hexdigest())
+    print('raster image sha256:',raster_hash)
     print('image sha256:',a[0]); print('PCM sha256:',a[1])
 print(f'{checks} integration checks, 0 failures')
