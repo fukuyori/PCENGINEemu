@@ -39,9 +39,9 @@
         "done": true
       },
       {
-        "id": 1962,
+        "id": 1975,
         "title": "特殊VRAMモードの背景・スプライト面選択を実装",
-        "done": false
+        "done": true
       }
     ],
     "1889": [
@@ -102,11 +102,16 @@
       {
         "id": 1936,
         "title": "[P] 選定ROMの起動・入力・継続動作を記録",
-        "done": false
+        "done": true
       },
       {
         "id": 1937,
         "title": "音源の実機比較・混在モードの未検証点を整理",
+        "done": false
+      },
+      {
+        "id": 1980,
+        "title": "映像ラッチ位相・特殊モードを実機資料と照合",
         "done": false
       }
     ],
@@ -201,34 +206,34 @@
       {
         "id": 1953,
         "title": "ホームブリューの起動・上下入力・pauseを検証",
-        "done": false
+        "done": true
       },
       {
         "id": 1954,
         "title": "ホームブリューの継続実行と再現性を記録",
-        "done": false
+        "done": true
       }
     ],
-    "1962": [
+    "1975": [
       {
-        "id": 1963,
+        "id": 1976,
         "title": "背景とスプライトの選択面を描画へ反映",
-        "done": false
+        "done": true
       },
       {
-        "id": 1964,
+        "id": 1977,
         "title": "[P] 特殊VRAMモードの独立した画素テストを追加",
-        "done": false
+        "done": true
       },
       {
-        "id": 1965,
+        "id": 1978,
         "title": "特殊モードの回帰検証と制限を記録",
-        "done": false
+        "done": true
       },
       {
-        "id": 1966,
+        "id": 1979,
         "title": "[P] 特殊VRAMモードの自作ROMと全画素照合を追加",
-        "done": false
+        "done": true
       }
     ]
   }
