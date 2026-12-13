@@ -127,7 +127,7 @@ RUN-FRAME
 0 PCM-SIZE !       \ 次のフレームの前にPCMを消費または破棄
 ```
 
-`MACHINE-STEP`で1命令または割込みを実行し、`BUTTONS`のbit 0〜7でI・II・SELECT・RUN・上・右・下・左の押下を指定できます。`FRAME-RGB`は1画素4バイトのRGB、ストライドは`MAX-W * 4`。`PCM-DATA`はステレオ16 bit little endian、`PCM-SIZE`はバイト数です。`RESET`は読み込んだROMを維持して本体を初期化します。ライブラリで大きな時間をまとめて進める場合は`PCM-FULL`にPCM消費用のwordを設定できます。未設定、またはコールバックがバッファを空けなかった場合は`-4706`で停止します。通常のCLIはWAV/デバイス送出へ接続済みです。
+`MACHINE-STEP`で1命令または割込みを実行し、`BUTTONS`のbit 0〜7でI・II・SELECT・RUN・上・右・下・左の押下を指定できます。`FRAME-RGB`は1画素4バイトのRGB、ストライドは`MAX-W * 4`。`PCM-DATA`はステレオ16 bit little endian、`PCM-SIZE`はバイト数です。`RESET`は読み込んだROMを維持して本体を初期化します。ライブラリで大きな時間をまとめて進める場合は`PCM-FULL`にPCM消費用のwordを設定できます。未設定、またはコールバックがバッファを空けなかった場合は`-4706`で停止します。通常のCLIはWAV/デバイス送出へ接続済みです。同じプロセスで`PCE-PLAY`を再実行できます。終了に失敗してリソースが残っている場合は`-4707`で新規実行を拒否します。PCM終了エラー時は`AUDIO-HANDLE`を保持し、`HOST-CLOSE`で再試行できます。
 
 計画は[docs/PLAN.md](docs/PLAN.md)、タスクはtque **#1867「PC Engine」配下 #1881〜#1894**で管理しています。
 

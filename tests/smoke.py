@@ -121,6 +121,36 @@ VERIFIED BYE
     with wave.open(str(stream),'rb') as f:
         check(f.getnframes()==48000,'full second WAV retains all sample frames')
         check(f.readframes(48000)==struct.pack('<hh',3840,3840)*48000,'PCM drains preserve every sample in order')
+    restart_script=d/'restart.fs'
+    restart_wavs=[d/f'restart-{i}.wav' for i in range(3)]
+    restart_rom=d/'restart.pce'; restart_rom.write_bytes(make_demo())
+    restart_script.write_text('''TRUE CONSTANT NO-PLAY-START
+INCLUDE emu/pce/play.fs ALSO PCE
+: ASSERT ( flag -- ) 0= IF -4799 THROW THEN ;
+: CLEAN AUDIO-HANDLE @ WAV-FD @ OR OPENED @ OR 0= ASSERT ;
+S" '''+str(restart_rom)+'''" DUP ROM-LEN ! ROM-NAME SWAP MOVE
+-1 HEADLESS ! 2 LIMIT !
+S" '''+str(restart_wavs[0])+'''" DUP WAV-LEN ! WAV-NAME SWAP MOVE
+PCE-PLAY CLEAN FRAME# @ 2 = ASSERT
+-1 STOPPED !
+S" '''+str(restart_wavs[1])+'''" DUP WAV-LEN ! WAV-NAME SWAP MOVE
+PCE-PLAY CLEAN FRAME# @ 2 = ASSERT STOPPED @ 0= ASSERT
+S" '''+str(d/'missing'/'screen.ppm')+'''" DUP PPM-LEN ! PPM-NAME SWAP MOVE
+S" '''+str(restart_wavs[2])+'''" DUP WAV-LEN ! WAV-NAME SWAP MOVE
+' PCE-PLAY CATCH 0<> ASSERT CLEAN
+0 PPM-LEN !
+S" '''+str(d/'missing'/'sound.wav')+'''" DUP WAV-LEN ! WAV-NAME SWAP MOVE
+' PCE-PLAY CATCH 0<> ASSERT CLEAN
+0 WAV-LEN ! PCE-PLAY CLEAN
+1 AUDIO-HANDLE ! ' PCE-PLAY CATCH -4707 = ASSERT 0 AUDIO-HANDLE !
+DEPTH 0= ASSERT BYE
+''')
+    r=subprocess.run([SIGMA,str(restart_script)],cwd=ROOT,capture_output=True,text=True,timeout=30)
+    check(r.returncode==0,('session restart and failure cleanup',r.stdout,r.stderr))
+    recordings=[p.read_bytes() for p in restart_wavs]
+    check(recordings[0]==recordings[1]==recordings[2],'restart WAV header and samples reset; error finalizes WAV')
+    with wave.open(str(restart_wavs[1]),'rb') as f:
+        check(f.getnframes()>0 and f.getnframes()*4+44==len(recordings[1]),'restarted WAV data length matches header')
     for mode in MODES:
         audio_rom=d/('audio-'+mode+'.pce'); audio_rom.write_bytes(make_audio_demo(mode))
         audio_wav=audio_rom.with_suffix('.wav')
