@@ -1,7 +1,7 @@
 SIGMA ?= sigma
 PYTHON ?= python3
 
-.PHONY: test smoke demo play public-test
+.PHONY: test smoke demo raster-demo play public-test
 
 test:
 	$(SIGMA) tests/run.fs
@@ -12,6 +12,9 @@ smoke:
 
 demo:
 	$(PYTHON) tools/demo.py
+
+raster-demo:
+	$(PYTHON) tools/raster_demo.py
 
 play: demo
 	$(SIGMA) emu/pce/play.fs build/demo.pce

@@ -12,3 +12,7 @@
 - [FORTH/Sigma](https://github.com/fukuyori/ForthSigma): Forth方言・ファイル/引数・GFX-RGB・PCM APIの確認。
 
 CPUと周辺機器の実装はこのリポジトリ用に作成したものです。自作デモは `tools/demo.py` から生成でき、第三者のゲーム素材やROMデータは含みません。
+
+映像タイミングの追加確認では、[MAME HuC6270](https://github.com/mamedev/mame/blob/master/src/devices/video/huc6270.cpp)のBYRカウンタ・ラスタカウンタ・SATB完了通知と、[Mesen2 PCE memory manager](https://github.com/SourMesen/Mesen2/blob/master/Core/PCE/PceMemoryManager.cpp) / [CPU](https://github.com/SourMesen/Mesen2/blob/master/Core/PCE/PceCpu.Instructions.cpp)のVDC/VCE待ちサイクル・速度切替の挙動も参照した。実装コードの転載は行っていない。
+
+ローカルの `roms/CPU_Test/CPU_Test_10.pce` は、ユーザーが用意したChris Covell氏の **PC-Engine CPU Timing Test 1.0**。付属readme/sourceを確認し、RAM/ROMのページ操作と画像による診断に使用。検証結果は `docs/VALIDATION.md` に記載し、提供データ自体はGit管理に含めない。

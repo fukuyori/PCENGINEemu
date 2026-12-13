@@ -11,6 +11,7 @@ import wave
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from demo import make_demo
+from raster_demo import make_raster_demo
 SIGMA=os.environ.get('SIGMA','sigma')
 checks=0
 
@@ -71,5 +72,15 @@ BYE
 '''.replace('RAM 1+ C@ 144 <= IF -4799 THROW THEN',': MOVED? RAM 1+ C@ 144 <= IF -4799 THROW THEN ; MOVED?'))
     r=subprocess.run([SIGMA,str(script)],cwd=ROOT,capture_output=True,text=True,timeout=30)
     check(r.returncode==0,('ROM responds to Right input',r.stdout,r.stderr))
+    raster=d/'raster.pce'; raster.write_bytes(make_raster_demo())
+    raster_ppm=d/'raster.ppm'
+    run(['--headless','--frames','3','--ppm',raster_ppm,raster])
+    magic,size,maxval,pixels=raster_ppm.read_bytes().split(b'\n',3)
+    check((magic,size,maxval)==(b'P6',b'64 32',b'255'),'raster ROM geometry')
+    red=bytes([255,0,0]); green=bytes([0,255,0]); blue=bytes([0,0,255])
+    # IRQ at visible row 15 resets BYR. Rows 16..22 then sample BG rows 1..7.
+    reference=b''.join(color*64 for color in [red]*8+[green]*8+[red]*7+[green]*8+[blue])
+    check(pixels==reference,'IRQ1/RTI scroll split matches every reference pixel')
+    print('raster image sha256:',hashlib.sha256(pixels).hexdigest())
     print('image sha256:',a[0]); print('PCM sha256:',a[1])
 print(f'{checks} integration checks, 0 failures')
