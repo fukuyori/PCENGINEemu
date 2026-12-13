@@ -75,7 +75,7 @@
       {
         "id": 1931,
         "title": "[P] キーボード・終了操作のホスト経路を検証",
-        "done": false
+        "done": true
       },
       {
         "id": 1932,
@@ -245,7 +245,7 @@
       {
         "id": 1982,
         "title": "VRAM DMAを読み書きの段階転送へ変更",
-        "done": false
+        "done": true
       },
       {
         "id": 1983,
@@ -279,12 +279,34 @@
       {
         "id": 1988,
         "title": "仮想Xサーバーでホストキーの押下・解放を検証",
-        "done": false
+        "done": true
       },
       {
         "id": 1989,
         "title": "Escapeとウィンドウ終了の後始末を検証",
-        "done": false
+        "done": true
+      }
+    ],
+    "1982": [
+      {
+        "id": 1993,
+        "title": "VRAM DMAの読出し・書込み状態をクロックで進める",
+        "done": true
+      },
+      {
+        "id": 1994,
+        "title": "[P] VRAM DMA途中状態とクロック境界を独立検証",
+        "done": true
+      },
+      {
+        "id": 1995,
+        "title": "段階VRAM DMAを統合し既存ROMと回帰照合",
+        "done": true
+      },
+      {
+        "id": 1997,
+        "title": "[P] VRAM DMA進行中と完了後の状態をCPUから検証するROMを追加",
+        "done": true
       }
     ]
   }

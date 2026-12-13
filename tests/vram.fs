@@ -18,10 +18,10 @@
  0 VR@ $2222 S" MAWR wraps at sixteen bits rather than installed capacity" CHECK
  0 REG@ 1 EQ
  16 VR@ $ABCD EQ $8000 VR@ $ABCD S" unmapped VRAM read uses provisional open-bus latch" CHECK
- $5678 100 VR! 100 16 VD! $8000 17 VD! 0 18 VD!
+ $5678 100 VR! 100 16 VD! $8000 17 VD! 0 18 VD! FINISH-VRAM-DMA
  0 VR@ $2222 S" DMA destination above installed VRAM does not alias zero" CHECK
  17 REG@ $8001 EQ 18 REG@ $FFFF EQ
- 100 VR@ DROP $8000 16 VD! 200 17 VD! 0 18 VD!
+ 100 VR@ DROP $8000 16 VD! 200 17 VD! 0 18 VD! FINISH-VRAM-DMA
  200 VR@ $5678 S" DMA reads beyond installed VRAM do not mirror its start" CHECK
  $4321 $7FFF VR! $7FFF 0 VD! $1234 2 VD! $FFFF 2 VD!
  $7FFF VR@ $1234 EQ 0 VR@ $2222 EQ 0 REG@ $8001 EQ ;

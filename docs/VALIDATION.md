@@ -6,12 +6,13 @@
 
 `make test`:
 
-- `sigma tests/run.fs`: **931,195 checks, 0 failures**。
+- `sigma tests/run.fs`: **932,764 checks, 0 failures**。
 - `sigma tests/host-audio.fs`: **851 host audio checks, 0 failures**。
 - `python3 tests/audio.py`: **10 cases / 12,746 stereo frames、PCMバイト列が参照モデルと一致**。
 - `python3 tests/scroll.py`: **2 ROM / 全4,096画素・遅延書込みの時刻が一致**。
 - `python3 tests/modes.py`: **4 ROM / 全8,192画素が期待画像と一致**。
 - `python3 tests/dma.py`: **CPUの完了状態・転送値・全2,048画素が一致**。
+- `python3 tests/dma-timing.py`: **転送中/完了/ACK・CPU読戻し128バイト・全2,048画素が一致**。
 - `python3 tests/smoke.py`: **94 integration checks, 0 failures**。
 
 Forth側は、全8bit入力の加減算・有効なBCD値、CPUの主要な境界条件、5種類のブロック転送と長さ0（65536バイト）、退避スタック、ROM/RAM/バンク境界、384/768 KiBミラー、VRAMポートとDMA、パレット、スプライト反転・衝突・ライン上限、タイマー・IRQ・パッド、PSGのサンプル生成を確認する。
@@ -294,3 +295,29 @@ DVSSRは上位バイト書込みでSATB転送を予約する。低位バイト�
 Pongも600フレームを追加実行（`build/homebrew-dma-control/report.json`）。全11地点の画像・SATB・主要ゲーム変数・PC/サイクル/サンプル数は以前と一致した。全RAMハッシュは変わったが、差は`int_vdcStatus`（物理RAM offset `$11`）と残ったstackの`$1F4/$1F6`だけで、いずれも`$28`→`$20`。DCRでSATB完了IRQを許可していないときの余分なDS bitを除去した結果と整合する。[上流IRQ](https://github.com/freem/freem_pong/blob/e7236e05d304cafe5ac7341bbc05607e5c3172c4/src/lib/pce/irq1.asm)が読んだstatusを保存するため、全RAM一致と表現しない。
 
 この変更は転送開始・完了通知の条件だけで、VRAMの即時コピーとSATBの4行遅延はまだ暫定モデル。段階転送・許可区間・CPU競合は後続タスクで進める。待ちテストは`DMA-COMPLETE-VRAM`/`DMA-COMPLETE-SAT`へ分離してある。
+
+
+## VRAM DMAの読出し・書込み段階（#1982）
+
+LENR上位書込みはコピーを完了させず、`VRAM-RUNNING`を立てて転送を予約する。`VRAM-DMA-TICK`でmaster clocksを進め、2dot後にソースを読出してバッファへ保持し、さらに2dot後に転送先へ書く。書込み時にSOUR/DESRを更新し、LENRを減分する。最後のwordでLENR=`$FFFF`、running解除、余剰クロック破棄、許可されていればDV/IRQをラッチする。読出し後にソースのVRAM値が変わっても、そのwordは保持したバッファの値を転送する。
+
+`DEVICE-TICK`は転送中だけ走査線境界で区切ってDMAと映像を進める。通常のCPU命令/ブロック転送からもこの経路を通り、同じ時間を二重に計上しない。単体テストの`VRAM-DMA-TICK`直呼出しはDMA状態だけを進めるため、MASTER-CLOCKや音源の進行を検証するものではない。既存の転送結果テストは明示的な完了待ちhelperへ更新した。
+
+`tests/dma-timing.fs`は独立ドライバで1,570チェック成功（stack確認1件を含む）。分周4/3/2のread/write直前・一致境界、読出し時レジスタ非更新/書込み時更新、2word途中、バッファ保持、idle/余剰時間、4wordを1tick/3tickずつ進めた場合の一致、LENR=ffffの最大長、完了時DCR許可と方向更新の採用モデルを検証した。旧版`6fe6c23`へ新しい観測用状態とtick=DROPの互換スタブだけを足した診断では186件の失敗を再現した。これは未変更の旧版をそのまま実行した結果ではない。
+
+`make dma-timing-demo`で64word転送を行う自作ROMを生成する。CPUは転送開始後にstatusを読み、300 NOP後に再読出しし、さらにACK後を確認する。開始観測時点から18/1854/1890 master ticksでDV=0/16/0となり、1word4dot×64word=1024ticksという採用モデルの前後を識別する。開始観測はI/O後の待ちを一部含むため、同時刻の端点精度は判定しない。完了後にCPUのTAIで128バイトを読戻し、ROMの元データと比較。完了印・成功値・緑色全2,048画素も一致した。画像SHA-256は前のDMA制御ROMと同じ`b92349a4bd005864c879f55405257501775315f38a4648027360e7a64a0f64de`。
+
+旧版`6fe6c23`の本体をそのまま使うROM試験では、早期DV=16、その読出しでACKしてしまうため後のDV=0となり、赤色画面を再現した。
+
+この段階は非即時性とread/write周期の参照モデルまで。表示中の禁止区間、HSYNC先頭、SATBとの優先、CPUアクセス待ち、BSY、転送中にレジスタやドットクロックを書き換えた際の厳密なラッチ規則は未完了。DCR方向の途中変更は参照実装に倣うliveモデルとしてテストしたもので、実機照合の結果ではない。
+
+
+段階VRAM DMA統合後の`make test`はForth932,764件、host音声851件、PSG参照12,746フレーム、スクロール/特殊モード/DMA2種の期待画像、統合94件がすべて成功。提供CPU_Testも120フレームのRAM2ページ画像が前回と一致。今回は全16ページの再実行や外部CPU単体ベクトルの再実行はしていない。
+
+## ホスト入力・フォーカス外の終了と累積終了回数（#1931）
+
+`python3 tests/host-input.py`で、専用Xvfb・X11/XTest経由の39チェックが成功。X/Z・大文字、Tab/Enter・4矢印の押下/解放、4キー同時、フォーカス喪失/復帰、Esc・ウィンドウ終了、停止後の追加フレーム抑止、同一プロセス再起動を検証した。通常の`make test`からは分離しており、物理キーやTk経路の手動試験ではない。
+
+フォーカスがないウィンドウの終了要求を旧`HOST-INPUT`がfocus guardで無視する不具合を再現（STOPPED=0、余分な1フレーム）。終了要求の確認をguard前へ移し、累積値`WINDOW-CLOSES`の増加だけを検知する`HOST-CLOSE-SEEN`を設けた。`HOST-OPEN`で過去の累積値を基準化するため、以前の終了要求を再起動時に新規要求と誤認しない。既存の別描画セッションの未処理終了後からPCEを初起動する場合も検証した。programmatic `HOST-CLOSE`では観察した終了回数は増えなかった。
+
+通常/非フォーカス終了はフレーム0で停止し、明示フォーカスありの次セッションは1フレーム実行して終了。細かな同期ゲートと検証範囲は[ホスト入力の記録](investigations/host-input.md)、観察結果は`build/host-input/report.json`。最終play.fs SHA-256は`817ad0e450ab8b54ba4a3c4636a436ffec663f7197b85b84164e38790a14f0ea`。音声デバイスはmuteの試験である。

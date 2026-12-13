@@ -1,7 +1,7 @@
 \ DMA control/observable results, independent of exact dot and bus timings.
 \ Included in PCE after tests/devices.fs. No tests execute at include time.
 \ Update these completion helpers when clocked DMA replaces immediate copies.
-: DMA-COMPLETE-VRAM ( -- ) ;
+: DMA-COMPLETE-VRAM ( -- ) FINISH-VRAM-DMA ;
 : DMA-COMPLETE-SAT ( -- ) 4 0 DO VIDEO-LINE LOOP ;
 : DMA-ACK ( -- status ) 0 VDC@ ;
 : DMA-SHORT-VIDEO
