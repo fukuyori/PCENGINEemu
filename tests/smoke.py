@@ -80,8 +80,9 @@ BYE
     magic,size,maxval,pixels=raster_ppm.read_bytes().split(b'\n',3)
     check((magic,size,maxval)==(b'P6',b'64 32',b'255'),'raster ROM geometry')
     red=bytes([255,0,0]); green=bytes([0,255,0]); blue=bytes([0,0,255])
-    # IRQ at visible row 15 resets BYR. Rows 16..22 then sample BG rows 1..7.
-    reference=b''.join(color*64 for color in [red]*8+[green]*8+[red]*7+[green]*8+[blue])
+    # IRQ at the end of row 15 writes BYR in row 16 at phase 63..84,
+    # after the provisional Y latch at phase 56. Rows 17..23 use BG rows 1..7.
+    reference=b''.join(color*64 for color in [red]*8+[green]*8+[blue]+[red]*7+[green]*8)
     check(pixels==reference,'IRQ1/RTI scroll split matches every reference pixel')
     raster_hash=hashlib.sha256(pixels).hexdigest()
     for wide in [False,True]:
