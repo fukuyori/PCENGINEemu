@@ -6,8 +6,8 @@
 
 `make test`:
 
-- `sigma tests/run.fs`: **958,487 checks, 0 failures**。
-- `sigma tests/host-audio.fs`: **851 host audio checks, 0 failures**。
+- `sigma tests/run.fs`: **958,822 checks, 0 failures**。
+- `sigma tests/host-audio.fs`: **868 host audio checks, 0 failures**。
 - `python3 tests/audio.py`: **10 cases / 12,746 stereo frames、PCMバイト列が参照モデルと一致**。
 - `python3 tests/scroll.py`: **2 ROM / 全4,096画素・遅延書込みの時刻が一致**。
 - `python3 tests/modes.py`: **4 ROM / 全8,192画素が期待画像と一致**。
@@ -373,3 +373,37 @@ BURSTはフレーム境界で両表示bitがOFFなら捕捉する。途中でCR�
 全`make test`が成功（Forth958,487件、host音声851件、PSG参照12,746フレーム、各自作画像、統合94件）。通常/スプライト/ラスタの画像は維持したが、通常デモのPCMは`ee139a355ad5bf67dd69c349d343342662b347817d23778370a50301e67fa3fb`へ変わった。同じROMを旧`c45bb18`と新coreで追跡すると、最初のPSG key-onはmaster82293/サンプル183からmaster91482/サンプル204へ9189ticks遅れた。VRAM初期化の待ちが音源開始時刻を変えた結果であり、PSG内部参照PCM12,746フレームの一致は維持。旧PCMハッシュは`8d8912ccb0dfbd9e2399cda804261be3f71a4bd905e266548675301206aaa09c`。
 
 提供CPU_Testは全16ページ670フレームを完走し、ページ識別も成功。ただし全画像は以前と異なる。CPU命令単体は変更していないが、VRAM初期化とI/Oのmaster位相が変わるため、過去画像一致を成功条件にせず診断値として記録する。Xページの単一境界はRAM31〜40、ROM32〜40（各46行）。これは実機タイミング全項目合格を示さない。過去の外部CPU627,508ケース成功は継続参照し、今回は再実行していない。
+
+
+CPU待ち追加後のPong差分も[記録](investigations/homebrew-validation.md)へ追記した。同じc443301固定ソースの600フレーム実行2回で全11地点が完全一致し、先行runとも一致。最初のRNG処理までの旧/新差10764masterは新CPU追加wait10764と一致し、最初のseed列とseed0→99の書込みは同じだった。その後の待機ループ中のRNG呼出回数がframe1で404/297へ分岐し、次serveも実測seed5/248から原本式により方向4/3へ変わる。画像破損や無害性を断定せず、時間依存を実測した経路として記録する。入力中2Pの2画素差は1P処理後・2P処理前の採取位置と整合し、解放後には両者一致。新600フレームの代表画像は`1436303f927a9ac37adc6b23294981345f32215af7e1415e7a945adf8252185a`、スコア1:1、master215397006、CPU70988214cycles、481395samples。
+
+## VDCイベント許可とACKまでのIRQ保持（#2027）
+
+[状態フラグ調査](investigations/video-status.md)で、メーカーHuC6270 Manual H7-4/H7-6/H7-11と4固定参照実装の合意を確認した。RR/VDもCR bit2/3許可時のイベントだけをラッチするよう修正し、禁止中のイベントを後から許可して再生しない。一度ラッチした低6bitはCR/DCRを後から無効化してもSR読出しまで残り、IRQ出力も保持する。BSYはCPU要求の状態から加え、IRQ原因やSR ACKのクリア対象にしない。
+
+VBlankのイベント許可と、DMA-BLANK解禁・SATB開始は分離した。VBlank IRQが禁止されていても物理DMA進行は始まる。VBlankをpollする自作生成器3件は、CPU SEIを維持しつつVDCのVD許可を設定するよう修正（demo CRc0→c8、satb CR0→8、dma_window CR84→8c）。原本のCPU_Test/freem pongは対応するCR許可を既に使うため変更しない。
+
+新規`tests/status.fs`は独立ドライバ336チェック成功（stack確認1件を含む）。全6eventの禁止後enable非再生、許可後disableでも保持、ACK、CPU SEI/IRQ1 maskとVDCラッチの独立性、複数原因OR、BSYだけなら非IRQ、非ACKポート、実際のCPU IRQ入口の非ACK、VBlank許可とDMAの独立を確認。旧版`c443301`の本体では31件失敗を再現した。
+
+統合`make test`はForth958,822件、host音声851件、PSG参照12,746フレーム、各画像、統合94件で成功。通常/スプライト/ラスタとPCM ee139a35...は維持。修正後CPU_Testを120フレーム起動した画像は直前版のRAM2画像と異なり、IRQ状態と初期化位相に依存する診断のため過去画像一致を合格条件にしない。この段階では全16ページを再実行しておらず、厳密な実機タイミング合格も判定しない。
+
+
+## 音声API異常時の後始末と再起動（#1932）
+
+[音声異常系の記録](investigations/audio-errors.md)と任意の`tests/audio-errors.py`で、実PCM APIを含む88チェックが成功した。閉鎖済み/非所有IDへのWRITE/WAIT/CLOSEは実測`-521`、停止済みWRITE/WAITは`-534`、二重OPENは`-528`。`HOST-CLOSE`は`-521`がIDの失効を証明する場合にだけ保持を解除し、エラー自体は報告する。再試行可能なbusy/cancelや未分類のエラーではハンドルを保持する。
+
+PCM closeはiorだけでなくhost/scope復旧でTHROWし得るため、ゼロ引数の局所処理をCATCHで包み、window後始末をした後に同じエラーを再送出する。`PCE-PLAY`の元エラー優先とWAV終了試行は維持。旧close条件を戻したコピーではstale IDが残って新規実行を2回とも`-4707`にする不具合を再現した。
+
+実APIと明記したwrapper/mockを分け、WAV7個のRIFF/dataサイズ（各3240 bytes）、再起動2回、primary error優先、window/handle/FD解除を確認。unit音声は868件成功。物理unplug、実close busy/cancel/scope障害、実OPEN unavailableは誘発しておらず、実機障害全ケースの合格とはしない。最終play.fs SHA-256は`d4f91fc6642080c435d2a14d89726567157e84e8f50b08251ac8967211c0b8b4`。既存のホストキー39件も最終コードで成功（`build/host-input-after-audio/report.json`）。
+
+最終`make test`はForth958,822件、host音声868件、PSG参照12,746フレーム、各期待画像、統合94件が成功した。
+
+## 実時間出力の基準測定（#1933）
+
+[ペーシング測定](investigations/playback-timing.md)の固定ソースで、private Xvfb・60フレーム各3回を測定。音声あり中央値3.3911秒（17.69 fps）、mute3.3866秒（17.72 fps）。全フレームのHOST-PACE余裕時間が負でsleep0、PCM-WAIT0、loop coreは約99.5%。音声全47956フレームは60回のWRITEで受理され、engine未消費queue799〜800、空バッファ59 episodeを観測した。物理device xrun/聴感/再生位置は未測定である。
+
+CLI・出力フック・フレーム制御/異常系の初期統合は完了。速度不足と出力不足は解消しておらず、P14のコア性能改善と再測定で継続する。計測用の生成コピー/挿入箇所と公開APIの正確な意味は前掲文書へ記録した。
+
+## PSG一次資料と未検証範囲（#1937）
+
+[PSG精度調査](investigations/psg-accuracy.md)でメーカー14ページの原本を取得・ページ画像も確認し、通常DDA/共通counter/LFO倍率とsource可聴、freq0禁止・ノイズ特殊値未定義、gain/mute境界と各実装差を整理した。デジタル参照12,746フレーム一致を実機録音比較と混同せず、8つの独立試験案とROM/ADC/原本PCM/マーカー・drift/gain/DC/PSD/aliasの比較手順を記録。物理録音やアナログ再構成、全混在modeの実機一致は未完了のままである。

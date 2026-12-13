@@ -19,7 +19,7 @@ def make_dma_window_demo(with_labels=False):
     a.vdc(0, 0x4000); a.emit(3, 2); a.transfer('source', 2, 128)
     # VRAM BAT/pattern zero stays transparent. Background enable still keeps
     # the VDC out of BURST mode; palette zero provides the visible pass color.
-    a.vdc(5, 132)
+    a.vdc(5, 0x8C)
     a.vdc(15, 2); a.vdc(16, 0x4000); a.vdc(17, 0x4100)
     a.addr(0xAD, 0)
 

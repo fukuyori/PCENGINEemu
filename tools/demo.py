@@ -45,7 +45,7 @@ def make_demo():
     a.vdc(0,0x4000); a.emit(3,2); a.transfer('sprite',2,128)
     a.vdc(0,0x6000); a.emit(3,2); a.transfer('sat',2,512)
     a.vdc(19,0x6000); a.vdc(15,0x10) # repeat SATB DMA
-    a.vdc(5,0xc0)
+    a.vdc(5,0xc8)
     a.store(0x0800,0); a.store(0x0801,0xff); a.store(0x0804,0)
     a.emit(0xa2,0); a.label('wave_loop'); a.addr(0xbd,'wave'); a.addr(0x8d,0x0806)
     a.emit(0xe8,0xe0,32); a.branch(0xd0,'wave_loop')

@@ -11,7 +11,7 @@ def make_satb_demo():
     a.lda(0xFF); a.emit(0x53, 1)
     a.lda(0xF8); a.emit(0x53, 2)
     a.emit(0xA2, 0xFF, 0x9A)
-    for reg, value in [(5, 0), (9, 0), (10, 0x0202), (11, 7),
+    for reg, value in [(5, 8), (9, 0), (10, 0x0202), (11, 7),
                        (12, 0x0F02), (13, 31), (14, 3)]:
         a.vdc(reg, value)
     a.store(0x0402, 0); a.store(0x0403, 0)

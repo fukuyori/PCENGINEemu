@@ -69,7 +69,7 @@ sigma emu/pce/play.fs build/audio-lfo.pce
 
 - HuC6280の234命令と予約NOP、BCD、Tフラグ、MPR、5種のブロック転送。
 - ROM読込と8 KiB RAM、MPRの8 KiBバンクマッピング。ROM容量は8 KiB〜1 MiBの2の累乗、および384 / 768 KiB。512バイトのコピー用ヘッダに対応。
-- 高速・低速CPUクロック、タイマー、IRQマスク・ACK、VDC IRQ。CSH/CSLの最終サイクル、映像アクセスの固定1サイクルとCPU VRAM要求の追加待ちを反映。
+- 高速・低速CPUクロック、タイマー、IRQマスク・ACK、VDCイベント発生時の許可・ACKまでのIRQ保持。CSH/CSLの最終サイクル、映像アクセスの固定1サイクルとCPU VRAM要求の追加待ちを反映。
 - VDCのレジスタ、64 KiB VRAM、読出しバッファ、自動加算、VRAM/SATB DMA。実装領域外への書込みを無視し、VWRの低位ラッチとMARRの読出し時の加算条件を再現。DVSSR上位書込みでSATBを予約し、DMA完了状態は対応するDCR許可時だけラッチ。
 - 背景タイル、BXR/BYRの水平捕捉、縦スクロールカウンタ、ラスタIRQ、走査線内の時刻に応じたパレット変更、スプライトのサイズ・反転・優先順位、衝突・ライン制限。32画素幅の片側だけが上限内に残る場合にも対応。
 - 特殊MWRモードの背景CG0/CG1とスプライトSP0/1・SP2/3の面選択。
@@ -85,7 +85,7 @@ CPUの最終状態・命令サイクルは外部テスト627,508ケースで照�
 - VRAM DMAは読出し・書込みを各2dot、SATB DMAは1wordを4dotで進める参照モデルです。SATBを優先し、最後のwordで完了通知します。表示中の停止・VBlank通知時の再開・HSYNC先頭8dotの停止を反映します。BURSTと表示許可はラッチします。CPU要求キュー・BSY・ポート別待ち・背景CPUスロットに対応します。スプライト専用フェッチ占有、初期遅延や実機での厳密なバス位相は未対応/未検証です。
 - 特殊MWRモードは画素の面選択に対応します。背景VM=11/CM=1は色bit 2/3を保持する参照モデルです。VM別の背景CPUスロットをモデル化します。スプライトのフェッチ時間不足、MWRのラッチ位相、スクロールラッチの実機での厳密な境界、VCEの白黒表示・全映像タイミングは未対応/未検証です。
 - PSGは整数クロックのデジタルモデルを48 kHzで点サンプリングします。アンチエイリアス、実機アナログ回路、HuC6280/HuC6280AのDCバイアスやクリック音の違いは未再現です。DDAとノイズ/LFOを同時に設定する特殊な組合せも実機未検証です。
-- この開発環境では、デモ60フレームのヘッドレス実行が約2.8秒です。常時約60 fpsでの実行には達していません。
+- この開発環境では、ウィンドウ付きデモ60フレームの基準測定が約3.39秒（約17.7 fps）です。常時約60 fpsでの実行には達していません。
 - CD-ROM²、SuperGrafx、特殊HuCardマッパー、バッテリ保存、ステート保存、マルチタップ、機器としてのゲームパッド、ZIP読込、暗号化/ビット反転ROMには未対応です。
 
 ## テストと構成
@@ -102,6 +102,8 @@ make benchmark    # コア実行時間の切り分け（build/benchmark.json）
 make test         # Forth・音源参照モデル・音声出力・ROM統合テスト（ネットワーク不要）
 make public-test  # 明示的に外部CPUベクトルをダウンロードし、全件照合
 python3 tests/host-input.py # 任意: Xvfb上のキー入力・終了・再起動
+python3 tests/audio-errors.py # 任意: 実PCM API異常と後始末
+python3 tools/playback_probe.py # 任意: 固定ソースで出力遅延を測定
 ```
 
 ホームブリューのfreem pongで上下入力と600フレームの継続動作を確認しました。2人分の独立入力とRUNによるpauseは未確認で、上流の音声処理も未実装です。[選定・ビルド](docs/investigations/homebrew.md)と[検証記録](docs/investigations/homebrew-validation.md)を参照してください。
@@ -146,3 +148,5 @@ RUN-FRAME
 MIT License。参照資料は[docs/SOURCES.md](docs/SOURCES.md)を参照してください。
 
 CPUからのVRAM読書きは要求として予約され、周辺クロックと利用可能な枠で完了します。直接`VDC!`を使うライブラリ側で完了が必要な場合は`CPU-WAIT-ALL`で待てます。追加待ちは`CPU-WAIT-TICKS`へマスタークロック単位で記録し、`CYCLES`へCPUサイクルとして丸めて加算しません。
+
+実機のアナログ音源・混在モードとメーカー資料の照合範囲は[PSG精度調査](docs/investigations/psg-accuracy.md)に記録しています。既存PCM参照一致は、実機録音との一致を示すものではありません。

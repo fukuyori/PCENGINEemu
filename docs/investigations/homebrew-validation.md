@@ -80,3 +80,73 @@ python3 tests/homebrew.py build/homebrew-research/freem_pong/bin/freempong.pce \
 追加確認としてPythonの構文チェックを行い、対象外の自作ROMを指定するとハッシュ不一致で実行前に拒否することも確認した。通常のネットワーク不要テストには変更を加えていない。
 
 特殊MWR面選択の変更完了後にも、最終コードを固定して600フレームを1回追加実行した。全11地点の記録は上記の結果と一致。記録は`build/homebrew-modes-final/report.json`。
+
+## CPU VRAM要求待ち導入後の再確認（#2026）
+
+追加調査日: 2026-12-13。タスク [P] #2026（親 #2017）、開始案内20:53 JST、終了予定21:10 JST。前節までの「旧版と全11地点一致」はCPU要求キュー導入前の記録であり、以下が新しい待ちモデルでの結果。
+
+```sh
+python3 tests/homebrew.py build/homebrew-research/freem_pong/bin/freempong.pce \
+  --repeat 2 --output build/homebrew-vram-repeat
+```
+
+ツールが開始時に読み取ったソース一式を各実行へコピーする既存機能を使い、別の状態フラグ修正が進んでも、2回とも同一ソースを実行した。600フレームを2回完走し、全11地点の画像・全RAM・SATB・ゲーム変数・PC・サイクル/サンプル数が完全一致した。先行した`build/homebrew-vram-access/report.json`の実行とも全地点一致し、使用ソースのSHA-256も同じ。記録は`build/homebrew-vram-repeat/report.json`、実行時間は約28.60秒と28.52秒（画像/状態の保存込み）。
+
+旧DMAウィンドウ版の比較元は`build/homebrew-dma-windows/report.json`と、その`run-0/emulator/`。その全ソースのSHA-256はコミット`c45bb18f441766310fc827038ce4fa5696b5345f`と一致し、新版の凍結ソースはコミット`c4433017351d153190bb8677f378f1912cd957c1`と全て一致した。新旧で変わったソースは`video.fs`、`system.fs`、`pce.fs`と追加の`vram.fs`で、CPU命令・bus・PSG・playのソースは同じだった。最初の10地点（120〜171フレーム）は画像とSATBが全て一致したが、途中のRAMゲーム状態・PCには差があり、600フレームでは画面とゲーム経過も分かれた。
+
+| 600フレーム地点 | 旧DMAウィンドウ版 | 新CPU VRAM待ち版 |
+| --- | --- | --- |
+| score P1:P2 | 0:3 | 1:1 |
+| ball RAM X,Y / direction | 32,230 / 0 | 164,181 / 5 |
+| master clocks | 215,397,000 | 215,397,006 |
+| CPU cycles | 71,798,970 | 70,988,214 |
+| stereo sample frames | 481,395 | 481,395 |
+| 画像SHA-256 | `ad92294688b5c4929f75f5b95fde818b915016da7a1f6ba19eef6f05fd5758d4` | `1436303f927a9ac37adc6b23294981345f32215af7e1415e7a945adf8252185a` |
+
+CPU待ちはマスター時刻を進め、従来の命令サイクルとは別に記録されるので、CPU cyclesの減少だけをCPU停止やフレーム不足とは判定しない。`RUN-FRAME`はフレーム境界そのものへCPUを強制停止する関数ではなく、命令/待ち処理を終えて戻る。今回も採取時のPCとマスター時刻が一致していない点を踏まえてRAMを比較した。
+
+### 途中の2P位置は入力処理の途中で採取されていた
+
+新しいDown地点では1P Y=198、2P Y=196、Up地点では1P Y=168、2P Y=170だった。独立した読み取りトレースでCPUのXレジスタも確認すると、次の状態になっていた。
+
+| 地点 | 新PC / X | 原本ソースでの位置 | 解放後3フレーム |
+| --- | --- | --- | --- |
+| Down、135 frame | `$E6E0` / 0 | `game_InputsGame_pce`の終了ラベル、1P処理のRTS直前 | 1P/2Pとも198 |
+| Up、153 frame | `$E6D8` / 0 | 同関数のRUN判定、1PのY更新後 | 1P/2Pとも168 |
+
+原本はX=0で1Pの入力関数を呼び、戻った後X=1で2Pを呼ぶ。したがってこの2画素差は、1Pが今回の上下入力を処理済みで2Pが次の呼出し前、という途中状態と整合する。安定地点では両者が一致し、その間も画像/SATBは旧版と同じだった。2P座標の破損と断定する観測ではない。[2人分の呼出し](https://github.com/freem/freem_pong/blob/e7236e05d304cafe5ac7341bbc05607e5c3172c4/src/game.asm)、[各プレイヤーのY更新](https://github.com/freem/freem_pong/blob/e7236e05d304cafe5ac7341bbc05607e5c3172c4/src/game_pce.asm)
+
+### 待機ループのPRNGが経過時間の影響を受けることを観察
+
+原本の`randomSeed`はゼロページ`$41`、`randNum`は`$E269`、seedを書き戻す命令は`$E274`。初期化後の待機ループはVBlankを待つ間にも`randNum`を繰り返し呼ぶ。これは時間から直接seedを作るコードではないが、次の割込みまでに何回ループできるかでPRNGの進み方が変わる。[PRNGとwaitVBlank](https://github.com/freem/freem_pong/blob/e7236e05d304cafe5ac7341bbc05607e5c3172c4/src/freempong.asm)
+
+凍結した旧/newコアへ同じROMと入力列を与え、CPUを1命令ずつ進める独立したForth観察器を`build/`に作成した。実際に`randNum`入口を実行する前に呼出しを数え、IRQへ分岐するステップはその呼出数へ含めない。観察のためにCPUレジスタやROM/RAMを書き換えることはせず、通常の`MACHINE-STEP`間でPC・seed・待ち統計を読む。240フレームまでのログは`build/homebrew-rng-trace/{old,new}.log`、最初のseed書込みを確認した短い実行は同フォルダーの`*-first-store.log`。
+
+| 観察点 | 旧版 | 新版 |
+| --- | ---: | ---: |
+| 最初のPRNG入口のmaster clock | 295,059 | 305,823 |
+| 同地点の追加CPU待ちmaster clocks | 0 | 10,764 |
+| 最初のseed書込み後（両方0→99）のmaster clock | 295,101 | 305,865 |
+| frame 1までのPRNG呼出数 | 404 | 297 |
+| frame 1末尾のseed | 77 | 235 |
+| frame 120までのPRNG呼出数 | 351,663 | 347,552 |
+| frame 120末尾のseed | 212 | 219 |
+| frame 240までのPRNG呼出数 | 706,489 | 698,345 |
+| frame 240時点の追加CPU待ちmaster clocks | 0 | 979,707 |
+
+最初の16回について、**同じ呼出し番号の入口seed列は完全一致**した。初期サーブも両方で呼出3回目後のseed=239、方向6。初回PRNG入口と最初のseed書込みの時刻差10,764は、その時点の追加待ち統計10,764と一致した。一方、最初のフレーム末尾で既に呼出数とseedが異なり、同じフレーム数であることが同じPRNG状態を意味しないことを確認した。
+
+さらに次のサーブを、方向設定後のラベル`$E639`で観察した。
+
+| 次のサーブ | 旧版 | 新版 |
+| --- | --- | --- |
+| frame / master clock | 203 / 73,232,514 | 204 / 73,236,519 |
+| PRNG累計呼出数 | 600,196 | 593,272 |
+| 方向決定後のseed | 5 | 248 |
+| ball direction | 4 | 3 |
+
+この時は両方`curServe=0`で、原本は更新後seedの下位2bitに3を足して方向を決める。実測値は`(5 & 3)+3=4`、`(248 & 3)+3=3`と一致した。待ちによる時間の変化がPRNG呼出数と後続のサーブ方向へ影響する経路を、ソースだけでなく実行ログでも確認できた。[サーブ方向の選択](https://github.com/freem/freem_pong/blob/e7236e05d304cafe5ac7341bbc05607e5c3172c4/src/game.asm)
+
+この根拠は、600フレームの差を単に画像破損とみなすべきでない理由になる。ただし全ての差がPRNGだけで説明できることや、新しいVRAM待ちが実機と一致することを証明するものではない。ソフト自身にも衝突判定の既知の制限がある。同じモデル・同じ入力列での再現性、安定時の入力/RAM/SATB整合、採用した待ちモデルの独立テストを分けて評価し、物理互換性の完全合格にはしない。
+
+RUNのpause/解除が1台入力の両プレイヤー処理で相殺される既存の制限は、新版でも`pause_verified=false`のまま。今回の調査ではROMや共有テスト/コアを変更せず、第三者データもGitへ追加していない。

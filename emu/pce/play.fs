@@ -82,11 +82,13 @@ CREATE WAV-HEADER 44 ALLOT CREATE ROW-BYTES MAX-W 3 * ALLOT
   MUTED @ 0= IF SAMPLE-RATE 2 8192 PCM-OPEN { handle err }
    err IF ." Audio unavailable; continuing muted (" err . ." )." CR ELSE handle AUDIO-HANDLE ! THEN THEN
  THEN UTIME DROP START-TIME ! MASTER-CLOCK @ START-MASTER ! ;
+: HOST-PCM-DISPOSE ( -- ) AUDIO-HANDLE @ HOST-PCM-CLOSE THROW ;
 : HOST-CLOSE
  ['] NO-PCM-SINK IS PCM-FULL
  0 { audio-error }
- AUDIO-HANDLE @ IF AUDIO-HANDLE @ HOST-PCM-CLOSE TO audio-error
-  audio-error 0= IF 0 AUDIO-HANDLE ! THEN THEN
+ AUDIO-HANDLE @ IF ['] HOST-PCM-DISPOSE CATCH TO audio-error
+  \ -521 proves the PCM ID is no longer owned. Busy/cancel retain it for retry.
+  audio-error 0= audio-error -521 = OR IF 0 AUDIO-HANDLE ! THEN THEN
  OPENED @ IF FALSE WINDOW-KEEP-OPEN WINDOW-CLOSE 0 OPENED ! THEN
  audio-error THROW ;
 : PLAY-LOOP
