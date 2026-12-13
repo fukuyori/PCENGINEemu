@@ -90,6 +90,7 @@ CPUの最終状態・命令サイクルは外部テスト627,508ケースで照�
 ## テストと構成
 
 ```sh
+make benchmark    # コア実行時間の切り分け（build/benchmark.json）
 make test         # Forth・音源参照モデル・音声出力・ROM統合テスト（ネットワーク不要）
 make public-test  # 明示的に外部CPUベクトルをダウンロードし、全件照合
 ```

@@ -1,7 +1,10 @@
 SIGMA ?= sigma
 PYTHON ?= python3
 
-.PHONY: test smoke demo raster-demo sprites-demo audio-demo play public-test
+.PHONY: test smoke demo raster-demo sprites-demo audio-demo play public-test benchmark
+
+benchmark:
+	$(PYTHON) tools/benchmark.py --sigma $(SIGMA)
 
 test:
 	$(SIGMA) tests/run.fs
