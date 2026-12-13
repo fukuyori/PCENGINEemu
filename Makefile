@@ -10,8 +10,10 @@ test:
 	$(SIGMA) tests/run.fs
 	$(SIGMA) tests/host-audio.fs
 	$(PYTHON) tests/audio.py --sigma $(SIGMA)
+	$(PYTHON) tests/audio-tick.py --sigma $(SIGMA)
 	$(PYTHON) tests/scroll.py --sigma $(SIGMA)
 	$(PYTHON) tests/modes.py --sigma $(SIGMA)
+	$(PYTHON) tests/render.py --sigma $(SIGMA)
 	$(PYTHON) tests/dma.py --sigma $(SIGMA)
 	$(PYTHON) tests/dma-timing.py --sigma $(SIGMA)
 	$(PYTHON) tests/satb.py --sigma $(SIGMA)

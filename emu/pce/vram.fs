@@ -44,9 +44,20 @@ DEFER CPU-VRAM-ADVANCE
  SAT-RUNNING @ VRAM-RUNNING @ OR IF FALSE EXIT THEN
  phase divisor / 1 AND 0= ;
 
-: CPU-VRAM-DELAYS ( -- )
- CPU-READ-PENDING @ IF CPU-READ-LEFT @ 1- 0 MAX CPU-READ-LEFT ! THEN
- CPU-WRITE-PENDING @ IF CPU-WRITE-LEFT @ 1- 0 MAX CPU-WRITE-LEFT ! THEN ;
+: CPU-VRAM-DELAY-TICK { ticks -- }
+ CPU-READ-PENDING @ IF CPU-READ-LEFT @ ticks - 0 MAX CPU-READ-LEFT ! THEN
+ CPU-WRITE-PENDING @ IF CPU-WRITE-LEFT @ ticks - 0 MAX CPU-WRITE-LEFT ! THEN ;
+: CPU-VRAM-DELAYS ( -- ) 1 CPU-VRAM-DELAY-TICK ;
+: CPU-VRAM-IDLE-PREFIX { ticks phase -- prefix }
+ \ No CPU service can occur before either request's initial delay expires.
+ ticks { prefix }
+ CPU-READ-PENDING @ IF CPU-READ-LEFT @ 1- 0 MAX prefix MIN TO prefix THEN
+ CPU-WRITE-PENDING @ IF CPU-WRITE-LEFT @ 1- 0 MAX prefix MIN TO prefix THEN
+ \ HSYNC and interior master clocks exclude CPU service too. Keep each first
+ \ possible service edge for normal arbitration, including DMA's last edge.
+ DOT-DIVISOR { divisor }
+ divisor 8 * phase - 1- prefix MAX
+ divisor phase divisor MOD - 1- MAX ticks MIN 0 MAX ;
 : CPU-VRAM-SERVICE ( -- )
  \ At most one request uses a slot. A ready read precedes a ready write.
  CPU-READ-PENDING @ CPU-READ-LEFT @ 0= AND IF
@@ -60,6 +71,12 @@ DEFER CPU-VRAM-ADVANCE
 : CPU-VRAM-BUS-TICK { ticks phase -- }
  CPU-VRAM-BUSY 0= IF ticks phase VDC-DMA-WINDOW-TICK EXIT THEN
  BEGIN ticks 0> WHILE
+  ticks phase CPU-VRAM-IDLE-PREFIX { prefix }
+  prefix IF
+   prefix CPU-VRAM-DELAY-TICK prefix phase VDC-DMA-WINDOW-TICK
+   phase prefix + TO phase ticks prefix - TO ticks
+  THEN
+  ticks 0= IF EXIT THEN
   CPU-VRAM-DELAYS
   SAT-OFFSET @ { old-sat } VRAM-WRITE? @ { old-vram }
   1 phase VDC-DMA-WINDOW-TICK

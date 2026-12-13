@@ -185,17 +185,20 @@ INIT-PLANES
  yy 3 RSHIFT bw * { batrow }
  \ DRAW-LINE is stateless; timed scanout uses the captured scroll.
  TIMED-PALETTE @ IF BG-X @ ELSE 7 REG@ THEN mask AND { xx }
- 0 { packed } 0 { palette }
- WIDTH @ 0 DO
+ BG-LINE { dest } WIDTH @ { remaining }
+ BEGIN remaining WHILE
   xx 7 AND { col }
-  I 0= col 0= OR IF
-   batrow xx 3 RSHIFT + VR@ { tile }
-   tile yy 7 AND TILE-ROW col 4 * RSHIFT TO packed
-   tile 12 RSHIFT 4 LSHIFT TO palette
-  THEN
-  packed 15 AND DUP IF palette OR THEN BG-LINE I CELLS + !
-  packed 4 RSHIFT TO packed xx 1+ mask AND TO xx
- LOOP ;
+  batrow xx 3 RSHIFT + VR@ { tile }
+  tile yy 7 AND TILE-ROW col 4 * RSHIFT { packed }
+  tile 12 RSHIFT 4 LSHIFT { palette }
+  8 col - remaining MIN { count }
+  count 0 DO
+   packed 15 AND DUP IF palette OR THEN dest I CELLS + !
+   packed 4 RSHIFT TO packed
+  LOOP
+  dest count CELLS + TO dest
+  xx count + mask AND TO xx remaining count - TO remaining
+ REPEAT ;
 : SAT@ ( sprite word -- val ) SWAP 4 * + CELLS SATB + @ ;
 : SPRITE-PIXEL { pattern row col -- color }
  pattern row 4 RSHIFT 2* + col 4 RSHIFT + 64 * row 15 AND + { addr }
@@ -247,15 +250,28 @@ VARIABLE SPRITE-COUNT
  row DRAW-BG SP-LINE MAX-W CELLS ERASE 0 SPRITE-COUNT !
  DISPLAY-FLAGS 64 AND IF 64 0 DO I line DRAW-SPRITE LOOP THEN
  TIMED-PALETTE @ COLOR-COUNT @ 0<> AND { events }
- events IF LINE-RGB ELSE RGB THEN { palette }
- HORIZONTAL-START { beam } DOT-DIVISOR { divisor }
- WIDTH @ 0 DO
-  BG-LINE I CELLS + @ { bg } SP-LINE I CELLS + @ { sprite }
-  sprite IF sprite 1024 AND bg 0= OR IF sprite 511 AND ELSE bg THEN ELSE bg THEN
-  DUP PIXELS line MAX-W * I + CELLS + !
-  events IF beam PALETTE-THROUGH beam divisor + TO beam THEN
-  CELLS palette + @ FRAME-RGB line MAX-W * I + 4 * + L!
- LOOP ;
+ line MAX-W * { offset }
+ PIXELS offset CELLS + { indexed } FRAME-RGB offset 4 * + { rendered }
+ events IF
+  HORIZONTAL-START { beam } DOT-DIVISOR { divisor }
+  WIDTH @ 0 DO
+   BG-LINE I CELLS + @ { bg } SP-LINE I CELLS + @ { sprite }
+   sprite IF sprite 1024 AND bg 0= OR IF sprite 511 AND ELSE bg THEN ELSE bg THEN
+   DUP indexed I CELLS + !
+   beam PALETTE-THROUGH beam divisor + TO beam
+   CELLS LINE-RGB + @ rendered I 4 * + L!
+  LOOP
+ ELSE
+  DISPLAY-FLAGS 192 AND 0= IF
+   indexed WIDTH @ CELLS ERASE RGB @ { color }
+   WIDTH @ 0 DO color rendered I 4 * + L! LOOP EXIT
+  THEN
+  WIDTH @ 0 DO
+   BG-LINE I CELLS + @ { bg } SP-LINE I CELLS + @ { sprite }
+   sprite IF sprite 1024 AND bg 0= OR IF sprite 511 AND ELSE bg THEN ELSE bg THEN
+   DUP indexed I CELLS + ! CELLS RGB + @ rendered I 4 * + L!
+  LOOP
+ THEN ;
 \ Stateless helper for tests/tools; the timed video path uses its Y counter.
 : DRAW-LINE DUP 8 REG@ + SWAP RENDER-LINE ;
 : VIDEO-LINE ( -- )

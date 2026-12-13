@@ -174,3 +174,28 @@ VARIABLE WRITE-COUNT VARIABLE FIRST-WRITE VARIABLE LAST-WRITE
  MACHINE-STEP CYCLES @ 3 EQ MASTER-CLOCK @ 27 S" CSH final cycle uses fast clock" CHECK
  MACHINE-STEP CYCLES @ 6 EQ MASTER-CLOCK @ 45 S" CSL final cycle uses slow clock" CHECK
  MACHINE-STEP CYCLES @ 8 EQ MASTER-CLOCK @ 69 S" next instruction uses slow clock" CHECK ;
+
+\ Failures from both in-instruction transfers and final peripheral advancement
+\ must unwind the frame target and leave standalone CPU stepping inactive.
+: FAILING-PCM -4789 THROW ;
+: TEST-FRAME-LIFECYCLE
+ RESET CLEAN 255 MPR C! 1 FAST !
+ $D3 0 CODE $00 1 CODE $22 2 CODE $00 3 CODE $10 4 CODE 1 5 CODE 0 6 CODE
+ ['] FAILING-IO! IS IO! ['] RUN-FRAME CATCH ['] MACHINE-IO! IS IO!
+ -4788 S" frame propagates transfer IO error" CHECK
+ CPU-ACTIVE @ 0 S" frame IO error disables peripheral hook" CHECK
+ RESET CLEAN $EA 0 CODE
+ PCM-CAPACITY PCM-SIZE ! ['] FAILING-PCM IS PCM-FULL
+ 21477269 SAMPLE-CLOCK !
+ ['] RUN-FRAME CATCH -4789 S" frame propagates final device error" CHECK
+ CPU-ACTIVE @ 0 S" final device error disables peripheral hook" CHECK
+ RESET CLEAN 255 MPR C! 1 FAST !
+ $D3 0 CODE $00 1 CODE $22 2 CODE $00 3 CODE $10 4 CODE 1 5 CODE 0 6 CODE
+ PCM-CAPACITY PCM-SIZE ! ['] FAILING-PCM IS PCM-FULL
+ 21477269 SAMPLE-CLOCK !
+ ['] RUN-FRAME CATCH -4789 S" frame propagates in-transfer audio error" CHECK
+ CPU-ACTIVE @ 0 S" transfer audio error disables peripheral hook" CHECK
+ RESET CLEAN $80 0 CODE $FE 1 CODE
+ RUN-FRAME FRAME# @ 1 S" successful frame reaches next frame" CHECK
+ CPU-ACTIVE @ 0 S" successful frame disables peripheral hook" CHECK
+ RESET ;
