@@ -30,7 +30,17 @@ def script(variant, rom, frames):
     if variant in ('no-render', 'cpu-devices'):
         video = replace_once(video, 'BG-Y @ line RENDER-LINE', 'BG-Y @ line 2DROP')
     if variant in ('no-audio', 'cpu-devices'):
-        system = replace_once(system, 'ticks AUDIO-TICK', '')
+        body = ROOT / 'emu/pce/peripheral-body.fs'
+        if body.is_file():
+            modified = replace_once(body.read_text(), 'ticks AUDIO-TICK', '')
+            digest = hashlib.sha256(modified.encode()).hexdigest()[:16]
+            target = ROOT / 'build' / ('benchmark-peripheral-' + digest + '.fs')
+            target.parent.mkdir(exist_ok=True)
+            target.write_text(modified)
+            system = replace_once(system, 'S" emu/pce/peripheral-body.fs"',
+                                  'S" ' + str(target) + '"')
+        else:
+            system = replace_once(system, 'ticks AUDIO-TICK', '')
     return '''DECIMAL
 VOCABULARY PCE ALSO PCE DEFINITIONS
 INCLUDE emu/pce/bus.fs

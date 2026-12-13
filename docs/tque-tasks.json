@@ -142,6 +142,11 @@
       {
         "id": 2069,
         "title": "[P] スプライト専用VRAM占有とfetch不足の検証条件を整理",
+        "done": true
+      },
+      {
+        "id": 2082,
+        "title": "[P] スプライト取得済みデータと描画参照の分離を設計",
         "done": false
       }
     ],
@@ -184,6 +189,16 @@
       {
         "id": 2068,
         "title": "[P] 周辺イベント集約の期限とゼロtick副作用を設計",
+        "done": true
+      },
+      {
+        "id": 2077,
+        "title": "[P] 周辺クロック集約を試作し採否を決定",
+        "done": true
+      },
+      {
+        "id": 2081,
+        "title": "[P] 既存scalar経路を保つ二つのframe loop方式を設計",
         "done": false
       }
     ],
@@ -584,6 +599,35 @@
       {
         "id": 2064,
         "title": "MWR反映時期の全体回帰と制限を記録",
+        "done": true
+      }
+    ],
+    "2068": [
+      {
+        "id": 2075,
+        "title": "[P] 周辺期限と観測境界の安全条件を設計",
+        "done": true
+      },
+      {
+        "id": 2076,
+        "title": "[P] DEVICE-TICKの呼出し量とゼロtick条件を測定",
+        "done": true
+      }
+    ],
+    "2077": [
+      {
+        "id": 2078,
+        "title": "[P] frame内の安全区間でpending進行と同期境界を実装",
+        "done": true
+      },
+      {
+        "id": 2079,
+        "title": "[P] 固定scalar版との機械状態・例外結果を独立比較",
+        "done": true
+      },
+      {
+        "id": 2080,
+        "title": "周辺進行集約の全体回帰と通常build性能を測定",
         "done": true
       }
     ]

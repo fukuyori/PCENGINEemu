@@ -433,3 +433,9 @@ CLI・出力フック・フレーム制御/異常系の初期統合は完了。�
 [PSG実測](investigations/psg-zero-performance.md): CHANNEL-SAMPLEが0の時だけ左右GAIN計算を省く。before/after交互各3回の60frame通常buildでdemo 3.025049→2.934589秒（約3%短縮）、six-waves 1.858078→1.856744秒（揺らぎ内）。全12runのCPU/master/sample/stack一致。最終make testで971683 Forth checks、868 host audio checks、PCM14793framesと巨大tick3条件、全自作ROM/96renderケース/94integration成功。
 
 [FETCH実測](investigations/fetch-performance.md): 3候補の18494意味チェックは成功したが、full PCEのlocal版短縮は約1.57%、stack版約0.58%。CPU単独generic busとの両立にも分岐が必要になるため、今回は本体へ採用しなかった。CPU命令コードは変更していない。
+
+## 周辺イベント集約の試作と採用保留
+
+[再現パッチ・実測・検証](experiments/README.md)を保存した。旧scalar版との15シナリオ、83scalar fields、全device memory/callback観測の56 snapshots（109624704 bytes）が一致。最終試作のsix-wavesは約23.6%高速化したが、通常demoの時間が約1.4%増えたため標準実行経路には採用しない。標準SYSTEMは78596fdから変更なし。
+
+標準とパッチ適用コピーの両方で全make testを成功確認（Forth971683/971721、host868、PSG14793frames、全ROM、integration94）。benchmark全8診断条件の短縮実行も両版成功。ゼロtickの公開API反例は[計測記録](investigations/device-tick-profile.md)、SM別sprite fetchと未確定点は[調査](investigations/sprite-fetch.md)を参照。

@@ -1,0 +1,258 @@
+diff --git a/Makefile b/Makefile
+index c4c8468..64110b4 100644
+--- a/Makefile
++++ b/Makefile
+@@ -11,6 +11,7 @@ test:
+ 	$(SIGMA) tests/host-audio.fs
+ 	$(PYTHON) tests/audio.py --sigma $(SIGMA)
+ 	$(PYTHON) tests/audio-tick.py --sigma $(SIGMA)
++	$(PYTHON) tests/event-batching.py --sigma $(SIGMA)
+ 	$(PYTHON) tests/scroll.py --sigma $(SIGMA)
+ 	$(PYTHON) tests/modes.py --sigma $(SIGMA)
+ 	$(PYTHON) tests/mwr.py --sigma $(SIGMA)
+diff --git a/emu/pce/system.fs b/emu/pce/system.fs
+index 9d42eda..5069909 100644
+--- a/emu/pce/system.fs
++++ b/emu/pce/system.fs
+@@ -3,6 +3,14 @@ VARIABLE MASTER-CLOCK VARIABLE LINE-CLOCK VARIABLE TIMER-CLOCK
+ VARIABLE TIMER-RELOAD VARIABLE TIMER-VALUE VARIABLE TIMER-ON VARIABLE TIMER-IRQ
+ VARIABLE IRQ-MASK VARIABLE PAD-OUT VARIABLE BUTTONS
+ VARIABLE CPU-ACTIVE VARIABLE CLOCKED-CYCLES VARIABLE STEP-DIVISOR VARIABLE STEP-START
++\ Only private frame tails may defer event-free peripheral work. MASTER remains
++\ the logical time; DEVICE-PENDING has already been added to it.
++VARIABLE DEVICE-PENDING VARIABLE BATCH-LIMIT VARIABLE FRAME-BATCH
++VARIABLE BATCH-ENABLED -1 BATCH-ENABLED !
++VARIABLE BATCH-IO-COUNT 64 CONSTANT BATCH-IO-LIMIT
++DEFER DEVICE-BATCH-REFRESH
++: NO-BATCH-REFRESH 0 BATCH-LIMIT ! ;
++' NO-BATCH-REFRESH IS DEVICE-BATCH-REFRESH
+ : MACHINE-VIDEO-PHASE LINE-CLOCK @ ;
+ ' MACHINE-VIDEO-PHASE IS VIDEO-PHASE
+ : PAD@ ( -- byte )
+@@ -17,46 +25,87 @@ VARIABLE CPU-ACTIVE VARIABLE CLOCKED-CYCLES VARIABLE STEP-DIVISOR VARIABLE STEP-
+  TIMER-ON @ IF TIMER-CLOCK @ +
+   BEGIN DUP 3072 >= WHILE 3072 - TIMER-VALUE @ 1- DUP 0< IF DROP TIMER-RELOAD @ 4 TIMER-IRQ ! THEN TIMER-VALUE ! REPEAT
+   TIMER-CLOCK ! ELSE DROP THEN ;
++: PERIPHERAL-CODE S" emu/pce/peripheral-body.fs" INCLUDED ; IMMEDIATE
++: PERIPHERAL-TICK { ticks -- } PERIPHERAL-CODE ;
++\ Internal scalar paths enter only after pending has been drained. Public
++\ DEVICE-TICK below keeps its fence even when frame batching is disabled.
++: SCALAR-DEVICE-TICK { ticks -- } ticks MASTER-CLOCK +! PERIPHERAL-CODE ;
++: DEVICE-FLUSH ( -- )
++ DEVICE-PENDING @ ?DUP IF
++  \ Clear before execution so a THROW or callback cannot replay these clocks.
++  0 DEVICE-PENDING ! PERIPHERAL-TICK
++ THEN ;
+ : DEVICE-TICK { ticks -- }
+- ticks MASTER-CLOCK +! ticks TIMER-TICK ticks AUDIO-TICK
+- LINE-CLOCK @ ticks + DUP 1365 < IF ticks LINE-CLOCK @ CPU-VRAM-BUS-TICK ELSE DROP
+-  LINE-CLOCK @ { phase }
+-  BEGIN ticks WHILE
+-   1365 phase - ticks MIN { chunk } chunk phase CPU-VRAM-BUS-TICK
+-   phase chunk + TO phase
+-   phase 1365 = IF VIDEO-LINE 0 TO phase THEN
+-   ticks chunk - TO ticks
+-  REPEAT phase
+- THEN
+- DUP SCROLL-THROUGH LINE-CLOCK ! ;
++ \ Flush prior calls separately: an audio callback in this call must see the
++ \ prior call's video state, not video state from before the whole batch.
++ DEVICE-PENDING @ IF DEVICE-FLUSH THEN
++ ticks MASTER-CLOCK +! PERIPHERAL-CODE
++ FRAME-BATCH @ IF DEVICE-BATCH-REFRESH THEN ;
++: FRAME-DEVICE-TICK { ticks -- }
++ BATCH-ENABLED @ FRAME-BATCH @ AND ticks 0> AND IF
++  ticks BATCH-LIMIT @ DEVICE-PENDING @ - < IF
++   ticks MASTER-CLOCK +! ticks DEVICE-PENDING +! EXIT
++  THEN
++ THEN ticks DEVICE-TICK ;
+ : CPU-VRAM-IDLE 3 DEVICE-TICK ;
+ ' CPU-VRAM-IDLE IS CPU-VRAM-ADVANCE
+ : ADVANCE-CPU ( cycles -- )
+- CPU-ACTIVE @ IF DUP CLOCKED-CYCLES +! STEP-DIVISOR @ * DEVICE-TICK ELSE DROP THEN ;
++ CPU-ACTIVE @ IF DUP CLOCKED-CYCLES +! STEP-DIVISOR @ *
++  FRAME-BATCH @ IF DEVICE-TICK ELSE SCALAR-DEVICE-TICK THEN
++ ELSE DROP THEN ;
+ ' ADVANCE-CPU IS BLOCK-TICK
+ : SYNC-CPU
+  CPU-ACTIVE @ IF CYCLES @ STEP-START @ - CLOCKED-CYCLES @ - ADVANCE-CPU THEN ;
+ : VIDEO-WAIT
+  CPU-ACTIVE @ IF 1 CYCLES +! SYNC-CPU THEN ;
++: BATCH-IO-ENTER ( -- )
++ DEVICE-PENDING @ IF DEVICE-FLUSH THEN
++ \ A performance policy, not a hardware limit: IO-heavy frames stay scalar.
++ FRAME-BATCH @ IF
++  1 BATCH-IO-COUNT +! BATCH-IO-COUNT @ BATCH-IO-LIMIT >= IF
++   0 FRAME-BATCH ! 0 BATCH-LIMIT !
++  THEN
++ THEN ;
+ : MACHINE-IO@ { port -- val }
+- SYNC-CPU port 2048 < IF VIDEO-WAIT THEN
++ BATCH-IO-ENTER SYNC-CPU port 2048 < IF VIDEO-WAIT THEN
+  port 1024 / CASE
+  0 OF port VDC@ ENDOF 1 OF port VCE@ ENDOF
+  2 OF 255 ENDOF 3 OF TIMER-VALUE @ ENDOF 4 OF PAD@ ENDOF
+  5 OF port 3 AND CASE
+   2 OF IRQ-MASK @ ENDOF 3 OF TIMER-IRQ @ 4 AND VIRQ @ IF 2 OR THEN ENDOF
+   255 SWAP ENDCASE ENDOF
+- 255 SWAP ENDCASE ;
++ 255 SWAP ENDCASE
++ \ VRR high can queue a request after the read's fixed wait refreshed limits.
++ 0 BATCH-LIMIT ! ;
+ : MACHINE-IO! { val port -- }
+- SYNC-CPU
++ BATCH-IO-ENTER SYNC-CPU
+  port 1024 / CASE
+  0 OF val port VDC! ENDOF 1 OF val port VCE! ENDOF
+  2 OF val port PSG-WRITE ENDOF 3 OF val port TIMER-WRITE ENDOF
+  4 OF val 3 AND PAD-OUT ! ENDOF
+  5 OF port 3 AND CASE 2 OF val 7 AND IRQ-MASK ! ENDOF 3 OF 0 TIMER-IRQ ! ENDOF ENDCASE ENDOF
+  ENDCASE
+- port 2048 < IF VIDEO-WAIT THEN ;
++ port 2048 < IF VIDEO-WAIT THEN 0 BATCH-LIMIT ! ;
+ ' MACHINE-IO@ IS IO@ ' MACHINE-IO! IS IO!
++: REFRESH-BATCH-LIMIT ( -- )
++ 0 BATCH-LIMIT !
++ FRAME-BATCH @ BATCH-ENABLED @ AND 0= IF EXIT THEN
++ \ Mid-instruction IO/block advancement is strict. Its final tail will
++ \ refresh once, after register reads/writes and all byte transfers finish.
++ CPU-ACTIVE @ IF EXIT THEN
++ ['] IO@ DEFER@ ['] MACHINE-IO@ <> IF EXIT THEN
++ ['] IO! DEFER@ ['] MACHINE-IO! <> IF EXIT THEN
++ ['] BLOCK-TICK DEFER@ ['] ADVANCE-CPU <> IF EXIT THEN
++ CPU-VRAM-BUSY SAT-RUNNING @ OR VRAM-RUNNING @ OR IF EXIT THEN
++ SCROLL-LATCHED @ 3 <> IF EXIT THEN
++ SAMPLE-CLOCK @ 0 21477270 WITHIN 0= IF EXIT THEN
++ LINE-CLOCK @ 0 1365 WITHIN 0= IF EXIT THEN
++ TIMER-ON @ IF TIMER-CLOCK @ 0 3072 WITHIN 0= IF EXIT THEN THEN
++ 21477270 SAMPLE-CLOCK @ - SAMPLE-RATE 1- + SAMPLE-RATE / { limit }
++ 1365 LINE-CLOCK @ - limit MIN TO limit
++ TIMER-ON @ IF 3072 TIMER-CLOCK @ - limit MIN TO limit THEN
++ limit BATCH-LIMIT ! ;
++' REFRESH-BATCH-LIMIT IS DEVICE-BATCH-REFRESH
+ : IRQ-VECTOR ( -- vector | 0 )
+  P @ FI AND IF 0 EXIT THEN
+  TIMER-IRQ @ IRQ-MASK @ INVERT AND 4 AND IF 65530 EXIT THEN
+@@ -68,13 +117,26 @@ VARIABLE CPU-ACTIVE VARIABLE CLOCKED-CYCLES VARIABLE STEP-DIVISOR VARIABLE STEP-
+  STEP-OR-IRQ 0 CPU-ACTIVE !
+  CYCLES @ STEP-START @ - CLOCKED-CYCLES @ - STEP-DIVISOR @ *
+  \ CSH/CSL use the new divider for their final cycle.
+- FAST @ IF 3 ELSE 12 THEN STEP-DIVISOR @ - + DEVICE-TICK ;
++ FAST @ IF 3 ELSE 12 THEN STEP-DIVISOR @ - +
++ FRAME-BATCH @ IF FRAME-DEVICE-TICK ELSE SCALAR-DEVICE-TICK THEN ;
+ \ Public stepping protects one instruction; frame execution protects the loop once.
+-: MACHINE-STEP ['] MACHINE-STEP-BODY CATCH 0 CPU-ACTIVE ! THROW ;
++: PUBLIC-MACHINE-STEP-BODY DEVICE-FLUSH MACHINE-STEP-BODY ;
++: MACHINE-STEP
++ FRAME-BATCH @ { old-mode } 0 FRAME-BATCH !
++ ['] PUBLIC-MACHINE-STEP-BODY CATCH { error } 0 CPU-ACTIVE !
++ old-mode FRAME-BATCH ! DEVICE-BATCH-REFRESH error THROW ;
+ : RUN-FRAME-BODY
+  FRAME# @ 1+ BEGIN DUP FRAME# @ > WHILE MACHINE-STEP-BODY REPEAT DROP ;
+-: RUN-FRAME ['] RUN-FRAME-BODY CATCH 0 CPU-ACTIVE ! THROW ;
++: BATCHED-RUN-FRAME-BODY
++ DEVICE-FLUSH 0 BATCH-IO-COUNT !
++ BATCH-ENABLED @ FRAME-BATCH ! DEVICE-BATCH-REFRESH RUN-FRAME-BODY ;
++: RUN-FRAME
++ FRAME-BATCH @ { old-mode }
++ ['] BATCHED-RUN-FRAME-BODY CATCH { error } 0 CPU-ACTIVE !
++ ['] DEVICE-FLUSH CATCH { flush-error }
++ old-mode FRAME-BATCH ! DEVICE-BATCH-REFRESH error THROW flush-error THROW ;
+ : RESET
++ 0 DEVICE-PENDING ! 0 BATCH-LIMIT ! 0 FRAME-BATCH ! 0 BATCH-IO-COUNT !
+  BUS-RESET VIDEO-RESET PSG-RESET CPU-RESET
+  0 CPU-ACTIVE ! 0 CLOCKED-CYCLES ! 0 STEP-START ! 12 STEP-DIVISOR !
+  0 MASTER-CLOCK ! 0 LINE-CLOCK ! 0 TIMER-CLOCK ! 0 TIMER-RELOAD ! 0 TIMER-VALUE !
+diff --git a/tests/run.fs b/tests/run.fs
+index ee33cae..804da3e 100644
+--- a/tests/run.fs
++++ b/tests/run.fs
+@@ -52,6 +52,7 @@ VARIABLE CHECKS VARIABLE FAILURES
+  LOOP LOOP LOOP ;
+ INCLUDE tests/devices.fs
+ INCLUDE tests/timing.fs
++INCLUDE tests/event-batching.fs
+ INCLUDE tests/sprites.fs
+ INCLUDE tests/vram.fs
+ INCLUDE tests/modes.fs
+@@ -78,6 +79,7 @@ TEST-DMA-CANCEL
+ TEST-CPU-VRAM-ACCESS
+ TEST-CPU-VRAM-BULK
+ TEST-VDC-STATUS
++TEST-EVENT-BATCHING
+ DEPTH 0 S" stack balance" CHECK
+ CHECKS @ . ." checks, " FAILURES @ . ." failures" CR
+ :NONAME FAILURES @ IF -4799 THROW THEN ; EXECUTE
+diff --git a/emu/pce/peripheral-body.fs b/emu/pce/peripheral-body.fs
+new file mode 100644
+index 0000000..0db059f
+--- /dev/null
++++ b/emu/pce/peripheral-body.fs
+@@ -0,0 +1,13 @@
++\ Compile-time body shared by PERIPHERAL-TICK and DEVICE-TICK.
++\ Included only while compiling with a local named ticks; not a standalone module.
++ ticks TIMER-TICK ticks AUDIO-TICK
++ LINE-CLOCK @ ticks + DUP 1365 < IF ticks LINE-CLOCK @ CPU-VRAM-BUS-TICK ELSE DROP
++  LINE-CLOCK @ { phase }
++  BEGIN ticks WHILE
++   1365 phase - ticks MIN { chunk } chunk phase CPU-VRAM-BUS-TICK
++   phase chunk + TO phase
++   phase 1365 = IF VIDEO-LINE 0 TO phase THEN
++   ticks chunk - TO ticks
++  REPEAT phase
++ THEN
++ DUP SCROLL-THROUGH LINE-CLOCK !
+diff --git a/tests/event-batching.fs b/tests/event-batching.fs
+new file mode 100644
+index 0000000..46d2da8
+--- /dev/null
++++ b/tests/event-batching.fs
+@@ -0,0 +1,48 @@
++\ Private frame scheduling must really defer safe tails, then synchronize at
++\ public boundaries. These assertions complement the frozen scalar comparison.
++: BATCH-SCENE
++ RESET -1 BATCH-ENABLED ! -1 FRAME-BATCH !
++ 200 LINE-CLOCK ! 3 SCROLL-LATCHED ! DEVICE-BATCH-REFRESH ;
++: TEST-EVENT-BATCHING
++ BATCH-SCENE
++ 6 FRAME-DEVICE-TICK
++ DEVICE-PENDING @ 6 S" event-free frame tail is deferred" CHECK
++ MASTER-CLOCK @ 6 S" deferred tail advances logical master immediately" CHECK
++ LINE-CLOCK @ 200 S" deferred tail does not yet advance video" CHECK
++ SAMPLE-CLOCK @ 0 S" deferred tail does not yet advance sample clock" CHECK
++ 6 FRAME-DEVICE-TICK DEVICE-FLUSH
++ DEVICE-PENDING @ 0 EQ MASTER-CLOCK @ 12 EQ LINE-CLOCK @ 212 EQ
++ SAMPLE-CLOCK @ 576000 EQ
++ BATCH-SCENE 447 FRAME-DEVICE-TICK
++ DEVICE-PENDING @ 447 EQ SAMPLE-COUNT @ 0 EQ
++ 1 FRAME-DEVICE-TICK
++ DEVICE-PENDING @ 0 EQ MASTER-CLOCK @ 448 EQ
++ SAMPLE-COUNT @ 1 S" boundary current tick produces its sample strictly" CHECK
++ LINE-CLOCK @ 648 EQ
++ BATCH-SCENE 1 TIMER-ON ! 3060 TIMER-CLOCK !
++ 0 TIMER-VALUE ! 7 TIMER-RELOAD ! DEVICE-BATCH-REFRESH
++ 11 FRAME-DEVICE-TICK TIMER-CLOCK @ 3060 EQ TIMER-IRQ @ 0 EQ
++ 1 FRAME-DEVICE-TICK
++ DEVICE-PENDING @ 0 EQ TIMER-CLOCK @ 0 EQ TIMER-VALUE @ 7 EQ TIMER-IRQ @ 4 EQ
++ BATCH-SCENE 1360 LINE-CLOCK ! DEVICE-BATCH-REFRESH
++ 4 FRAME-DEVICE-TICK LINE-CLOCK @ 1360 EQ
++ 1 FRAME-DEVICE-TICK DEVICE-PENDING @ 0 EQ LINE-CLOCK @ 0 EQ SCANLINE @ 1 EQ
++ BATCH-SCENE 6 FRAME-DEVICE-TICK 0 DEVICE-TICK
++ DEVICE-PENDING @ 0 S" public zero tick fences pending work" CHECK
++ MASTER-CLOCK @ 6 EQ LINE-CLOCK @ 206 EQ
++ BATCH-SCENE 6 FRAME-DEVICE-TICK $1000 MACHINE-IO@ DROP
++ DEVICE-PENDING @ 0 S" public IO read fences pending work while CPU inactive" CHECK
++ LINE-CLOCK @ 206 EQ
++ BATCH-SCENE 6 FRAME-DEVICE-TICK 0 $1000 MACHINE-IO!
++ DEVICE-PENDING @ 0 S" public IO write fences pending work while CPU inactive" CHECK
++ LINE-CLOCK @ 206 EQ
++ BATCH-SCENE 6 FRAME-DEVICE-TICK $EA 0 CODE $E000 PC ! MACHINE-STEP
++ DEVICE-PENDING @ 0 S" public machine step returns synchronized" CHECK
++ BATCH-SCENE 0 BATCH-ENABLED ! 6 FRAME-DEVICE-TICK
++ DEVICE-PENDING @ 0 S" scalar override forbids deferral" CHECK
++ LINE-CLOCK @ 206 EQ
++ BATCH-SCENE BATCH-IO-LIMIT 0 DO 0 $1000 MACHINE-IO! LOOP
++ FRAME-BATCH @ 0 S" dense IO disables batching for the remaining frame" CHECK
++ BATCH-LIMIT @ 0 EQ DEVICE-PENDING @ 0 EQ
++ 6 FRAME-DEVICE-TICK LINE-CLOCK @ 206 EQ
++ -1 BATCH-ENABLED ! RESET ;

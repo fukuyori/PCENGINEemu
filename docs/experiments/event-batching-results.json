@@ -1,0 +1,105 @@
+{
+  "frames": 60,
+  "runs": 3,
+  "method": "alternating before/after, normal build, full core only, UTIME excluding startup",
+  "sources": {
+    "before": {
+      "opcodes.fs": "018d337166d36a6eb0770081d41fb4bcc9c6f8e7bbe8f40ff4be121354600731",
+      "psg.fs": "b32e5cc4a1c848842f013304265488b1ba44bdb609cb69327c5628dceeeb871f",
+      "cpu.fs": "3245b7d0e6b983744a2d615ebb447f6d9b8e04f79dfa3592d280b1112c5485bc",
+      "video.fs": "57f38ba751f8b126f570dcb4e80404c198c73573c440229818b2a6d15bb3f6b7",
+      "system.fs": "8dd3fd57ce89c91612edd1d7c5db9277c6f4957d963056b1eb86b93d20fb9be0",
+      "pce.fs": "8a8c35dc774f153b849ed93a059db8ba0b75d223c4810b24dd16ae422c2ecfdc",
+      "vram.fs": "511df6a48004a7e070b8676663709bb11531ff6fb1dd00cf8be17cdaf2cafdc0",
+      "bus.fs": "cc75d9075aa3dd850e31de82fb87eded91212bb5bf00ce03b32689892c6d09bb",
+      "play.fs": "d4f91fc6642080c435d2a14d89726567157e84e8f50b08251ac8967211c0b8b4"
+    },
+    "after": {
+      "opcodes.fs": "018d337166d36a6eb0770081d41fb4bcc9c6f8e7bbe8f40ff4be121354600731",
+      "psg.fs": "b32e5cc4a1c848842f013304265488b1ba44bdb609cb69327c5628dceeeb871f",
+      "cpu.fs": "3245b7d0e6b983744a2d615ebb447f6d9b8e04f79dfa3592d280b1112c5485bc",
+      "video.fs": "57f38ba751f8b126f570dcb4e80404c198c73573c440229818b2a6d15bb3f6b7",
+      "peripheral-body.fs": "256e59640b1711706ae7102b7c29e6f32d70414e25e500b1356b7fb8b3208bc7",
+      "system.fs": "e9a9d5db99d8c69a11be4d9dbf109df0a728714945a3db886ca836779b51745c",
+      "pce.fs": "8a8c35dc774f153b849ed93a059db8ba0b75d223c4810b24dd16ae422c2ecfdc",
+      "vram.fs": "511df6a48004a7e070b8676663709bb11531ff6fb1dd00cf8be17cdaf2cafdc0",
+      "bus.fs": "cc75d9075aa3dd850e31de82fb87eded91212bb5bf00ce03b32689892c6d09bb",
+      "play.fs": "d4f91fc6642080c435d2a14d89726567157e84e8f50b08251ac8967211c0b8b4"
+    }
+  },
+  "workloads": {
+    "demo": {
+      "before": {
+        "seconds": [
+          2.947134,
+          2.921234,
+          2.92356
+        ],
+        "median_seconds": 2.92356,
+        "fps": 20.522924106226654
+      },
+      "after": {
+        "seconds": [
+          2.96423,
+          2.974555,
+          2.954089
+        ],
+        "median_seconds": 2.96423,
+        "fps": 20.241344295145787
+      },
+      "state": [
+        60,
+        21457806,
+        7149521,
+        57551,
+        0,
+        32,
+        0,
+        255,
+        7,
+        47956,
+        0
+      ]
+    },
+    "six-waves": {
+      "before": {
+        "seconds": [
+          1.854399,
+          1.867298,
+          1.866488
+        ],
+        "median_seconds": 1.866488,
+        "fps": 32.145933967965505
+      },
+      "after": {
+        "seconds": [
+          1.509611,
+          1.51063,
+          1.506659
+        ],
+        "median_seconds": 1.509611,
+        "fps": 39.745338368626086
+      },
+      "state": [
+        60,
+        21457806,
+        7152584,
+        58589,
+        147,
+        255,
+        0,
+        255,
+        132,
+        47956,
+        0
+      ]
+    }
+  },
+  "before_core_revision": "78596fdadd987a754a8a0b27bafac20de81b5426",
+  "sigma_sha256": "7c60d811d1fb7eb5de04801ec93ebe2c81f2eb3b4f7f07d66eb97b43a75c59ad",
+  "rom_sha256": {
+    "demo": "519b3f30c13ec23acc30a263e6170fdb936116fb0d64e22b4587e1d873bb1bbe",
+    "six-waves": "5061c028c5dcd9a1637cbfb08594f2edbe668eb26e4bdaf12f3bbc317915f17c"
+  },
+  "decision": "Not applied to standard runtime: demo execution time increases by 1.39%; six-waves speed increases by 23.64%."
+}

@@ -125,3 +125,13 @@ P09のDMA開始/終了条件は#1981、段階転送はVRAM #1982→SATB #1983、
 21:45〜21:54 JSTにhomebrew_researchがPSGのzero寄与短絡、dma_researchがFETCH候補の実測・不採用判断、scroll_romがCMのCPU書込み自作ROMを並行実施した。すべて登録名の先頭[P]、進捗autoで管理。PSGは通常デモ実行時間を約3%短縮、CMは2 ROM計4096画素とwrite traceを照合。最終make testは971683 Forth checksほか全項目成功。
 
 P13/P14は継続中。未着手の次段階として「周辺イベント集約の期限とゼロtick副作用を設計」（担当予定homebrew_research）と「スプライト専用VRAM占有とfetch不足の検証条件を整理」（担当予定dma_research）を登録した。現時点の完了した小改善を、約60fpsの達成や実機精度の保証とは扱わない。
+
+### 周辺進行集約の次段階（22:01〜22:40 JST）
+
+[P]の設計・観測・sprite資料調査を3エージェントへ分担し、30分規模の試作は実装/独立比較/統合測定へ分割、すべてprogress autoで管理した。公開zero tickでのscroll/DMA副作用を実測し、無条件省略を避けた。
+
+周辺進行集約は15scenario・56snapshotで同値、six-waves約23.6%高速化だが通常demo約1.4%時間増のため標準採用は保留。通常coreは維持し、docs/experiments/event-batching.patchとして試作・unitを保存。別コピーへのパッチ適用、両版の全回帰、benchmark8診断条件まで検証した。登録タスク名は最終成果に合わせ「周辺クロック集約を試作し採否を決定」へ整理する。
+
+次の性能課題はI/O過多経路の付加コストを持たない集約方式。sprite時間不足についてはメーカー記述と4参照が一部一致せず、評価枠・取得完了・CPU占有を分離する設計案までを記録した。未知のoverflow位相やodd blankを実装済みとは扱わない。
+
+次段階の未着手タスクは「既存scalar経路を保つ二つのframe loop方式を設計」（homebrew_research）と「スプライト取得済みデータと描画参照の分離を設計」（dma_research）へ分けて登録した。標準適用の性能条件を満たさない試作を、性能改善完了とは扱わない。
