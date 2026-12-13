@@ -345,12 +345,12 @@
       {
         "id": 2015,
         "title": "CPU VRAM要求キューと追加待ちを実装",
-        "done": false
+        "done": true
       },
       {
         "id": 2016,
         "title": "CPU待ちの単独ポートとブロック転送を回帰検証",
-        "done": false
+        "done": true
       },
       {
         "id": 2017,
@@ -390,6 +390,35 @@
         "id": 2020,
         "title": "状態フラグの現実装差分と検証条件を整理",
         "done": true
+      }
+    ],
+    "2015": [
+      {
+        "id": 2022,
+        "title": "[P] CPU VRAM要求キューと背景スロット進行を実装",
+        "done": true
+      },
+      {
+        "id": 2023,
+        "title": "VDCポートとCPU追加待ちを周辺進行へ接続",
+        "done": true
+      },
+      {
+        "id": 2024,
+        "title": "[P] CPU VRAM要求の非対称と待ち時間を独立検証",
+        "done": true
+      }
+    ],
+    "2017": [
+      {
+        "id": 2025,
+        "title": "[P] CPUのVRAM要求発行と待機を識別するROMを追加",
+        "done": true
+      },
+      {
+        "id": 2026,
+        "title": "[P] CPU待ち追加後のPong状態差分と再現性を確認",
+        "done": false
       }
     ]
   }

@@ -6,7 +6,7 @@
 
 `make test`:
 
-- `sigma tests/run.fs`: **957,595 checks, 0 failures**。
+- `sigma tests/run.fs`: **958,487 checks, 0 failures**。
 - `sigma tests/host-audio.fs`: **851 host audio checks, 0 failures**。
 - `python3 tests/audio.py`: **10 cases / 12,746 stereo frames、PCMバイト列が参照モデルと一致**。
 - `python3 tests/scroll.py`: **2 ROM / 全4,096画素・遅延書込みの時刻が一致**。
@@ -15,6 +15,7 @@
 - `python3 tests/dma-timing.py`: **転送中/完了/ACK・CPU読戻し128バイト・全2,048画素が一致**。
 - `python3 tests/satb.py`: **CPUのDS時刻・SATB全256ワード・全2,048画素が一致**。
 - `python3 tests/dma-windows.py`: **表示中停止・VBlank再開・128バイト読戻し・全2,048画素が一致**。
+- `python3 tests/vram-access.py`: **fast/slowのBSY・追加待ち・CPU読戻し・全4,096画素が一致**。
 - `python3 tests/smoke.py`: **94 integration checks, 0 failures**。
 
 Forth側は、全8bit入力の加減算・有効なBCD値、CPUの主要な境界条件、5種類のブロック転送と長さ0（65536バイト）、退避スタック、ROM/RAM/バンク境界、384/768 KiBミラー、VRAMポートとDMA、パレット、スプライト反転・衝突・ライン上限、タイマー・IRQ・パッド、PSGのサンプル生成を確認する。
@@ -24,7 +25,7 @@ Python側は、オリジナルデモの5フレーム実行、画像の寸法・�
 自作デモ5フレームの結果:
 
 - 画面: 256×240。画像データのSHA-256: `1a7bb23e2a794555c19d2c97e0f3c9633bc3b2272ee32761baa1f9f6c0d5caec`
-- 音声: 48 kHz・16 bit・ステレオ、3996サンプルフレーム。PCMのSHA-256: `8d8912ccb0dfbd9e2399cda804261be3f71a4bd905e266548675301206aaa09c`
+- 音声: 48 kHz・16 bit・ステレオ、3996サンプルフレーム。PCMのSHA-256: `ee139a355ad5bf67dd69c349d343342662b347817d23778370a50301e67fa3fb`
 
 ハッシュは回帰確認用であり、実機の正解画像・音声との一致を示すものではない。
 
@@ -355,3 +356,20 @@ BURSTはフレーム境界で両表示bitがOFFなら捕捉する。途中でCR�
 全`make test`が成功（Forth957,595件、host音声851件、PSG参照12,746フレーム、各自作画像、統合94件）。Pong600フレーム全11地点は前回の画像・全RAM・SATB・CPU状態と一致。提供CPU_Testも全16ページ670フレームを再実行し、全画像ハッシュと境界範囲が前回に一致した。
 
 ここまででCPU要求のpending・BSY・追加wait・描画中のCPU専用枠はまだ未実装。DMAのraw tickは単体検証用で禁止区間を適用せず、機械全体はwindow経由で進める。HSYNCの正確な開始位相と端点、VBlank/ラスタIRQの水平位相、異常な表示レジスタ組合せは実機未照合の採用モデルである。
+
+
+## CPU VRAM要求キューと追加待ち（#2015）
+
+`emu/pce/vram.fs`でCPUのread/write要求・初期遅延・背景のCPU枠を管理する。MAWR/MARR/VWRのデータ書込みは先行read/writeを待ち、MARR高位とVWR高位は自分の要求を予約して戻る。VRR読出しはreadだけを待ち、reg2の上位読出しで次prefetchを予約する。statusは要求が残ればBSY=64を返すが、その読出しやIRQ ACKは要求自体を消さない。他のVDCレジスタ/VCE/ROM実行を要求待ちにしない。
+
+通常のCPU実行中にも要求は進行し、ポートで追加待ちが必要な場合だけ3 master ticksの周辺進行を反復する。固定1CPU cycle（fast=3、slow=12 master）の映像ペナルティとは独立。`CYCLES`/`CLOCKED-CYCLES`へ追加master waitを二重計上せず、`CPU-WAIT-TICKS`に記録する。read buffer/MAWR/MARR加算とVRAM更新は要求の実行時。既存の同期VDC fixtureも、観察したい時点で明示的に`CPU-WAIT-ALL`するよう更新した。
+
+初期delayは参照Mesen2の候補値（read /2=15・/3/4=24、write /2=12・/3=18・/4=21 master）を採用し、未選択の資料差と推測部分は[CPU待ち調査](investigations/video-cpu-waits.md)へ記録した。HSYNC先頭を禁止し、背景fetchのVM00では0/2/4/6、VM01/10では2/3、VM11ではCPU枠なしとする。背景域外/BURST/blankの交互dot枠はSATB/VRAM DMA動作中にCPUへ渡さない。一方、VDWでDMAが保留中でも背景CPU枠は使う。同じtickのDMA最終読書きとCPU要求を重ねない。スプライト専用fetch占有、要求初期遅延/端点の実機一致は未完了。
+
+独立`tests/vram-access.fs`は893チェック成功（stack確認1件を含む）。3分周×VM4×8slot、初期delay・HSYNC・行末、同時要求read優先、DMA/SAT最終枠排他、INC4値と16bit/未実装領域、BSY/ACK/reset、全portのwait関係、例外後hook復元・CPU-ACTIVE解除、fast/slowの6固定cycles+追加master wait、TIA/TAIを確認した。
+
+`make vram-demo`の2 ROMは65word DMA中にVWR高位を発行し、待たず戻る→直後BSY64→次低位アクセスが先行writeを待つ→BSY0→`$5678`読戻しを確認する。高位発行の追加待ちは0、後続低位の追加待ちはfast996/slow753 master ticks。slow753は3の倍数だが12の倍数ではなく、低速CPUの1cycleへ丸めていない。各I/Oの固定cycle増分は1のみ。全4,096画素が緑色と一致。旧版`c45bb18`ではBSY0・consumer wait0となり赤画面を再現した。旧版traceだけには未定義の待ち統計変数を0で補うshimを加え、デバイス本体は変更しない。
+
+全`make test`が成功（Forth958,487件、host音声851件、PSG参照12,746フレーム、各自作画像、統合94件）。通常/スプライト/ラスタの画像は維持したが、通常デモのPCMは`ee139a355ad5bf67dd69c349d343342662b347817d23778370a50301e67fa3fb`へ変わった。同じROMを旧`c45bb18`と新coreで追跡すると、最初のPSG key-onはmaster82293/サンプル183からmaster91482/サンプル204へ9189ticks遅れた。VRAM初期化の待ちが音源開始時刻を変えた結果であり、PSG内部参照PCM12,746フレームの一致は維持。旧PCMハッシュは`8d8912ccb0dfbd9e2399cda804261be3f71a4bd905e266548675301206aaa09c`。
+
+提供CPU_Testは全16ページ670フレームを完走し、ページ識別も成功。ただし全画像は以前と異なる。CPU命令単体は変更していないが、VRAM初期化とI/Oのmaster位相が変わるため、過去画像一致を成功条件にせず診断値として記録する。Xページの単一境界はRAM31〜40、ROM32〜40（各46行）。これは実機タイミング全項目合格を示さない。過去の外部CPU627,508ケース成功は継続参照し、今回は再実行していない。

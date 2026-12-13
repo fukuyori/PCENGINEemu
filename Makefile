@@ -1,7 +1,7 @@
 SIGMA ?= sigma
 PYTHON ?= python3
 
-.PHONY: test smoke demo raster-demo sprites-demo audio-demo scroll-demo modes-demo dma-demo dma-timing-demo satb-demo dma-window-demo play public-test benchmark
+.PHONY: test smoke demo raster-demo sprites-demo audio-demo scroll-demo modes-demo dma-demo dma-timing-demo satb-demo dma-window-demo vram-demo play public-test benchmark
 
 benchmark:
 	$(PYTHON) tools/benchmark.py --sigma $(SIGMA)
@@ -16,6 +16,7 @@ test:
 	$(PYTHON) tests/dma-timing.py --sigma $(SIGMA)
 	$(PYTHON) tests/satb.py --sigma $(SIGMA)
 	$(PYTHON) tests/dma-windows.py --sigma $(SIGMA)
+	$(PYTHON) tests/vram-access.py --sigma $(SIGMA)
 	SIGMA=$(SIGMA) $(PYTHON) tests/smoke.py
 
 smoke:
@@ -48,6 +49,10 @@ satb-demo:
 
 dma-window-demo:
 	$(PYTHON) tools/dma_window_demo.py
+
+vram-demo:
+	$(PYTHON) tools/vram_demo.py --mode fast
+	$(PYTHON) tools/vram_demo.py --mode slow
 
 sprites-demo:
 	$(PYTHON) tools/sprite_demo.py
