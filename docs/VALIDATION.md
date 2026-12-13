@@ -6,13 +6,14 @@
 
 `make test`:
 
-- `sigma tests/run.fs`: **932,764 checks, 0 failures**。
+- `sigma tests/run.fs`: **947,476 checks, 0 failures**。
 - `sigma tests/host-audio.fs`: **851 host audio checks, 0 failures**。
 - `python3 tests/audio.py`: **10 cases / 12,746 stereo frames、PCMバイト列が参照モデルと一致**。
 - `python3 tests/scroll.py`: **2 ROM / 全4,096画素・遅延書込みの時刻が一致**。
 - `python3 tests/modes.py`: **4 ROM / 全8,192画素が期待画像と一致**。
 - `python3 tests/dma.py`: **CPUの完了状態・転送値・全2,048画素が一致**。
 - `python3 tests/dma-timing.py`: **転送中/完了/ACK・CPU読戻し128バイト・全2,048画素が一致**。
+- `python3 tests/satb.py`: **CPUのDS時刻・SATB全256ワード・全2,048画素が一致**。
 - `python3 tests/smoke.py`: **94 integration checks, 0 failures**。
 
 Forth側は、全8bit入力の加減算・有効なBCD値、CPUの主要な境界条件、5種類のブロック転送と長さ0（65536バイト）、退避スタック、ROM/RAM/バンク境界、384/768 KiBミラー、VRAMポートとDMA、パレット、スプライト反転・衝突・ライン上限、タイマー・IRQ・パッド、PSGのサンプル生成を確認する。
@@ -321,3 +322,18 @@ LENR上位書込みはコピーを完了させず、`VRAM-RUNNING`を立てて�
 フォーカスがないウィンドウの終了要求を旧`HOST-INPUT`がfocus guardで無視する不具合を再現（STOPPED=0、余分な1フレーム）。終了要求の確認をguard前へ移し、累積値`WINDOW-CLOSES`の増加だけを検知する`HOST-CLOSE-SEEN`を設けた。`HOST-OPEN`で過去の累積値を基準化するため、以前の終了要求を再起動時に新規要求と誤認しない。既存の別描画セッションの未処理終了後からPCEを初起動する場合も検証した。programmatic `HOST-CLOSE`では観察した終了回数は増えなかった。
 
 通常/非フォーカス終了はフレーム0で停止し、明示フォーカスありの次セッションは1フレーム実行して終了。細かな同期ゲートと検証範囲は[ホスト入力の記録](investigations/host-input.md)、観察結果は`build/host-input/report.json`。最終play.fs SHA-256は`817ad0e450ab8b54ba4a3c4636a436ffec663f7197b85b84164e38790a14f0ea`。音声デバイスはmuteの試験である。
+
+
+## SATB逐次転送とクロック別完了（#1983）
+
+`SAT-DMA`は予約を消費して開始時のDVSSRを捕捉し、即時コピーを行わない。`SAT-DMA-TICK`は1word=4dotで256wordを順番に更新し、最後のwordでrunningを解除して完了時に許可されていればDS/IRQをラッチする。固定4行の完了遅延を削除した。未完了時は供給された時間を消費し、完了後の余剰時間を返す。`VDC-DMA-TICK`はSATBを優先して余剰をVRAM DMAへ渡し、read済みのVRAM bufferや残り周期を保持して再開する。
+
+`DEVICE-TICK`は行境界で処理を区切り、その境界でSATBが始まった場合も同じ呼出しの残り時間で進行する。SATBデータとIRQの基本完了時間は/4で4096、/3で3072、/2で2048 master ticks。これは転送を許可された時間の周期モデルで、表示/HSYNCの禁止区間は次タスクで追加する。
+
+開始時のDVSSR捕捉は本実装で選択したモデル。途中のDVSSR変更は次回予約に反映し、実行中のsourceは変えない。参照Mesen2の`SatbBlockSrc`を各wordで参照する構造とは異なる部分があり、実機のソースラッチ規則を確認した結果ではない。途中の周波数・DCR/レジスタ更新と端点の厳密な挙動は追加検証事項。
+
+`tests/satb-timing.fs`は独立ドライバで14,683チェック（stack確認1件を含む）が成功。3分周の先頭/途中/末尾、書換え前後、source捕捉、16bitwrapとopen-bus、1/3tick分割、reset、未使用時間、完了時許可、CPU周辺接続、SATB優先・同一chunkのVRAM再開を検証した。旧版`d1823fb`へ観測adapterとraw tickの互換スタブを追加した診断では156件の不一致を再現。未変更旧版の直接試験とは区別する。既存の4行期待も、3分周でfirst/last wordとIRQが同時に到着する周辺クロック試験へ更新した。
+
+`make satb-demo`の自作ROMはVBlankをpollし、DSの早期/遅延/ACKをCPUで保存する。VBlank検出から30/4866/4902 master ticksでDS=0/8/0。4866は現モデル4096より後、旧固定4行5460より前である。SATB全256wordがVRAM元データと一致し、緑色全2,048画素も一致。旧版本体`d1823fb`は4866でもDS=0のため赤色画面となる。画像ハッシュは前のDMA ROMと同じ`b92349a4bd005864c879f55405257501775315f38a4648027360e7a64a0f64de`。結果は`build/satb/report.json`。
+
+全`make test`が成功（Forth947,476件、host音声851件、PSG参照12,746フレーム、スクロール・特殊モード・DMA3 ROMの全画素、統合94件）。Pong600フレームの全11地点は前回DMA制御修正後の画像・全RAM・SATB・ゲーム状態・PC/サイクル/サンプル数と一致した（`build/homebrew-satb-clocked/report.json`）。提供CPU_Test全16ページも670フレーム再実行し、全画像ハッシュと境界範囲が前回に一致。実機のVRAM待ちスロット一致を判定するものではない。

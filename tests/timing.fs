@@ -80,16 +80,24 @@ VARIABLE WRITE-COUNT VARIABLE FIRST-WRITE VARIABLE LAST-WRITE
  0 VDC@ DROP HEIGHT @ 65 + 6 VD! VIDEO-LINE
  VSTATUS @ 4 AND 4 S" raster counter continues into blanking" CHECK ;
 : TEST-SAT-TIMING
- VIDEO-RESET 1 15 VD! $300 19 VD! $BEEF $300 VR!
- VISIBLE-START HEIGHT @ + SCANLINE ! VIDEO-LINE
- SATB @ $BEEF S" SATB is copied when blanking starts" CHECK
- VSTATUS @ 8 AND 0 S" SATB completion flag is delayed" CHECK
- VIRQ @ 0 S" SATB IRQ is not raised at transfer start" CHECK
- 3 0 DO VIDEO-LINE LOOP
- VSTATUS @ 8 AND 0 S" SATB is not complete after three lines" CHECK
- VIDEO-LINE VSTATUS @ 8 AND 8 S" SATB completion after four lines" CHECK
- VIRQ @ 0<> -1 S" delayed SATB completion raises IRQ" CHECK
- 0 VDC@ DROP VIRQ @ 0 S" status read acknowledges SATB IRQ" CHECK ;
+ 3 0 DO
+  RESET I CCONTROL ! 1 15 VD! $300 19 VD! $BEEF $300 VR! $CAFE $3FF VR!
+  VISIBLE-START HEIGHT @ + SCANLINE ! VIDEO-LINE
+  SATB @ 0 S" SATB start does not copy data immediately" CHECK
+  VSTATUS @ 8 AND 0 S" SATB completion flag stays clear at start" CHECK
+  VIRQ @ 0 S" SATB IRQ is not raised at transfer start" CHECK
+  DOT-DIVISOR 4 * 1- DEVICE-TICK
+  SATB @ 0 S" SATB first word waits four dots" CHECK
+  1 DEVICE-TICK SATB @ $BEEF S" device tick transfers SATB first word" CHECK
+  DOT-DIVISOR 1020 * 1- DEVICE-TICK
+  SATB 255 CELLS + @ 0 S" SATB last word waits for its transfer slot" CHECK
+  VSTATUS @ 8 AND 0 S" SATB is incomplete one clock before last word" CHECK
+  1 DEVICE-TICK SATB 255 CELLS + @ $CAFE S" device tick transfers SATB last word" CHECK
+  VSTATUS @ 8 AND 8 S" SATB completion coincides with last word" CHECK
+  VIRQ @ 0<> -1 S" clocked SATB completion raises IRQ" CHECK
+  MASTER-CLOCK @ DOT-DIVISOR 1024 * S" SATB transfer uses configured dot divider" CHECK
+  0 VDC@ DROP VIRQ @ 0 S" status read acknowledges SATB IRQ" CHECK
+ LOOP ;
 : MOVE-CLOCK { opcode divisor -- }
  RESET CLEAN divisor 3 = IF 1 FAST ! THEN
  opcode 0 CODE $00 1 CODE $22 2 CODE $00 3 CODE $23 4 CODE 4 5 CODE 0 6 CODE

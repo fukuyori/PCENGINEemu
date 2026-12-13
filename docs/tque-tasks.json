@@ -250,7 +250,7 @@
       {
         "id": 1983,
         "title": "SATB DMAをドットクロック別の段階転送へ変更",
-        "done": false
+        "done": true
       },
       {
         "id": 1984,
@@ -307,6 +307,35 @@
         "id": 1997,
         "title": "[P] VRAM DMA進行中と完了後の状態をCPUから検証するROMを追加",
         "done": true
+      }
+    ],
+    "1983": [
+      {
+        "id": 2004,
+        "title": "SATBの途中状態とクロック進行を実装",
+        "done": true
+      },
+      {
+        "id": 2005,
+        "title": "[P] SATBの転送途中・3クロックの独立回帰を追加",
+        "done": true
+      },
+      {
+        "id": 2006,
+        "title": "[P] SATB完了の固定4行遅延を識別する自作ROMを追加",
+        "done": true
+      },
+      {
+        "id": 2007,
+        "title": "SATB段階転送の既存描画・互換性を照合",
+        "done": true
+      }
+    ],
+    "1985": [
+      {
+        "id": 2008,
+        "title": "[P] CPU/VRAM待ちの参照モデルと検証ROM条件を整理",
+        "done": false
       }
     ]
   }

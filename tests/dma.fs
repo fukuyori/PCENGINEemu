@@ -2,7 +2,7 @@
 \ Included in PCE after tests/devices.fs. No tests execute at include time.
 \ Update these completion helpers when clocked DMA replaces immediate copies.
 : DMA-COMPLETE-VRAM ( -- ) FINISH-VRAM-DMA ;
-: DMA-COMPLETE-SAT ( -- ) 4 0 DO VIDEO-LINE LOOP ;
+: DMA-COMPLETE-SAT ( -- ) FINISH-SAT-DMA ;
 : DMA-ACK ( -- status ) 0 VDC@ ;
 : DMA-SHORT-VIDEO
  VIDEO-RESET 0 13 REG! DISPLAY-SIZE ;
