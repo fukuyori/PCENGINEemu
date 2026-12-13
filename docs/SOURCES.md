@@ -22,3 +22,5 @@ CPUと周辺機器の実装はこのリポジトリ用に作成したもので�
 PSGの追加検証では、[HuC6280 PSG manual](https://www.scribd.com/document/813650987/HuC6280-CMOS-Programmable-Sound-Generator-Manual)、[MAME c6280](https://github.com/mamedev/mame/blob/master/src/devices/sound/c6280.cpp)、[Mesen2 PcePsg](https://github.com/SourMesen/Mesen2/blob/master/Core/PCE/PcePsg.cpp) / [PcePsgChannel](https://github.com/SourMesen/Mesen2/blob/master/Core/PCE/PcePsgChannel.cpp)を参照した。LFOの倍率は1/4/16であり、第2チャンネルを自動消音しない。ノイズの18bit LFSRは右シフト時のbit 0/1/11/12/17をXORし、seed=1から開始する。初期位相と特殊周波数は決定的なモデルとして固定し、実機のアナログ出力と同一とする根拠にはしない。
 
 参照実装間では混在モードなどに差がある。今回のモデルは、R7ノイズ周期が最高設定なら32 PSGクロック、他は(31-NF)*64、DDA/ノイズ同時指定ではノイズを優先する。出力は5bit値から16を引いたsigned値とし、音量はMAMEのbalance level表と1.5dB段階の数式を使う。これらは再実装したデジタルモデルであり、第三者の実装コード・音源データは同梱していない。
+
+MWRのVM/SM/CMについては、[特殊モードの資料照合](investigations/video-modes.md)に固定したMesen2・MAME・Mednafen・MiSTerの参照先と不一致を記録した。背景CG1の色bit維持、スプライトSM01の面選択を独自に実装し、参照コードは転載していない。

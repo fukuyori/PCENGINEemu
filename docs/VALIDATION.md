@@ -6,10 +6,11 @@
 
 `make test`:
 
-- `sigma tests/run.fs`: **688,039 checks, 0 failures**。
+- `sigma tests/run.fs`: **898,253 checks, 0 failures**。
 - `sigma tests/host-audio.fs`: **851 host audio checks, 0 failures**。
 - `python3 tests/audio.py`: **10 cases / 12,746 stereo frames、PCMバイト列が参照モデルと一致**。
 - `python3 tests/scroll.py`: **2 ROM / 全4,096画素・遅延書込みの時刻が一致**。
+- `python3 tests/modes.py`: **4 ROM / 全8,192画素が期待画像と一致**。
 - `python3 tests/smoke.py`: **94 integration checks, 0 failures**。
 
 Forth側は、全8bit入力の加減算・有効なBCD値、CPUの主要な境界条件、5種類のブロック転送と長さ0（65536バイト）、退避スタック、ROM/RAM/バンク境界、384/768 KiBミラー、VRAMポートとDMA、パレット、スプライト反転・衝突・ライン上限、タイマー・IRQ・パッド、PSGのサンプル生成を確認する。
@@ -253,3 +254,27 @@ PSG変更後にも提供CPU_Testを120フレーム起動し、RAMの2サイク�
 既存のラスタ/BYR分割ROMも、行16の書込み位相63〜84がY捕捉56より後となるため、分割開始は行17へ変わった。行16の青を保持し、行17〜23が赤、24〜31が緑となる期待値を時刻に基づいて更新。新しい画像ハッシュは上記scroll-byrと同一である。旧ハッシュ`fff7e08a...`は以前の行単位モデルの記録として残す。通常デモ・スプライト2種・PCMの既存ハッシュは維持。`make test`はForth688,039件、host音声851件、PSG参照12,746フレーム、スクロール4,096画素、統合94件で成功した。
 
 提供CPU_Testの全16ページも670フレーム再実行し、全画像のSHA-256・単一境界の座標範囲が前回レポートと一致した。実機の待ちスロット一致を判定するものではない。
+
+
+## 特殊MWRモードの面選択（#1962）
+
+背景VM=11ではCMでCG0またはCG1だけを読み、CG0なら色bit0/1、CG1ならbit2/3を使う。その他のVMは従来の4bppを維持する。`TILE-PIXEL`と`TILE-ROW`は同じモード解釈へ統一した。スプライトSM=01では、SATB pattern wordのbit0でSP0/1またはSP2/3を選び、どちらも色bit0/1へ詰める。サイズによるパターン整列・反転・パレット・透明・衝突の処理は選択した色に対して適用する。通常の3引数`SPRITE-PIXEL`は4bppパターンの補助語として維持。
+
+採用根拠と資料間の差は[特殊VRAMモード調査](investigations/video-modes.md)を参照。CG1の色bit維持はMednafen/MiSTerと整合するモデルで、実機照合ではない。未選択面は`VR@`で読み出さず、暫定open-bus値も最後の選択面から更新する。VRAMスロット、CPU待ち、フェッチ時間不足、MWRラッチ位相は未実装のままである。
+
+独立したForth回帰群は210,215チェック（独立ドライバのstack確認1件を含む）。VM4×CM2、SM4×pattern bit0、MWR上位byte、SCREEN8値の両軸wrap、SM01の全サイズ・4反転・両面64組合せ、捨てた面の透明/衝突とopen-busを確認した。旧版`4bc024a`では65,141件の不一致を再現し、新版で全成功。通常テストへ統合するとForth全898,253件が成功する。
+
+`make modes-demo`で4 ROMを生成する。CPUがVDC/VCE/VRAM/SATBを設定し、静的な背景2面とスプライト2面（4反転）を表示する。`tests/modes.py`の独立した期待RGB配列と各64×32、全8,192画素が一致した。旧版では背景2種が各1,536画素、sprite pair0が768画素、pair1が960画素不一致となる。
+
+| ROM | 画像データSHA-256 |
+| --- | --- |
+| modes-bg-cg0.pce | `88ce78fce450e9b07f6e0b884b361500428f04fa5d1205f54bf2496fa5d09744` |
+| modes-bg-cg1.pce | `396c5641af673b162712054d053410abe2ed36017ee2090e167315561c68f699` |
+| modes-sp-pair0.pce | `4d406e0fd80e4c6fca588234c7b3839b072c84bf9931a21506e7550fb9a1f862` |
+| modes-sp-pair1.pce | `a2b791264c9fe822d1ea5ccce359357137268182a8cf1605085fa17c52060a3c` |
+
+`make test`はForth898,253件、host音声851件、PSG参照12,746フレーム、スクロール4,096画素、特殊モード8,192画素、統合94件で成功した。通常デモ・スプライト2種・ラスタ・PCMの既存画像/音声ハッシュも維持。外部CPUベクトルの過去627,508ケース成功はCPU変更がないため再実行していない。
+
+ホームブリューの選定と600フレーム継続検証も別担当で実施した。対象と利用条件は[選定記録](investigations/homebrew.md)、実行・入力結果とRUN操作の制限は[検証記録](investigations/homebrew-validation.md)にまとめる。第三者ROMはローカル参照だけで、通常の`make test`には必要ない。
+
+特殊モードの最終コードでもPongの600フレームを追加1回実行し、全11地点が前回結果と一致した（`build/homebrew-modes-final/report.json`）。CPU_Testも120フレーム実行し、RAM2ページの画像ハッシュが前回と一致した。最終コードでの全16ページ再実行ではない。

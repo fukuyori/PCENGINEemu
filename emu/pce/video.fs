@@ -118,20 +118,19 @@ VARIABLE COLOR-COUNT VARIABLE COLOR-NEXT VARIABLE TIMED-PALETTE
  13 REG@ 511 AND 1+ MAX-H MIN HEIGHT ! ;
 : BAT-WIDTH 9 REG@ 4 RSHIFT 3 AND CASE 0 OF 32 ENDOF 1 OF 64 ENDOF 2 OF 128 ENDOF 3 OF 128 ENDOF ENDCASE ;
 : BAT-HEIGHT 9 REG@ 64 AND IF 64 ELSE 32 THEN ;
-: TILE-PIXEL { tile row col -- color }
- tile 4095 AND 16 * row + { addr }
- addr VR@ { lo } addr 8 + VR@ { hi } 7 col - { bit }
- lo bit RSHIFT 1 AND lo bit 8 + RSHIFT 1 AND 1 LSHIFT OR
- hi bit RSHIFT 1 AND 2 LSHIFT OR hi bit 8 + RSHIFT 1 AND 3 LSHIFT OR ;
 CREATE PLANE 256 CELLS ALLOT
 : INIT-PLANES
  256 0 DO 0 8 0 DO J 7 I - RSHIFT 1 AND I 4 * LSHIFT OR LOOP PLANE I CELLS + ! LOOP ;
 INIT-PLANES
 : PLANE@ 255 AND CELLS PLANE + @ ;
+: CG-PAIR ( addr -- packed ) VR@ DUP PLANE@ SWAP 8 RSHIFT PLANE@ 1 LSHIFT OR ;
 : TILE-ROW { tile row -- packed }
- tile 4095 AND 16 * row + { addr } addr VR@ { lo } addr 8 + VR@ { hi }
- lo PLANE@ lo 8 RSHIFT PLANE@ 1 LSHIFT OR
- hi PLANE@ 2 LSHIFT OR hi 8 RSHIFT PLANE@ 3 LSHIFT OR ;
+ tile 4095 AND 16 * row + { addr }
+ 9 REG@ 3 AND 3 = IF
+  \ VM=11 selects one CG word; CG1 retains color bits 2/3.
+  9 REG@ 128 AND IF addr 8 + CG-PAIR 2 LSHIFT ELSE addr CG-PAIR THEN
+ ELSE addr CG-PAIR addr 8 + CG-PAIR 2 LSHIFT OR THEN ;
+: TILE-PIXEL { tile row col -- color } tile row TILE-ROW col 4 * RSHIFT 15 AND ;
 : DRAW-BG { row -- }
  BG-LINE MAX-W CELLS ERASE 5 REG@ 128 AND 0= IF EXIT THEN
  BAT-WIDTH { bw } bw 8 * 1- { mask }
@@ -158,6 +157,10 @@ INIT-PLANES
  addr 16 + VR@ bit RSHIFT 1 AND 1 LSHIFT OR
  addr 32 + VR@ bit RSHIFT 1 AND 2 LSHIFT OR
  addr 48 + VR@ bit RSHIFT 1 AND 3 LSHIFT OR ;
+: SPRITE-TWO { pattern row col pair -- color }
+ pattern row 4 RSHIFT 2* + col 4 RSHIFT + 64 * row 15 AND + pair 32 * + { addr }
+ 15 col 15 AND - { bit }
+ addr VR@ bit RSHIFT 1 AND addr 16 + VR@ bit RSHIFT 1 AND 1 LSHIFT OR ;
 VARIABLE SPRITE-COUNT
 : SPRITE-EVENT ( mask -- ) DUP 5 REG@ AND IF STATUS+ ELSE DROP THEN ;
 : DRAW-SPRITE { sprite line -- }
@@ -171,7 +174,8 @@ VARIABLE SPRITE-COUNT
  slots sw 16 / < IF 2 SPRITE-EVENT THEN
  slots 0= IF EXIT THEN slots SPRITE-COUNT +!
  sprite 1 SAT@ 1023 AND 32 - { xx }
- sprite 2 SAT@ 2046 AND 1 RSHIFT { pattern }
+ sprite 2 SAT@ { raw-pattern } raw-pattern 2046 AND 1 RSHIFT { pattern }
+ 9 REG@ 12 AND 4 = { two-plane }
  sw 32 = IF pattern 1 INVERT AND TO pattern THEN
  sh 32 >= IF pattern 2 INVERT AND TO pattern THEN
  sh 64 = IF pattern 4 INVERT AND TO pattern THEN
@@ -180,7 +184,8 @@ VARIABLE SPRITE-COUNT
   xx I + { screen-x }
   screen-x 0 WIDTH @ WITHIN IF
    attr 2048 AND IF sw 1- I - ELSE I THEN { col }
-   pattern row col SPRITE-PIXEL { color }
+   two-plane IF pattern row col raw-pattern 1 AND SPRITE-TWO
+   ELSE pattern row col SPRITE-PIXEL THEN { color }
    color IF
     SP-LINE screen-x CELLS + { entry }
     entry @ IF entry @ 512 AND IF 1 SPRITE-EVENT THEN ELSE
