@@ -115,8 +115,10 @@ CREATE BALANCE-LEVEL 0 , 3 , 5 , 7 , 9 , 11 , 13 , 15 , 16 , 19 , 21 , 23 , 25 ,
  PCM-SIZE @ PCM-CAPACITY 4 - > IF -4706 THROW THEN
  0 { left } 0 { right }
  6 0 DO I CHANNEL-SAMPLE { val }
-  val I 1 GAIN * 32 / left + TO left
-  val I 0 GAIN * 32 / right + TO right
+  val IF
+   val I 1 GAIN * 32 / left + TO left
+   val I 0 GAIN * 32 / right + TO right
+  THEN
  LOOP left S16, right S16, 1 SAMPLE-COUNT +! ;
 : AUDIO-TICK { ticks -- }
  \ CPU calls usually stop before the next 48 kHz sample. Bound the product

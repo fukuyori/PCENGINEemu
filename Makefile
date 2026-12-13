@@ -1,7 +1,7 @@
 SIGMA ?= sigma
 PYTHON ?= python3
 
-.PHONY: test smoke demo raster-demo sprites-demo audio-demo scroll-demo modes-demo dma-demo dma-timing-demo satb-demo dma-window-demo vram-demo play public-test benchmark
+.PHONY: test smoke demo raster-demo sprites-demo audio-demo scroll-demo modes-demo mwr-demo dma-demo dma-timing-demo satb-demo dma-window-demo vram-demo play public-test benchmark
 
 benchmark:
 	$(PYTHON) tools/benchmark.py --sigma $(SIGMA)
@@ -13,6 +13,7 @@ test:
 	$(PYTHON) tests/audio-tick.py --sigma $(SIGMA)
 	$(PYTHON) tests/scroll.py --sigma $(SIGMA)
 	$(PYTHON) tests/modes.py --sigma $(SIGMA)
+	$(PYTHON) tests/mwr.py --sigma $(SIGMA)
 	$(PYTHON) tests/render.py --sigma $(SIGMA)
 	$(PYTHON) tests/dma.py --sigma $(SIGMA)
 	$(PYTHON) tests/dma-timing.py --sigma $(SIGMA)
@@ -39,6 +40,10 @@ modes-demo:
 	$(PYTHON) tools/modes_demo.py --mode bg-cg1
 	$(PYTHON) tools/modes_demo.py --mode sp-pair0
 	$(PYTHON) tools/modes_demo.py --mode sp-pair1
+
+mwr-demo:
+	$(PYTHON) tools/mwr_demo.py --mode cg0-cg1
+	$(PYTHON) tools/mwr_demo.py --mode cg1-cg0
 
 dma-demo:
 	$(PYTHON) tools/dma_demo.py

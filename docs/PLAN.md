@@ -119,3 +119,9 @@ P09のDMA開始/終了条件は#1981、段階転送はVRAM #1982→SATB #1983、
 21:36〜21:44 JSTに未完VRAM DMAの通常表示開始時取消をメインが実装し、dma_researchが独立回帰を追加。21:38〜21:44にscroll_romがMWR effective値とVM/SM/SCREENのVBlank・CMの次行反映を実装。メインがCPU slot/描画fixtureを統合し全回帰と提供CPU_Test全16ページ670framesを再実行した。971,683 Forth checksほか全自動検証が成功し、既存画像/PCMハッシュは維持。メーカー資料との対応・未規定の選択はdocs/investigations/video-accuracy.mdへ記録した。
 
 600frame連続再生は約19.3fpsで実時間速度には届かず、P14は継続する。映像の厳密dot位相・sprite専用fetch占有・実機同条件比較も未完了であり、P13の物理的な精度保証とはしない。
+
+### 追加の並行改善と次段階
+
+21:45〜21:54 JSTにhomebrew_researchがPSGのzero寄与短絡、dma_researchがFETCH候補の実測・不採用判断、scroll_romがCMのCPU書込み自作ROMを並行実施した。すべて登録名の先頭[P]、進捗autoで管理。PSGは通常デモ実行時間を約3%短縮、CMは2 ROM計4096画素とwrite traceを照合。最終make testは971683 Forth checksほか全項目成功。
+
+P13/P14は継続中。未着手の次段階として「周辺イベント集約の期限とゼロtick副作用を設計」（担当予定homebrew_research）と「スプライト専用VRAM占有とfetch不足の検証条件を整理」（担当予定dma_research）を登録した。現時点の完了した小改善を、約60fpsの達成や実機精度の保証とは扱わない。

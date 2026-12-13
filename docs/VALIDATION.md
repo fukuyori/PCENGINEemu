@@ -421,3 +421,15 @@ CLI・出力フック・フレーム制御/異常系の初期統合は完了。�
 高速化版の600frame連続再生では約19.3 fps、PCM API待ち/エラー0、engine empty599 episodes。実時間速度と音声供給不足は解消していない。上記映像修正より前の固定ソースでの測定であり、最新の全変更を同一測定条件で確認した数値と混同しない。
 
 同じ映像修正後に提供CPU_Test_10.pce（既知SHA63a568b8...）を全670フレーム再実行し、RAM/ROM各2〜8/Xの16ページを取得。Xの単一色境界はRAM31〜40、ROM32〜40、各46 rows。自動チェックの完走・16ヘッダー識別は実機タイミング合格を意味しない。結果はbuild/compat-report.json、ROM/画像素材はGit対象外。
+
+## CPUからの遅いCM書込みを行う自作ROM
+
+`make mwr-demo`でCG0→CG1/CG1→CG0の2つのオリジナルROMを生成し、`python3 tests/mwr.py`で各64×32、合計4,096画素を独立期待RGBと比較する。frame1〜4の対象row16でphase999/1005（表示終端448より後）にCMを書き、現在行は旧pair・次行から新pairとなること、書込直後のraw/effective値が分かれていることをCPU/master traceで確認した。旧4fc70f1では両ROMともrow16の不一致を再現した。
+
+画像SHA: CG0→CG1 `a55d9d486466c45631dac238d5deee06c49f521852858b15ccbe71e9b8cacd2c`、CG1→CG0 `63b0c79261340c5880b93dbed84526b2e27eccdbdd6f5bfa81d694eb245c79c6`。採用した行ラッチモデルのCPU統合検証であり、実機のdot境界測定ではない。
+
+## PSG zero寄与短絡とFETCH候補の採否
+
+[PSG実測](investigations/psg-zero-performance.md): CHANNEL-SAMPLEが0の時だけ左右GAIN計算を省く。before/after交互各3回の60frame通常buildでdemo 3.025049→2.934589秒（約3%短縮）、six-waves 1.858078→1.856744秒（揺らぎ内）。全12runのCPU/master/sample/stack一致。最終make testで971683 Forth checks、868 host audio checks、PCM14793framesと巨大tick3条件、全自作ROM/96renderケース/94integration成功。
+
+[FETCH実測](investigations/fetch-performance.md): 3候補の18494意味チェックは成功したが、full PCEのlocal版短縮は約1.57%、stack版約0.58%。CPU単独generic busとの両立にも分岐が必要になるため、今回は本体へ採用しなかった。CPU命令コードは変更していない。
