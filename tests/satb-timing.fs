@@ -104,18 +104,24 @@ CREATE SAT-SNAPSHOT SAT-SNAPSHOT-CELLS CELLS ALLOT
  0 VDC@ 8 AND final 3 LSHIFT EQ VIRQ @ 0 EQ ;
 : CHECK-SAT-DEVICE-CLOCK { mode -- }
  RESET mode 1 SAT-TIMING-SCENE DOT-DIVISOR 4 * { period }
- period 1- DEVICE-TICK SAT-OFFSET @ 0 EQ
+ \ Eight-dot HSYNC exclusion precedes the first four-dot SATB word.
+ period 3 * 1- DEVICE-TICK SAT-OFFSET @ 0 EQ
  1 DEVICE-TICK SAT-OFFSET @ 1 EQ SATB @ $5000 EQ
- period 255 * DEVICE-TICK
- SAT-RUNNING @ 0 EQ SAT-OFFSET @ 256 EQ MASTER-CLOCK @ period 256 * EQ
+ period 256 * { work } 1365 period 2* - { allowed }
+ work work allowed 1- + allowed / period 2* * + { elapsed }
+ \ In /4, three initial blank lines are insufficient; the visible region
+ \ then pauses DMA until the VBlank event at the end of the first blank line.
+ work VISIBLE-START allowed * > IF elapsed HEIGHT @ 1+ 1365 * + TO elapsed THEN
+ elapsed period 3 * - DEVICE-TICK
+ SAT-RUNNING @ 0 EQ SAT-OFFSET @ 256 EQ MASTER-CLOCK @ elapsed EQ
  VSTATUS @ 8 AND 8 EQ SATB 255 CELLS + @ $50FF EQ
  \ A pending SATB must receive the remainder of the same CPU/device chunk
- \ after a scanline boundary starts it, even if DMA was idle on entry.
+ \ after a scanline boundary starts it, excluding the new line's HSYNC.
  RESET mode 1 SAT-TIMING-FILL $300 19 VD!
  VISIBLE-START HEIGHT @ + SCANLINE ! 1364 LINE-CLOCK !
- period 1+ DEVICE-TICK
+ period 3 * 1+ DEVICE-TICK
  SAT-RUNNING @ 0<> -1 EQ SAT-OFFSET @ 1 S" DMA started at vblank consumes same-chunk remaining clocks" CHECK
- SAT-CLOCK @ 0 EQ SATB @ $5000 EQ MASTER-CLOCK @ period 1+ EQ LINE-CLOCK @ period EQ ;
+ SAT-CLOCK @ 0 EQ SATB @ $5000 EQ MASTER-CLOCK @ period 3 * 1+ EQ LINE-CLOCK @ period 3 * EQ ;
 : SAT-TIMING-VRAM-START
  $CAFE $100 VR! $BEEF $200 VR! $100 16 VD! $200 17 VD! 0 18 VD! ;
 : CHECK-SAT-PRIORITY { mode -- }

@@ -86,16 +86,19 @@ VARIABLE WRITE-COUNT VARIABLE FIRST-WRITE VARIABLE LAST-WRITE
   SATB @ 0 S" SATB start does not copy data immediately" CHECK
   VSTATUS @ 8 AND 0 S" SATB completion flag stays clear at start" CHECK
   VIRQ @ 0 S" SATB IRQ is not raised at transfer start" CHECK
-  DOT-DIVISOR 4 * 1- DEVICE-TICK
-  SATB @ 0 S" SATB first word waits four dots" CHECK
+  DOT-DIVISOR 8 * { gap } DOT-DIVISOR 1024 * { work }
+  1365 gap - { available }
+  work available 1- + available / gap * work + { duration }
+  gap DOT-DIVISOR 4 * + 1- DEVICE-TICK
+  SATB @ 0 S" SATB first word waits HSYNC and four permitted dots" CHECK
   1 DEVICE-TICK SATB @ $BEEF S" device tick transfers SATB first word" CHECK
-  DOT-DIVISOR 1020 * 1- DEVICE-TICK
+  duration MASTER-CLOCK @ - 1- DEVICE-TICK
   SATB 255 CELLS + @ 0 S" SATB last word waits for its transfer slot" CHECK
   VSTATUS @ 8 AND 0 S" SATB is incomplete one clock before last word" CHECK
   1 DEVICE-TICK SATB 255 CELLS + @ $CAFE S" device tick transfers SATB last word" CHECK
   VSTATUS @ 8 AND 8 S" SATB completion coincides with last word" CHECK
   VIRQ @ 0<> -1 S" clocked SATB completion raises IRQ" CHECK
-  MASTER-CLOCK @ DOT-DIVISOR 1024 * S" SATB transfer uses configured dot divider" CHECK
+  MASTER-CLOCK @ duration S" SATB transfer includes configured HSYNC pauses" CHECK
   0 VDC@ DROP VIRQ @ 0 S" status read acknowledges SATB IRQ" CHECK
  LOOP ;
 : MOVE-CLOCK { opcode divisor -- }

@@ -6,7 +6,7 @@
 
 `make test`:
 
-- `sigma tests/run.fs`: **947,476 checks, 0 failures**。
+- `sigma tests/run.fs`: **957,595 checks, 0 failures**。
 - `sigma tests/host-audio.fs`: **851 host audio checks, 0 failures**。
 - `python3 tests/audio.py`: **10 cases / 12,746 stereo frames、PCMバイト列が参照モデルと一致**。
 - `python3 tests/scroll.py`: **2 ROM / 全4,096画素・遅延書込みの時刻が一致**。
@@ -14,6 +14,7 @@
 - `python3 tests/dma.py`: **CPUの完了状態・転送値・全2,048画素が一致**。
 - `python3 tests/dma-timing.py`: **転送中/完了/ACK・CPU読戻し128バイト・全2,048画素が一致**。
 - `python3 tests/satb.py`: **CPUのDS時刻・SATB全256ワード・全2,048画素が一致**。
+- `python3 tests/dma-windows.py`: **表示中停止・VBlank再開・128バイト読戻し・全2,048画素が一致**。
 - `python3 tests/smoke.py`: **94 integration checks, 0 failures**。
 
 Forth側は、全8bit入力の加減算・有効なBCD値、CPUの主要な境界条件、5種類のブロック転送と長さ0（65536バイト）、退避スタック、ROM/RAM/バンク境界、384/768 KiBミラー、VRAMポートとDMA、パレット、スプライト反転・衝突・ライン上限、タイマー・IRQ・パッド、PSGのサンプル生成を確認する。
@@ -337,3 +338,20 @@ LENR上位書込みはコピーを完了させず、`VRAM-RUNNING`を立てて�
 `make satb-demo`の自作ROMはVBlankをpollし、DSの早期/遅延/ACKをCPUで保存する。VBlank検出から30/4866/4902 master ticksでDS=0/8/0。4866は現モデル4096より後、旧固定4行5460より前である。SATB全256wordがVRAM元データと一致し、緑色全2,048画素も一致。旧版本体`d1823fb`は4866でもDS=0のため赤色画面となる。画像ハッシュは前のDMA ROMと同じ`b92349a4bd005864c879f55405257501775315f38a4648027360e7a64a0f64de`。結果は`build/satb/report.json`。
 
 全`make test`が成功（Forth947,476件、host音声851件、PSG参照12,746フレーム、スクロール・特殊モード・DMA3 ROMの全画素、統合94件）。Pong600フレームの全11地点は前回DMA制御修正後の画像・全RAM・SATB・ゲーム状態・PC/サイクル/サンプル数と一致した（`build/homebrew-satb-clocked/report.json`）。提供CPU_Test全16ページも670フレーム再実行し、全画像ハッシュと境界範囲が前回に一致。実機のVRAM待ちスロット一致を判定するものではない。
+
+
+## DMA許可区間・BURSTと表示許可のラッチ（#1984）
+
+物理進行は`VDC-DMA-WINDOW-TICK`を通し、許可された時間だけraw DMAエンジンを進める。最初の可視行へ入る境界で通常DMAを止め、VBlank通知・SATB開始の同じイベントで再開する。各VCE行の先頭8dotは除外し、採用区間を`[8×divider,1365)`とした。途中のread値・残り周期・SATB位置は禁止区間でも保持し、許可が戻ってから再開する。
+
+初期のSCANLINE範囲だけの判定では、最初の空白行の頭でVRAM DMAが先に進み、現実装のVBlank通知/SATB開始より早く完了する問題を独立ROMで発見した。`DMA-BLANK`を通知と同じイベントで更新し、VBlank pollがDVを先にACKしてしまう挙動とSATB開始より前の先行転送を解消した。現在の通知自体の水平位相・行境界は粗いモデルであり、P13の精度比較へ残す。
+
+BURSTはフレーム境界で両表示bitがOFFなら捕捉する。途中でCRの表示bitを消すだけでは、すぐBURSTやDMA許可へ切り替えない。BURST中に表示をONにしても次のフレーム捕捉まで描画は禁止する。通常の背景/スプライト表示許可はY捕捉時点でラッチし、時刻付き描画に使う。`DRAW-LINE`等の静的補助語は従来のレジスタ直参照を維持。初期化はBURST=false、blank=trueのモデルで、電源投入時の回路状態を測定したものではない。
+
+新規`tests/dma-windows.fs`の独立ドライバは10,120チェック成功（stack確認1件を含む）。3分周HSYNCの前/境界/後、read前/後の表示pause、可視移行/VBlankイベント、CR途中変更とBURSTの区別、フレーム捕捉/解除、時刻付き表示と静的補助語、SATB優先を含む6行の全275状態について1/3tick分割の一致を検証した。既存SATBの周辺接続テストも、許可された時間に対する周期と禁止時間を区別する期待値へ更新した。
+
+`make dma-window-demo`のROMはBG表示をONにしたフレームを経て、frame1の画面行16・phase81で64word DMAを始める。開始1818ticks後（行17・phase534）もDV=0。VBlank検出23130ticks後（行33・phase6）もDV=0で、通知後の300 NOPを経た24960ticks後（行34・phase471）にDV=16、ACK後0となった。CPU読戻し128バイトと緑色全2,048画素が一致。旧版`1a8f71c`の常時許可モデルでは表示中にDV=16となって失敗した。画像ハッシュは従来のDMA成功画面と同じ。記録は`build/dma-windows/report.json`。
+
+全`make test`が成功（Forth957,595件、host音声851件、PSG参照12,746フレーム、各自作画像、統合94件）。Pong600フレーム全11地点は前回の画像・全RAM・SATB・CPU状態と一致。提供CPU_Testも全16ページ670フレームを再実行し、全画像ハッシュと境界範囲が前回に一致した。
+
+ここまででCPU要求のpending・BSY・追加wait・描画中のCPU専用枠はまだ未実装。DMAのraw tickは単体検証用で禁止区間を適用せず、機械全体はwindow経由で進める。HSYNCの正確な開始位相と端点、VBlank/ラスタIRQの水平位相、異常な表示レジスタ組合せは実機未照合の採用モデルである。

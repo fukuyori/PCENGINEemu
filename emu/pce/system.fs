@@ -19,10 +19,10 @@ VARIABLE CPU-ACTIVE VARIABLE CLOCKED-CYCLES VARIABLE STEP-DIVISOR VARIABLE STEP-
   TIMER-CLOCK ! ELSE DROP THEN ;
 : DEVICE-TICK { ticks -- }
  ticks MASTER-CLOCK +! ticks TIMER-TICK ticks AUDIO-TICK
- LINE-CLOCK @ ticks + DUP 1365 < IF ticks VDC-DMA-TICK ELSE DROP
+ LINE-CLOCK @ ticks + DUP 1365 < IF ticks LINE-CLOCK @ VDC-DMA-WINDOW-TICK ELSE DROP
   LINE-CLOCK @ { phase }
   BEGIN ticks WHILE
-   1365 phase - ticks MIN { chunk } chunk VDC-DMA-TICK
+   1365 phase - ticks MIN { chunk } chunk phase VDC-DMA-WINDOW-TICK
    phase chunk + TO phase
    phase 1365 = IF VIDEO-LINE 0 TO phase THEN
    ticks chunk - TO ticks

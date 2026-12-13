@@ -113,6 +113,11 @@
         "id": 1980,
         "title": "映像ラッチ位相・特殊モードを実機資料と照合",
         "done": false
+      },
+      {
+        "id": 2018,
+        "title": "[P] VDC状態フラグとIRQ許可の関係を照合",
+        "done": true
       }
     ],
     "1894": [
@@ -255,7 +260,7 @@
       {
         "id": 1984,
         "title": "DMA許可区間と二重DMAの優先・再開を検証",
-        "done": false
+        "done": true
       },
       {
         "id": 1985,
@@ -335,7 +340,56 @@
       {
         "id": 2008,
         "title": "[P] CPU/VRAM待ちの参照モデルと検証ROM条件を整理",
+        "done": true
+      },
+      {
+        "id": 2015,
+        "title": "CPU VRAM要求キューと追加待ちを実装",
         "done": false
+      },
+      {
+        "id": 2016,
+        "title": "CPU待ちの単独ポートとブロック転送を回帰検証",
+        "done": false
+      },
+      {
+        "id": 2017,
+        "title": "CPU待ちの自作ROMと提供ROMの結果を記録",
+        "done": false
+      }
+    ],
+    "1984": [
+      {
+        "id": 2009,
+        "title": "表示・BURST・HSYNCでDMA時間を制限",
+        "done": true
+      },
+      {
+        "id": 2010,
+        "title": "[P] DMA許可区間・BURST・二重転送を独立検証",
+        "done": true
+      },
+      {
+        "id": 2011,
+        "title": "[P] 表示中DMA停止とVBlank再開をCPU ROMで検証",
+        "done": true
+      },
+      {
+        "id": 2012,
+        "title": "DMA許可区間の既存画面・互換性を回帰照合",
+        "done": true
+      }
+    ],
+    "2018": [
+      {
+        "id": 2019,
+        "title": "VDCフラグ・IRQ許可の資料を比較",
+        "done": true
+      },
+      {
+        "id": 2020,
+        "title": "状態フラグの現実装差分と検証条件を整理",
+        "done": true
       }
     ]
   }
