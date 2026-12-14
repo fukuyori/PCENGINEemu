@@ -64,6 +64,12 @@ CREATE FIX-WIDTHS 1 , 7 , 8 , 9 , 31 , 32 , 63 , 64 , 127 , 256 , 511 , 512 ,
 
 
 def instrument_video(source):
+    if 'DEFER RENDER-SPRITE-LINE' not in source:
+        source += ("\n: LEGACY-SPRITE-LINE ( line -- )\n"
+                   " SP-LINE MAX-W CELLS ERASE 0 SPRITE-COUNT !\n"
+                   " DISPLAY-FLAGS 64 AND IF 64 0 DO I OVER DRAW-SPRITE LOOP THEN DROP ;\n"
+                   "DEFER RENDER-SPRITE-LINE\n"
+                   "' LEGACY-SPRITE-LINE IS RENDER-SPRITE-LINE\n")
     # Common current modules also load against a frozen pre-descriptor video.
     # This fixture never uses the descriptor/cache state on that old renderer.
     if 'DEFER SPRITE-DESCRIPTOR-RESET' not in source:

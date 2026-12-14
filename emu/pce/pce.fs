@@ -8,6 +8,7 @@ INCLUDE emu/pce/video.fs
 INCLUDE emu/pce/sprite-descriptor.fs
 INCLUDE emu/pce/sprite-cache.fs
 INCLUDE emu/pce/sprite-fetch.fs
+INCLUDE emu/pce/sprite-timed.fs
 INCLUDE emu/pce/vram.fs
 INCLUDE emu/pce/psg.fs
 INCLUDE emu/pce/system.fs

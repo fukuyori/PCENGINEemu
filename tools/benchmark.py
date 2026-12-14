@@ -28,7 +28,7 @@ def script(variant, rom, frames):
     video = (ROOT / 'emu/pce/video.fs').read_text()
     system = (ROOT / 'emu/pce/system.fs').read_text()
     helpers = ''.join('INCLUDE emu/pce/' + name + '\n'
-                      for name in ('sprite-descriptor.fs', 'sprite-cache.fs', 'sprite-fetch.fs')
+                      for name in ('sprite-descriptor.fs', 'sprite-cache.fs', 'sprite-fetch.fs', 'sprite-timed.fs')
                       if (ROOT/'emu/pce'/name).is_file())
     if variant in ('no-render', 'cpu-devices'):
         video = replace_once(video, 'BG-Y @ line RENDER-LINE', 'BG-Y @ line 2DROP')
