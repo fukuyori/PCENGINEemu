@@ -61,3 +61,20 @@ sample callbackが各端点に到達するようPCMを事前に満たした。�
 ## 結果の範囲
 
 結果は自作fixtureのデジタル状態同値性であり、速度採用は#2167で別判定する。テストROMはハーネスで生成し、第三者ROMを必要としない。追加のCLIはテスト用の `--poll-engine`、`--require-poll-acceleration` と `--mode scalar` であり、エミュレーター製品CLIへ設定を足したものではない。POLLは本検証時点で既定OFFを維持している。
+
+## 通常ROMの性能と採否（#2167）
+
+固定した同一source（623924eのcore）のPOLLのみOFF/ONを比較した。RENDER-FAST1、BRA AUTO、ST0は共通。通常Sigma、600 frames×交互3run、core内UTIMEで起動/出力を除いた。全runでCPU/master/sample/stack終状態が一致。測定中は他の重いCPU作業を止めた。
+
+| ROM | OFF fps | ON fps | OFF秒の範囲 | ON秒の範囲 |
+| --- | ---: | ---: | ---: | ---: |
+| demo | 19.134 | 19.079 | 31.195–31.451 | 31.146–31.748 |
+| six-waves | 57.704 | 58.339 | 10.260–10.574 | 10.274–10.421 |
+| freem-pong | 24.454 | 24.652 | 24.138–24.553 | 24.291–24.470 |
+| CPU_Test_10 | 23.391 | 23.506 | 25.487–25.743 | 25.505–25.586 |
+
+結果は`build/poll-performance.json`。追加ROMは`extra-0`として記録し、元file名とSHA-256も保存している。CPU_Testは互換性の対照であり、ROM自身の全診断が合格したという意味ではない。
+
+全ROMで測定範囲が重なり、通常実行を速めたという根拠を得られなかった。機能fixtureで実加速と同値性は確認できたが、これだけを採用効果とは扱わず、既定POLL-ENGINE1（OFF）を維持する。BRA AUTOの採用は維持する。nativeや一般CPU高速化、最終の実時間性能の判定は別の登録済みtaskで行う。
+
+同じ固定sourceで各ROMを60 frames走らせた追加診断では、POLLのentries/bulks/iterationsはすべて0だった（`build/poll-coverage/report.json`）。この範囲では加速本体に入っておらず、上の小さな速度差をpollの効果とは呼ばない。認識はRUN-FRAME入口の限定pattern/guardだけであり、通常STEPへの常時探索は追加していない。600frame測定全体のcounterを採取した結果ではないため、60frameの診断範囲と区別する。
