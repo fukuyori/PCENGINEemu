@@ -137,6 +137,10 @@ def scenarios():
     add('poll-vblank', base+'255 MPR C! 8 5 REG!', image=poll)
     add('poll-latched-ack', base+'255 MPR C! 32 VSTATUS ! VIRQ-UPDATE', image=poll)
     add('poll-busy', base+'255 MPR C! -1 CPU-WRITE-PENDING ! 21 CPU-WRITE-LEFT !', image=poll)
+    add('poll-transient-sat', base+'255 MPR C! 3 SCROLL-LATCHED ! SAT-DMA',
+        image=poll, coverage='retry-required')
+    add('poll-transient-write', base+'255 MPR C! 3 SCROLL-LATCHED ! '
+        '-1 CPU-WRITE-PENDING ! 21 CPU-WRITE-LEFT !', image=poll, coverage='retry-required')
     add('poll-public-flags-wait', base+'255 MPR C! $20 VSTATUS ! VIRQ-UPDATE',
         'MACHINE-STEP EB-SAVE A @ $20 = WL-ASSERT VSTATUS @ 0= WL-ASSERT '
         'CYCLES @ 6 = WL-ASSERT MASTER-CLOCK @ 18 = WL-ASSERT '
@@ -219,6 +223,7 @@ def main():
     p.add_argument('--wait-engine', choices=['auto', 'off', 'force'], default='auto')
     p.add_argument('--poll-engine', choices=['auto', 'off', 'force'], default='off')
     p.add_argument('--require-poll-acceleration', action='store_true')
+    p.add_argument('--poll-retry', action='store_true')
     p.add_argument('--require-acceleration', action='store_true', help='require real BRA bulk entries for eligible cases')
     p.add_argument('--case', action='append', help='run only named case(s)')
     p.add_argument('--sigma', default='sigma')
@@ -243,6 +248,7 @@ def main():
               'scope': 'digital state/callback/PCM equivalence; diagnostic counters separately prove selected acceleration coverage',
               'require_acceleration': args.require_acceleration,
               'require_poll_acceleration': args.require_poll_acceleration,
+              'poll_retry': args.poll_retry,
               'pcm_scope': 'full emitted stream; callback fixtures explicitly prefill 65536 zero bytes to trigger early callbacks',
               'scalar_fields': variables,
               'arrays': eb.ARRAYS, 'cases': []}
@@ -265,6 +271,7 @@ def main():
                 prepare = (f'S" {pcm}" W/O BIN CREATE-FILE THROW WL-PCM-FD ! '
                            f'[DEFINED] WAIT-ENGINE [IF] {wait_mode} WAIT-ENGINE ! [THEN] '
                            f'[DEFINED] POLL-ENGINE [IF] {poll_mode} POLL-ENGINE ! [THEN] '
+                           f'[DEFINED] POLL-RETRY [IF] {int(args.poll_retry and label == "candidate")} POLL-RETRY ! [THEN] '
                            "' WL-SINK IS PCM-FULL WL-SOUND "+setup)
                 finish = (' WL-DRAIN WL-PCM-FD @ CLOSE-FILE THROW '
                           '[DEFINED] WAIT-BRA-BULKS [IF] WAIT-BRA-BULKS @ . WAIT-BRA-INSTRUCTIONS @ . '
@@ -301,6 +308,8 @@ def main():
                 raise AssertionError(name+': forced BATCH must override POLL acceleration')
             if args.require_poll_acceleration and mode == 0 and coverage == 'poll-required' and poll_bulks < 1:
                 raise AssertionError(name+': eligible poll was not accelerated')
+            if args.poll_retry and args.require_poll_acceleration and mode == 0 and coverage == 'retry-required' and poll_bulks < 1:
+                raise AssertionError(name+': transient busy never reached poll acceleration')
             if coverage in ('forbidden', 'poll-forbidden') and poll_bulks:
                 raise AssertionError(name+': forbidden fixture entered poll acceleration')
             if mode == 2 and bulks:

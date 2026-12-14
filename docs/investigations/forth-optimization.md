@@ -11,3 +11,9 @@
 poll入口は1回のRUN-FRAME内の同じloop baseだけを対象とする。code/raw ROM/MPR/OPS/TIMES/hookを毎回検証し、成立しなくなれば元のframe targetまでscalarへ移る。VSTATUSを読んで適格性を判断せず、非破壊の内部値だけを用いる。動的条件が成立しない間にVDC status読出しが必要なら元の命令自身がACKを行う。
 
 各候補の試作→個別回帰を先に行い、#2295で結合・既定OFF全回帰、#2283で独立同値、#2284で採否と実時間比を判定する。採用不適格なら既定OFFのまま理由を記録し、性能gate #2194を完了扱いにしない。frame skip、音声/描画除外、RNG副作用の省略で実時間達成とはしない。
+
+## #2292 poll試作
+
+`POLL-STATIC?`と非破壊の`POLL-QUIET?`を分離した。POLL-RETRY=1では静的条件が成立するsessionへ入り、quietでない間は元の1命令を実行する。元の厳しい`POLL-GUARD?`も保持し、POLL-RETRY=0は従来の入口条件を使う。
+
+`tests/wait-loops.py --baseline build/hv-decision-source --poll-engine force --poll-retry --require-poll-acceleration --require-acceleration --output build/poll-retry-full`で166条件（AUTO/BATCH）成功。全モデルsnapshot・callback・全送出PCMが固定した変更前scalarと一致。新しいSAT/CPU write pending条件はAUTOでbusy後のpoll bulk実進入を要求し、BATCHでは入口禁止を確認する。既存のACK・prefix・IRQ・hook/raw code/mapping/OPS/TIMES変更・RESET・nested/publicSTEP・PCM例外も維持。`sigma tests/poll-guard.fs`572確認成功。採否と通常ROM性能は#2284で判断し、POLL/POLL-RETRYの既定OFFを維持する。
