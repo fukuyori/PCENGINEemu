@@ -1,15 +1,31 @@
-\ Opt-in manual producer. No DEVICE/bus clock connection in this stage.
+\ Opt-in producer and shared-bus calendar. Disabled by default.
 VARIABLE ST-ENABLED 0 ST-ENABLED !
 VARIABLE ST-ACTIVE VARIABLE ST-BANK
+VARIABLE ST-BUS-CLOCK VARIABLE ST-ORIGIN VARIABLE ST-AUTOMATIC
+VARIABLE ST-RESERVE-START VARIABLE ST-RESERVE-END
+VARIABLE ST-PRODUCER-FRAME VARIABLE ST-PRODUCER-LINE
 CREATE ST-READY 2 CELLS ALLOT
 CREATE ST-SETTINGS 2 11 * CELLS ALLOT
 : ST-S ( bank field -- addr ) SWAP 11 * + CELLS ST-SETTINGS + ;
 : ST-R ( bank -- addr ) CELLS ST-READY + ;
 : ST-RESET
  0 ST-ACTIVE ! -1 ST-BANK !
+ 0 ST-BUS-CLOCK ! 0 ST-ORIGIN ! 0 ST-AUTOMATIC !
+ 0 ST-RESERVE-START ! 0 ST-RESERVE-END !
+ -1 ST-PRODUCER-FRAME ! -1 ST-PRODUCER-LINE !
  ST-READY 2 CELLS ERASE ST-SETTINGS 2 11 * CELLS ERASE ;
+: ST-OWNER-END { edge -- absolute }
+ ST-BANK @ 2 ST-S @ { divisor }
+ edge 1365 > IF
+  edge 1365 - divisor 1- + divisor / divisor * 1365 +
+ ELSE edge divisor 1- + divisor / divisor * THEN ST-ORIGIN @ + ;
 : ST-CANCEL
- ST-ACTIVE @ IF 0 ST-BANK @ ST-R ! SF-STOP THEN 0 ST-ACTIVE ! ;
+ ST-ACTIVE @ IF
+  ST-AUTOMATIC @ IF
+   SF-READS @ IF SF-READ-CLOCK @ ST-OWNER-END ELSE 0 THEN ST-RESERVE-END !
+  THEN
+  0 ST-BANK @ ST-R ! SF-STOP
+ THEN 0 ST-ACTIVE ! 0 ST-AUTOMATIC ! ;
 : ST-STABLE? { bank -- flag }
  bank 0 ST-S @ 10 REG@ = bank 1 ST-S @ 11 REG@ = AND
  bank 2 ST-S @ DOT-DIVISOR = AND bank 3 ST-S @ WIDTH @ = AND
@@ -44,6 +60,7 @@ CREATE ST-SETTINGS 2 11 * CELLS ALLOT
  bank HORIZONTAL-START WIDTH @ DOT-DIVISOR * +
  1365 HORIZONTAL-START DOT-DIVISOR 16 * - + DOT-DIVISOR SF-START
  bank ST-BANK ! -1 ST-ACTIVE !
+ 0 ST-AUTOMATIC !
  SF-RUNNING @ 0= IF -1 bank ST-R ! 0 ST-ACTIVE ! THEN TRUE ;
 : ST-ADVANCE { ticks -- }
  ST-ACTIVE @ 0= IF EXIT THEN
@@ -54,6 +71,76 @@ CREATE ST-SETTINGS 2 11 * CELLS ALLOT
   ST-BANK @ SC-H-SEALED SC-H @ IF -1 ST-BANK @ ST-R ! THEN
   0 ST-ACTIVE !
  THEN ;
+: ST-CPU-BLOCKED? ( -- flag )
+ ST-BUS-CLOCK @ ST-RESERVE-START @ >
+ ST-BUS-CLOCK @ ST-RESERVE-END @ <= AND ;
+: ST-PRODUCED? ( -- flag )
+ ST-PRODUCER-FRAME @ FRAME# @ = ST-PRODUCER-LINE @ SCANLINE @ = AND ;
+: ST-PRODUCE { phase -- }
+ ST-PRODUCED? IF EXIT THEN
+ phase HORIZONTAL-START WIDTH @ DOT-DIVISOR * + <> IF EXIT THEN
+ FRAME# @ ST-PRODUCER-FRAME ! SCANLINE @ ST-PRODUCER-LINE !
+ SCANLINE @ VISIBLE-START - 1+ { target }
+ target 0 HEIGHT @ WITHIN IF
+  FRAME# @ target target 1 AND ST-BEGIN IF
+   ST-BUS-CLOCK @ phase - ST-ORIGIN !
+   phase ST-ADVANCE
+   ST-ACTIVE @ IF
+    -1 ST-AUTOMATIC ! ST-BUS-CLOCK @ ST-RESERVE-START !
+    SF-START-TIME @ ST-BANK @ SD-H-COUNT SC-H @ SF-COST * DOT-DIVISOR * +
+    SF-END-TIME @ MIN ST-OWNER-END ST-RESERVE-END !
+   THEN
+  THEN
+ THEN ;
+: ST-POLL
+ ST-ACTIVE @ IF
+  ST-BANK @ ST-STABLE? 0= ST-BANK @ SC-VALID? 0= OR
+  ST-BANK @ SC-REV @ SF-REVISION @ <> OR IF ST-CANCEL THEN
+ THEN
+ 2 0 DO I ST-R @ IF I ST-STABLE? 0= IF 0 I ST-R ! THEN THEN LOOP ;
+: ST-NEXT-BOUNDARY { remaining phase -- chunk }
+ remaining { chunk }
+ HORIZONTAL-START { start } DOT-DIVISOR { divisor }
+ SCROLL-LATCHED @ 1 AND 0= IF
+  start divisor 34 * - 0 MAX phase - DUP 0> IF chunk MIN TO chunk ELSE DROP THEN
+ THEN
+ SCROLL-LATCHED @ 2 AND 0= IF
+  start divisor 32 * - 0 MAX phase - DUP 0> IF chunk MIN TO chunk ELSE DROP THEN
+ THEN
+ ST-PRODUCED? 0= IF
+  start WIDTH @ divisor * + phase - DUP 0> IF chunk MIN TO chunk ELSE DROP THEN
+ THEN
+ ST-ACTIVE @ IF
+  SF-DEADLINE SF-CLOCK @ - DUP 0> IF chunk MIN TO chunk ELSE DROP THEN
+ ELSE
+  ST-RESERVE-END @ ST-BUS-CLOCK @ - DUP 0> IF chunk MIN TO chunk ELSE DROP THEN
+ THEN
+ DMA-ALLOWED? SAT-RUNNING @ VRAM-RUNNING @ OR AND IF
+  phase divisor 8 * < IF divisor 8 * phase - chunk MIN TO chunk
+  ELSE
+   SAT-RUNNING @ IF divisor 4 * SAT-CLOCK @ - ELSE divisor 2* VRAM-CLOCK @ - THEN
+   1 MAX chunk MIN TO chunk
+  THEN
+ THEN chunk ;
+: ST-DMA-TICK { ticks phase -- }
+ \ A committed final sprite dot belongs to neither a later DMA nor the CPU.
+ \ Once the producer stopped, keep its carry interval out of DMA clocks too.
+ ST-ACTIVE @ 0= ST-CPU-BLOCKED? AND IF EXIT THEN
+ ticks phase VDC-DMA-WINDOW-TICK ;
+: ST-BUS-TICK { ticks phase -- }
+ ST-ENABLED @ ST-ACTIVE @ OR
+ ST-BUS-CLOCK @ ST-RESERVE-END @ < OR 0= IF
+  ticks ST-BUS-CLOCK +! ticks phase VDC-DMA-WINDOW-TICK EXIT
+ THEN
+ phase SCROLL-THROUGH ST-POLL phase ST-PRODUCE
+ ticks 0= IF 0 phase ST-DMA-TICK EXIT THEN
+ BEGIN ticks 0> WHILE
+  ticks phase ST-NEXT-BOUNDARY { chunk }
+  chunk ST-BUS-CLOCK +!
+  chunk phase ST-DMA-TICK chunk ST-ADVANCE
+  phase chunk + TO phase ticks chunk - TO ticks
+  phase SCROLL-THROUGH ST-POLL phase ST-PRODUCE
+ REPEAT ;
 : ST-RENDER? { line -- flag }
  ST-ENABLED @ TIMED-PALETTE @ AND 0= IF FALSE EXIT THEN
  2 0 DO

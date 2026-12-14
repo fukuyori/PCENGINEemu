@@ -22,6 +22,7 @@ DEFER CPU-VRAM-ADVANCE
  0 CPU-READ-LEFT ! 0 CPU-WRITE-LEFT ! 0 CPU-WRITE-DATA ! 0 CPU-WAIT-TICKS ! ;
 
 : CPU-VRAM-SLOT? { phase -- flag }
+ ST-CPU-BLOCKED? IF FALSE EXIT THEN
  DOT-DIVISOR { divisor }
  \ The service endpoint belongs to [0,1365), not the next line's HSYNC.
  phase divisor 8 * < phase 1365 >= OR IF FALSE EXIT THEN
@@ -39,8 +40,7 @@ DEFER CPU-VRAM-ADVANCE
    FALSE SWAP
   ENDCASE EXIT
  THEN
- \ Sprite-only fetch occupancy is not yet modeled. Outside BG fetch, use
- \ alternate dots, excluding active/pending SATB and VRAM DMA ownership.
+ \ Outside BG fetch use alternate dots, excluding DMA and sprite ownership.
  SAT-RUNNING @ VRAM-RUNNING @ OR IF FALSE EXIT THEN
  phase divisor / 1 AND 0= ;
 
@@ -69,24 +69,24 @@ DEFER CPU-VRAM-ADVANCE
   0 CPU-WRITE-PENDING !
  THEN ;
 : CPU-VRAM-BUS-TICK { ticks phase -- }
- CPU-VRAM-BUSY 0= IF ticks phase VDC-DMA-WINDOW-TICK EXIT THEN
+ CPU-VRAM-BUSY 0= IF ticks phase ST-BUS-TICK EXIT THEN
  BEGIN ticks 0> WHILE
   ticks phase CPU-VRAM-IDLE-PREFIX { prefix }
   prefix IF
-   prefix CPU-VRAM-DELAY-TICK prefix phase VDC-DMA-WINDOW-TICK
+   prefix CPU-VRAM-DELAY-TICK prefix phase ST-BUS-TICK
    phase prefix + TO phase ticks prefix - TO ticks
   THEN
   ticks 0= IF EXIT THEN
   CPU-VRAM-DELAYS
   SAT-OFFSET @ { old-sat } VRAM-WRITE? @ { old-vram }
-  1 phase VDC-DMA-WINDOW-TICK
+  1 phase ST-BUS-TICK
   phase 1+ TO phase ticks 1- TO ticks
   \ DMA can finish and clear its running flag on this very edge. Retain its
   \ actual use of the edge so the CPU cannot consume the same VRAM slot.
   old-sat SAT-OFFSET @ = old-vram VRAM-WRITE? @ = AND IF
    phase CPU-VRAM-SLOT? IF CPU-VRAM-SERVICE THEN
   THEN
-  CPU-VRAM-BUSY 0= IF ticks phase VDC-DMA-WINDOW-TICK EXIT THEN
+  CPU-VRAM-BUSY 0= IF ticks phase ST-BUS-TICK EXIT THEN
  REPEAT ;
 
 ' CPU-WAIT-ALL IS VDC-WAIT-ALL
