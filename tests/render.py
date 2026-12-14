@@ -103,12 +103,13 @@ def main():
     parser.add_argument('--sigma', default='sigma')
     parser.add_argument('--fast', choices=('default', 'on', 'off'), default='default')
     parser.add_argument('--video-erase', action='store_true')
+    parser.add_argument('--candidate',type=Path,default=ROOT)
     parser.add_argument('--output', type=Path, default=ROOT/'build/render-equivalence')
     args = parser.parse_args(); args.output = args.output.resolve()
     if '"' in str(args.output) or '\n' in str(args.output):
         parser.error('output path must not contain a double quote or newline')
     args.output.mkdir(parents=True, exist_ok=True)
-    common = {p.name: p.read_bytes() for p in sorted((ROOT/'emu/pce').glob('*.fs'))}
+    common = {p.name: p.read_bytes() for p in sorted((args.candidate/'emu/pce').glob('*.fs'))}
     videos = {'after': common['video.fs']}
     if args.baseline:
         videos = {'before': (args.baseline/'emu/pce/video.fs').read_bytes(), **videos}

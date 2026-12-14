@@ -154,8 +154,10 @@ def cases():
 
 def main():
     parser=argparse.ArgumentParser(); parser.add_argument('--sigma',default='sigma')
+    parser.add_argument('--source',type=Path,default=ROOT)
+    parser.add_argument('--output',type=Path,default=ROOT/'build/audio')
     parser.add_argument('--gain-cache',action='store_true');args=parser.parse_args()
-    out=ROOT/'build/audio'; out.mkdir(parents=True,exist_ok=True)
+    out=args.output.resolve(); out.mkdir(parents=True,exist_ok=True)
     report=[]
     for name,events in cases().items():
         model=Reference()
@@ -167,10 +169,10 @@ def main():
             if reg is not None:
                 model.write(reg,value); code.append(f'{value} {reg} PSG-WRITE')
         pcm=out/(name+'.pcm'); script=out/(name+'.fs')
-        code.extend(['PSG-SYNC',f'S" build/audio/{name}.pcm" W/O BIN CREATE-FILE THROW',
+        code.extend(['PSG-SYNC',f'S" {pcm}" W/O BIN CREATE-FILE THROW',
                      'DUP >R PCM-DATA PCM-SIZE @ ROT WRITE-FILE THROW R> CLOSE-FILE THROW','BYE'])
         script.write_text('\n'.join(code)+'\n')
-        subprocess.run([args.sigma,str(script)],cwd=ROOT,check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
+        subprocess.run([args.sigma,str(script)],cwd=args.source.resolve(),check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
         actual=pcm.read_bytes(); expected=bytes(model.pcm)
         if actual!=expected:
             at=next((i for i,(a,b) in enumerate(zip(actual,expected)) if a!=b),min(len(actual),len(expected)))

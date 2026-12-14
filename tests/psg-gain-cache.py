@@ -13,6 +13,8 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--baseline',type=Path,default=ROOT)
+    p.add_argument('--candidate',type=Path,default=ROOT)
+    p.add_argument('--gain-cache',type=int,choices=(0,1),default=1)
     p.add_argument('--sigma',default='sigma')
     p.add_argument('--output',type=Path,default=ROOT/'build/psg-gain-cache')
     args=p.parse_args();out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
@@ -57,13 +59,13 @@ def main():
     commands += ['GC-SAVE 0 PCM-SIZE !', ': GC-FAIL -4781 THROW ;',
                  "PCM-CAPACITY PCM-SIZE ! ' GC-FAIL IS PCM-FULL",
                  ": GC-THROW ['] SAMPLE CATCH -4781 <> IF -4881 THROW THEN ; GC-THROW"]
-    wanted=b''.join(expected);results={};report={'sample_frames':len(expected),'callback_segments':[split,split2-split,len(expected)-split2],'variants':{}}
-    for label,source in [('before',args.baseline/'emu/pce/psg.fs'),('after',ROOT/'emu/pce/psg.fs')]:
+    wanted=b''.join(expected);results={};report={'sample_frames':len(expected),'gain_cache':args.gain_cache,'callback_segments':[split,split2-split,len(expected)-split2],'variants':{}}
+    for label,source in [('before',args.baseline/'emu/pce/psg.fs'),('after',args.candidate/'emu/pce/psg.fs')]:
         folder=out/label;folder.mkdir(exist_ok=True)
         code=source.read_bytes();frozen=folder/'psg.fs';frozen.write_bytes(code);pcm=folder/'sound.pcm'
         driver=folder/'run.fs'
         text=f'VOCABULARY PCE ALSO PCE DEFINITIONS S" {frozen}" INCLUDED\nPSG-RESET\n'
-        if label=='after':text+='1 PSG-GAIN-CACHE !\n'
+        if label=='after':text+=f'{args.gain_cache} PSG-GAIN-CACHE !\n'
         text+=f'S" {pcm}" W/O BIN CREATE-FILE THROW CONSTANT GC-FD\n'
         text+=': GC-SAVE PCM-DATA PCM-SIZE @ GC-FD WRITE-FILE THROW ;\n'
         text+='\n'.join(commands)+'\nGC-FD CLOSE-FILE THROW\n'
@@ -73,12 +75,12 @@ def main():
         (folder/'stdout.txt').write_text(run.stdout+run.stderr)
         fields=run.stdout.split()
         if run.returncode or len(fields)!=3 or fields[0]!='0':raise RuntimeError(run.stdout+run.stderr)
-        if label=='after' and min(map(int,fields[1:]))<=0:raise AssertionError('cache hit/miss not covered after RESET')
+        if label=='after' and args.gain_cache and min(map(int,fields[1:]))<=0:raise AssertionError('cache hit/miss not covered after RESET')
         data=pcm.read_bytes()
         if data!=wanted:raise AssertionError((label,'independent raw/callback PCM mismatch',len(data),len(wanted)))
         results[label]=data;report['variants'][label]={'source_sha256':hashlib.sha256(code).hexdigest(),'pcm_sha256':hashlib.sha256(data).hexdigest(),'hits_after_reset':int(fields[1]),'misses_after_reset':int(fields[2])}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
-    print(len(expected),'gain frames matched: raw registers/tables, hit lookup, callback mutations, RESET and THROW')
+    print(len(expected),'gain frames matched: raw registers/tables, live lookup, callback mutations, RESET and THROW')
 
 
 if __name__=='__main__':main()

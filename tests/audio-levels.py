@@ -47,9 +47,10 @@ def main():
     parser.add_argument('--sigma', default='sigma')
     parser.add_argument('--output', type=Path, default=ROOT/'build/audio-levels')
     parser.add_argument('--gain-cache', action='store_true')
+    parser.add_argument('--psg',type=Path,default=ROOT/'emu/pce/psg.fs')
     args = parser.parse_args()
     out = args.output.resolve(); out.mkdir(parents=True, exist_ok=True)
-    source = (ROOT/'emu/pce/psg.fs').read_bytes()
+    source = args.psg.read_bytes()
     frozen = out/'psg.fs'; frozen.write_bytes(source)
     code = ['VOCABULARY PCE ALSO PCE DEFINITIONS', f'S" {frozen}" INCLUDED',
             ': SAVE { name length -- } name length W/O BIN CREATE-FILE THROW { fd }',
