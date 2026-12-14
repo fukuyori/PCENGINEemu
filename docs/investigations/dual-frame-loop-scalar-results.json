@@ -1,0 +1,136 @@
+{
+  "frames": 60,
+  "runs": 3,
+  "candidate_mode": "scalar",
+  "method": "full core; alternating order; normal build without profile; in-loop UTIME excludes startup and output",
+  "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "sigma_sha256": "7c60d811d1fb7eb5de04801ec93ebe2c81f2eb3b4f7f07d66eb97b43a75c59ad",
+  "measurement_sha256": {
+    "compare_core.py": "0e34cf68aaff028621a039f651318a760b9c3d1d62b295f8581ec35494ca08b0",
+    "benchmark.py": "ba0695a2cb1de5559f64193ad4da797e9b335fb36691c029e0bb1e911b05bcb9"
+  },
+  "workloads": {
+    "demo": {
+      "before": {
+        "seconds": [
+          3.016232,
+          2.97869,
+          2.995793
+        ],
+        "median_seconds": 2.995793,
+        "fps": 20.028086052674535
+      },
+      "after": {
+        "seconds": [
+          2.985438,
+          3.017645,
+          2.994755
+        ],
+        "median_seconds": 2.994755,
+        "fps": 20.035027907124288
+      },
+      "rom_sha256": "519b3f30c13ec23acc30a263e6170fdb936116fb0d64e22b4587e1d873bb1bbe",
+      "order": [
+        [
+          "before",
+          "after"
+        ],
+        [
+          "after",
+          "before"
+        ],
+        [
+          "before",
+          "after"
+        ]
+      ],
+      "state": {
+        "frame": 60,
+        "master": 21457806,
+        "cycles": 7149521,
+        "pc": 57551,
+        "a": 0,
+        "x": 32,
+        "y": 0,
+        "sp": 255,
+        "p": 7,
+        "samples": 47956,
+        "stack": 0
+      }
+    },
+    "six-waves": {
+      "before": {
+        "seconds": [
+          1.894181,
+          1.904399,
+          1.892704
+        ],
+        "median_seconds": 1.894181,
+        "fps": 31.67595916124172
+      },
+      "after": {
+        "seconds": [
+          1.901495,
+          1.889972,
+          1.904491
+        ],
+        "median_seconds": 1.901495,
+        "fps": 31.55411925879374
+      },
+      "rom_sha256": "5061c028c5dcd9a1637cbfb08594f2edbe668eb26e4bdaf12f3bbc317915f17c",
+      "order": [
+        [
+          "before",
+          "after"
+        ],
+        [
+          "after",
+          "before"
+        ],
+        [
+          "before",
+          "after"
+        ]
+      ],
+      "state": {
+        "frame": 60,
+        "master": 21457806,
+        "cycles": 7152584,
+        "pc": 58589,
+        "a": 147,
+        "x": 255,
+        "y": 0,
+        "sp": 255,
+        "p": 132,
+        "samples": 47956,
+        "stack": 0
+      }
+    }
+  },
+  "source_sha256": {
+    "before": {
+      "bus.fs": "cc75d9075aa3dd850e31de82fb87eded91212bb5bf00ce03b32689892c6d09bb",
+      "cpu.fs": "3245b7d0e6b983744a2d615ebb447f6d9b8e04f79dfa3592d280b1112c5485bc",
+      "opcodes.fs": "018d337166d36a6eb0770081d41fb4bcc9c6f8e7bbe8f40ff4be121354600731",
+      "pce.fs": "8a8c35dc774f153b849ed93a059db8ba0b75d223c4810b24dd16ae422c2ecfdc",
+      "play.fs": "d4f91fc6642080c435d2a14d89726567157e84e8f50b08251ac8967211c0b8b4",
+      "psg.fs": "b32e5cc4a1c848842f013304265488b1ba44bdb609cb69327c5628dceeeb871f",
+      "system.fs": "8dd3fd57ce89c91612edd1d7c5db9277c6f4957d963056b1eb86b93d20fb9be0",
+      "video.fs": "57f38ba751f8b126f570dcb4e80404c198c73573c440229818b2a6d15bb3f6b7",
+      "vram.fs": "511df6a48004a7e070b8676663709bb11531ff6fb1dd00cf8be17cdaf2cafdc0"
+    },
+    "after": {
+      "bus.fs": "cc75d9075aa3dd850e31de82fb87eded91212bb5bf00ce03b32689892c6d09bb",
+      "cpu.fs": "3245b7d0e6b983744a2d615ebb447f6d9b8e04f79dfa3592d280b1112c5485bc",
+      "frame.fs": "03dd69dba9009e7b87e8851620a93acc93d155c8b2412cb400ac66dd0f27b72a",
+      "opcodes.fs": "018d337166d36a6eb0770081d41fb4bcc9c6f8e7bbe8f40ff4be121354600731",
+      "pce.fs": "9f8547ee46c6a982a6727ddd28de78dbbf72a55dd789ab31377562fc9b4c4765",
+      "peripheral-body.fs": "9b9139e80ad297f7148d26491ed7d1f57ab11f97562dbd0b10f0f041259a39f7",
+      "play.fs": "d4f91fc6642080c435d2a14d89726567157e84e8f50b08251ac8967211c0b8b4",
+      "psg.fs": "b32e5cc4a1c848842f013304265488b1ba44bdb609cb69327c5628dceeeb871f",
+      "system.fs": "8b0d1daeb0879aa43b5bb6106a276a8bd1c259e5f736cf25ab9b966dd3dc15d7",
+      "video.fs": "57f38ba751f8b126f570dcb4e80404c198c73573c440229818b2a6d15bb3f6b7",
+      "vram.fs": "511df6a48004a7e070b8676663709bb11531ff6fb1dd00cf8be17cdaf2cafdc0"
+    }
+  }
+}

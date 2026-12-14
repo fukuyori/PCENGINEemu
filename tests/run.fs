@@ -52,6 +52,7 @@ VARIABLE CHECKS VARIABLE FAILURES
  LOOP LOOP LOOP ;
 INCLUDE tests/devices.fs
 INCLUDE tests/timing.fs
+INCLUDE tests/frame-engine.fs
 INCLUDE tests/sprites.fs
 INCLUDE tests/vram.fs
 INCLUDE tests/modes.fs
@@ -78,6 +79,7 @@ TEST-DMA-CANCEL
 TEST-CPU-VRAM-ACCESS
 TEST-CPU-VRAM-BULK
 TEST-VDC-STATUS
+TEST-FRAME-ENGINE
 DEPTH 0 S" stack balance" CHECK
 CHECKS @ . ." checks, " FAILURES @ . ." failures" CR
 :NONAME FAILURES @ IF -4799 THROW THEN ; EXECUTE

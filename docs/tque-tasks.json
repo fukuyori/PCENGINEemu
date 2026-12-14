@@ -147,6 +147,11 @@
       {
         "id": 2082,
         "title": "[P] スプライト取得済みデータと描画参照の分離を設計",
+        "done": true
+      },
+      {
+        "id": 2099,
+        "title": "[P] スプライト面wordの純decodeと構造分離を実装",
         "done": false
       }
     ],
@@ -199,6 +204,16 @@
       {
         "id": 2081,
         "title": "[P] 既存scalar経路を保つ二つのframe loop方式を設計",
+        "done": true
+      },
+      {
+        "id": 2094,
+        "title": "[P] 既存scalar経路を保つ別frame engineを試作・評価",
+        "done": true
+      },
+      {
+        "id": 2098,
+        "title": "[P] AUTO分類の再判定を長時間ROMで実装・検証",
         "done": false
       }
     ],
@@ -628,6 +643,35 @@
       {
         "id": 2080,
         "title": "周辺進行集約の全体回帰と通常build性能を測定",
+        "done": true
+      }
+    ],
+    "2081": [
+      {
+        "id": 2092,
+        "title": "[P] 二つのloopとhook所有権の構成を設計",
+        "done": true
+      },
+      {
+        "id": 2093,
+        "title": "[P] loop切替えとhook復元の独立比較を準備",
+        "done": true
+      }
+    ],
+    "2094": [
+      {
+        "id": 2095,
+        "title": "[P] 旧loopと別engineの実装・hook所有権を接続",
+        "done": true
+      },
+      {
+        "id": 2096,
+        "title": "[P] AUTO・強制engine・callbackの独立状態比較",
+        "done": true
+      },
+      {
+        "id": 2097,
+        "title": "二つのframe loopの回帰と通常build性能を比較",
         "done": true
       }
     ]

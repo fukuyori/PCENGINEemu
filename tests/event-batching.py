@@ -25,14 +25,31 @@ ARRAYS = [('RAM', 8192), ('MPR', 8), ('VREG', 32*8),
           ('WINDEX', 6*8), ('WTIMER', 6*8), ('NTIMER', 6*8),
           ('LFSR', 6*8), ('NOUT', 6*8), ('PCM-DATA', 65536)]
 EXTRA = ['EB-OBSERVATIONS', 'EB-OBS-HASH', 'EB-CALLBACKS', 'EB-CB-MASTER', 'EB-CB-LINE',
-         'EB-CB-CYCLES', 'EB-CB-ACTIVE', 'EB-RESULT']
+         'EB-CB-CYCLES', 'EB-CB-ACTIVE', 'EB-CB-SP', 'EB-CB-PC', 'EB-RESULT',
+         'EB-HOOK-IO-READ', 'EB-HOOK-IO-WRITE', 'EB-HOOK-BLOCK', 'EB-HOOK-PCM',
+         'EB-CB-HOOK-IO-READ', 'EB-CB-HOOK-IO-WRITE', 'EB-CB-HOOK-BLOCK', 'EB-CB-HOOK-PCM']
 PRIVATE = {'DEVICE-PENDING', 'BATCH-LIMIT', 'FRAME-BATCH', 'BATCH-ENABLED'}
 PRELUDE = r'''
 ALSO PCE DEFINITIONS
 VARIABLE EB-OUT-FD
 VARIABLE EB-OBSERVATIONS VARIABLE EB-OBS-HASH VARIABLE EB-CALLBACKS
 VARIABLE EB-CB-MASTER VARIABLE EB-CB-LINE VARIABLE EB-CB-CYCLES VARIABLE EB-CB-ACTIVE
+VARIABLE EB-CB-SP VARIABLE EB-CB-PC
 VARIABLE EB-RESULT
+VARIABLE EB-EXPECT-READ VARIABLE EB-EXPECT-WRITE
+VARIABLE EB-EXPECT-BLOCK VARIABLE EB-EXPECT-PCM
+VARIABLE EB-HOOK-IO-READ VARIABLE EB-HOOK-IO-WRITE
+VARIABLE EB-HOOK-BLOCK VARIABLE EB-HOOK-PCM
+VARIABLE EB-CB-HOOK-IO-READ VARIABLE EB-CB-HOOK-IO-WRITE
+VARIABLE EB-CB-HOOK-BLOCK VARIABLE EB-CB-HOOK-PCM
+: EB-EXPECT-HOOKS
+ ['] IO@ DEFER@ EB-EXPECT-READ ! ['] IO! DEFER@ EB-EXPECT-WRITE !
+ ['] BLOCK-TICK DEFER@ EB-EXPECT-BLOCK ! ['] PCM-FULL DEFER@ EB-EXPECT-PCM ! ;
+: EB-CHECK-HOOKS
+ ['] IO@ DEFER@ EB-EXPECT-READ @ = DUP EB-HOOK-IO-READ ! 0= IF -4791 THROW THEN
+ ['] IO! DEFER@ EB-EXPECT-WRITE @ = DUP EB-HOOK-IO-WRITE ! 0= IF -4792 THROW THEN
+ ['] BLOCK-TICK DEFER@ EB-EXPECT-BLOCK @ = DUP EB-HOOK-BLOCK ! 0= IF -4793 THROW THEN
+ ['] PCM-FULL DEFER@ EB-EXPECT-PCM @ = DUP EB-HOOK-PCM ! 0= IF -4794 THROW THEN ;
 : EB-OBSERVE
  1 EB-OBSERVATIONS +!
  EB-OBS-HASH @ 65599 * MASTER-CLOCK @ XOR LINE-CLOCK @ XOR
@@ -40,16 +57,26 @@ VARIABLE EB-RESULT
 : EB-OBS-IO@ EB-OBSERVE MACHINE-IO@ ;
 : EB-OBS-IO! EB-OBSERVE MACHINE-IO! ;
 : EB-NOTE-CALLBACK
+ EB-CHECK-HOOKS
+ EB-HOOK-IO-READ @ EB-CB-HOOK-IO-READ ! EB-HOOK-IO-WRITE @ EB-CB-HOOK-IO-WRITE !
+ EB-HOOK-BLOCK @ EB-CB-HOOK-BLOCK ! EB-HOOK-PCM @ EB-CB-HOOK-PCM !
  1 EB-CALLBACKS +! MASTER-CLOCK @ EB-CB-MASTER ! LINE-CLOCK @ EB-CB-LINE !
- CYCLES @ EB-CB-CYCLES ! CPU-ACTIVE @ EB-CB-ACTIVE ! ;
+ CYCLES @ EB-CB-CYCLES ! CPU-ACTIVE @ EB-CB-ACTIVE !
+ SP @ EB-CB-SP ! PC @ EB-CB-PC ! ;
 : EB-DRAIN 0 PCM-SIZE ! ;
+: EB-DEFAULT-SINK EB-NOTE-CALLBACK EB-DRAIN ;
 : EB-FAIL-SINK EB-NOTE-CALLBACK -4781 THROW ;
-: EB-CHANGE-HOOK
- EB-NOTE-CALLBACK ['] EB-OBS-IO@ IS IO@ ['] EB-OBS-IO! IS IO! EB-DRAIN ;
 : EB-BLOCK-TICK EB-OBSERVE ADVANCE-CPU ;
-: EB-STEP-SINK EB-NOTE-CALLBACK EB-DRAIN MACHINE-STEP ;
+: EB-REBIND-SINK EB-NOTE-CALLBACK EB-DRAIN ;
+: EB-CHANGE-HOOK
+ EB-NOTE-CALLBACK ['] EB-OBS-IO@ IS IO@ ['] EB-OBS-IO! IS IO!
+ ['] EB-BLOCK-TICK IS BLOCK-TICK ['] EB-REBIND-SINK IS PCM-FULL
+ EB-EXPECT-HOOKS EB-CHECK-HOOKS EB-DRAIN ;
+: EB-REBIND-FAIL EB-CHANGE-HOOK -4783 THROW ;
+: EB-RESET-SINK EB-NOTE-CALLBACK RESET EB-EXPECT-HOOKS ;
+: EB-STEP-SINK EB-NOTE-CALLBACK EB-DRAIN MACHINE-STEP EB-CHECK-HOOKS ;
 : EB-NESTED-SINK
- EB-NOTE-CALLBACK EB-DRAIN EB-CALLBACKS @ 1 = IF RUN-FRAME THEN ;
+ EB-NOTE-CALLBACK EB-DRAIN EB-CALLBACKS @ 1 = IF RUN-FRAME THEN EB-CHECK-HOOKS ;
 : EB-BAD-OP -4782 THROW ;
 : EB-WRITE-STATE EB-OUT-FD @ WRITE-FILE THROW ;
 '''
@@ -74,7 +101,7 @@ def scalars(source):
             continue
         code = '\n'.join(line.split('\\', 1)[0] for line in path.read_text().splitlines())
         for name in re.findall(r'\bVARIABLE\s+(\S+)', code):
-            if name not in result and name not in PRIVATE and not name.startswith('BATCH-'):
+            if name not in result and name not in PRIVATE and not name.startswith(('BATCH-', 'FRAME-')):
                 result.append(name)
     return result
 
@@ -84,8 +111,8 @@ def source_hashes(source):
             for p in sorted((source/'emu/pce').glob('*.fs'))}
 
 
-def driver(rom, output, variables, setup, body, force_scalar=False):
-    save = ['CREATE EB-SCALARS ' + str(len(variables)*8) + ' ALLOT', ': EB-SAVE']
+def driver(rom, output, variables, setup, body, mode=0, require_engine=False):
+    save = ['CREATE EB-SCALARS ' + str(len(variables)*8) + ' ALLOT', ': EB-SAVE EB-CHECK-HOOKS']
     save += [f' {name} @ EB-SCALARS {index*8} + !' for index, name in enumerate(variables)]
     save += [f' EB-SCALARS {len(variables)*8} EB-WRITE-STATE']
     save += [f' {name} {size} EB-WRITE-STATE' for name, size in ARRAYS]
@@ -93,15 +120,24 @@ def driver(rom, output, variables, setup, body, force_scalar=False):
     return ('INCLUDE emu/pce/pce.fs\n' + PRELUDE + '\n'.join(save) + '\n'
             + f'S" {output}" W/O BIN CREATE-FILE THROW EB-OUT-FD !\n'
             + f'S" {rom}" LOAD-ROM RESET\n'
-            + "PCM-DATA PCM-CAPACITY ERASE ' EB-DRAIN IS PCM-FULL\n"
-            + ('[DEFINED] BATCH-ENABLED [IF] 0 BATCH-ENABLED ! [THEN]\n' if force_scalar else '')
-            + setup + '\n: EB-EXERCISE\n' + body + '\n; EB-EXERCISE\n'
-            + 'EB-OUT-FD @ CLOSE-FILE THROW DEPTH . BYE\n')
+            + "PCM-DATA PCM-CAPACITY ERASE ' EB-DEFAULT-SINK IS PCM-FULL\n"
+            + (f'{mode} FRAME-ENGINE !\n' if require_engine else
+               f'[DEFINED] FRAME-ENGINE [IF] {mode} FRAME-ENGINE ! [ELSE] '
+               + ('[DEFINED] BATCH-ENABLED [IF] 0 BATCH-ENABLED ! [THEN] ' if mode == 1 else '')
+               + '[THEN]\n')
+            + setup + '\nEB-EXPECT-HOOKS\n: EB-EXERCISE\n' + body + '\n; EB-EXERCISE\n'
+            + 'EB-OUT-FD @ CLOSE-FILE THROW\n'
+            + '[DEFINED] FRAME-BATCH-ENTRIES [IF] '
+            + 'FRAME-BATCH-ENTRIES @ . FRAME-PROBE-ENTRIES @ . '
+            + 'FRAME-SCALAR-ENTRIES @ . FRAME-LAST-ENGINE @ . '
+            + '[ELSE] 0 . 0 . 0 . 0 . [THEN] DEPTH . BYE\n')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline', type=Path, help='optional frozen scalar source; default disables batching in the current canonical core')
+    parser.add_argument('--mode', choices=['auto', 'batch', 'all'], default='all',
+                        help='candidate FRAME-ENGINE: AUTO=0 or forced BATCH=2; default compares both')
     parser.add_argument('--candidate', type=Path, default=ROOT)
     parser.add_argument('--sigma', default='sigma')
     parser.add_argument('--output', type=Path, default=ROOT/'build/event-equivalence')
@@ -124,7 +160,16 @@ def main():
         ('custom-block', basic_rom(True), "1 FAST ! ' EB-BLOCK-TICK IS BLOCK-TICK", frame_body),
         ('custom-io', make_demo(), "' EB-OBS-IO@ IS IO@ ' EB-OBS-IO! IS IO!", frame_body),
         ('hook-change', make_demo(), "PCM-CAPACITY PCM-SIZE ! ' EB-CHANGE-HOOK IS PCM-FULL", frame_body),
+        ('hook-change-throw', basic_rom(),
+         "1 FAST ! 200 LINE-CLOCK ! 3 SCROLL-LATCHED ! PCM-CAPACITY PCM-SIZE ! ' EB-REBIND-FAIL IS PCM-FULL",
+         "['] RUN-FRAME CATCH EB-RESULT ! EB-SAVE"),
+        ('reset-callback', basic_rom(),
+         "1 FAST ! 200 LINE-CLOCK ! 3 SCROLL-LATCHED ! PCM-CAPACITY PCM-SIZE ! ' EB-RESET-SINK IS PCM-FULL",
+         "['] RUN-FRAME CATCH EB-RESULT ! EB-SAVE"),
         ('sample-throw', basic_rom(),
+         "1 FAST ! 200 LINE-CLOCK ! 3 SCROLL-LATCHED ! PCM-CAPACITY PCM-SIZE ! ' EB-FAIL-SINK IS PCM-FULL",
+         "['] RUN-FRAME CATCH EB-RESULT ! EB-SAVE"),
+        ('block-pcm-throw', basic_rom(True),
          "1 FAST ! 200 LINE-CLOCK ! 3 SCROLL-LATCHED ! PCM-CAPACITY PCM-SIZE ! ' EB-FAIL-SINK IS PCM-FULL",
          "['] RUN-FRAME CATCH EB-RESULT ! EB-SAVE"),
         ('line-then-throw', basic_rom(),
@@ -153,38 +198,53 @@ def main():
               'source_sha256': hashes,
               'reference': 'frozen external scalar' if args.baseline else 'current canonical core with batching disabled',
               'scalar_fields': variables,
+              'engine_modes': {'scalar': 1, 'auto': 0, 'batch': 2},
+              'hook_checks': 'process-local expected execution-token equality, callback and snapshot boundaries',
               'arrays': ARRAYS, 'cases': [], 'scope': 'scalar model equivalence, not hardware validation'}
     record_size = len(variables)*8 + sum(size for _, size in ARRAYS)
-    for name, rom, setup, body in cases:
-        results = {}
-        for kind, source in [('before', baseline), ('after', candidate)]:
-            with tempfile.TemporaryDirectory(prefix=name+'-'+kind+'-', dir=args.output) as folder:
-                folder = Path(folder)
-                shutil.copytree(source/'emu/pce', folder/'emu/pce')
-                image = folder/'test.pce'; image.write_bytes(rom)
-                target = args.output/(name+'-'+kind+'.bin')
-                script = folder/'test.fs'; script.write_text(driver(image, target, variables, setup, body, kind == 'before'))
-                run = subprocess.run([args.sigma, str(script)], cwd=folder,
-                                     text=True, capture_output=True, timeout=60)
-                if run.returncode or run.stdout.split() != ['0']:
-                    raise RuntimeError(name+' '+kind+'\n'+run.stdout+run.stderr)
-                data = target.read_bytes()
-                if not data or len(data) % record_size:
-                    raise AssertionError((name, kind, 'snapshot size', len(data), record_size))
-                results[kind] = data
-        before, after = results['before'], results['after']
-        if before != after:
-            at = next((i for i, (a, b) in enumerate(zip(before, after)) if a != b), min(len(before), len(after)))
-            offset = at % record_size
-            field = variables[offset//8] if offset < len(variables)*8 else 'device memory'
-            raise AssertionError(f'{name}: snapshot {at//record_size}, {field}, byte {offset} differs')
-        report['cases'].append({'name': name, 'snapshots': len(before)//record_size,
-                                'bytes': len(before), 'sha256': hashlib.sha256(before).hexdigest()})
-        print(name, len(before)//record_size, 'complete model snapshots identical', flush=True)
+    for mode_name, mode in ([('auto', 0), ('batch', 2)] if args.mode == 'all' else [(args.mode, {'auto': 0, 'batch': 2}[args.mode])]):
+        for name, rom, setup, body in cases:
+            results = {}
+            diagnostics = {}
+            for kind, source in [('before', baseline), ('after', candidate)]:
+                with tempfile.TemporaryDirectory(prefix=name+'-'+mode_name+'-'+kind+'-', dir=args.output) as folder:
+                    folder = Path(folder)
+                    shutil.copytree(source/'emu/pce', folder/'emu/pce')
+                    image = folder/'test.pce'; image.write_bytes(rom)
+                    target = args.output/(name+'-'+mode_name+'-'+kind+'.bin')
+                    script = folder/'test.fs'; script.write_text(driver(image, target, variables, setup, body, 1 if kind == 'before' else mode, kind == 'after'))
+                    run = subprocess.run([args.sigma, str(script)], cwd=folder,
+                                         text=True, capture_output=True, timeout=60)
+                    words = run.stdout.split()
+                    if run.returncode or len(words) != 5 or words[-1] != '0':
+                        raise RuntimeError(name+' '+kind+'\n'+run.stdout+run.stderr)
+                    diagnostics[kind] = dict(zip(
+                        ['batch_entries', 'probe_entries', 'scalar_entries', 'last_engine'],
+                        map(int, words[:4])))
+                    data = target.read_bytes()
+                    if not data or len(data) % record_size:
+                        raise AssertionError((name, kind, 'snapshot size', len(data), record_size))
+                    results[kind] = data
+            if mode == 2 and name in {'sample-throw', 'line-then-throw', 'cpu-throw', 'block-pcm-throw', 'hook-change-throw'}:
+                if diagnostics['after']['batch_entries'] < 1:
+                    raise AssertionError(f'{name}: early throw did not enter forced BATCH')
+            before, after = results['before'], results['after']
+            if before != after:
+                at = next((i for i, (a, b) in enumerate(zip(before, after)) if a != b), min(len(before), len(after)))
+                offset = at % record_size
+                field = variables[offset//8] if offset < len(variables)*8 else 'device memory'
+                raise AssertionError(f'{name}: snapshot {at//record_size}, {field}, byte {offset} differs')
+            report['cases'].append({'name': name, 'mode': mode_name, 'engine_diagnostics': diagnostics, 'snapshots': len(before)//record_size,
+                                    'bytes': len(before), 'sha256': hashlib.sha256(before).hexdigest(),
+                                    'observations': [{field: int.from_bytes(
+                                        before[base + variables.index(field)*8:base + variables.index(field)*8 + 8],
+                                        'little', signed=True) for field in EXTRA}
+                                        for base in range(0, len(before), record_size)]})
+            print(mode_name, name, len(before)//record_size, 'complete model snapshots identical', flush=True)
     if hashes != {'before': source_hashes(baseline), 'after': source_hashes(candidate)}:
         raise RuntimeError('core sources changed during comparison; rerun with fixed sources')
     (args.output/'report.json').write_text(json.dumps(report, indent=2)+'\n')
-    print(f'{len(cases)} scenarios, complete model state and callback observations matched')
+    print(f'{len(report["cases"])} mode/scenario comparisons, complete model state and callback observations matched')
 
 
 if __name__ == '__main__':

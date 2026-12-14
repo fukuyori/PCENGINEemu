@@ -46,7 +46,8 @@ VOCABULARY PCE ALSO PCE DEFINITIONS
 INCLUDE emu/pce/bus.fs
 INCLUDE emu/pce/cpu.fs
 INCLUDE emu/pce/opcodes.fs
-''' + video + '\nINCLUDE emu/pce/vram.fs\nINCLUDE emu/pce/psg.fs\n' + system + '''
+''' + video + '\nINCLUDE emu/pce/vram.fs\nINCLUDE emu/pce/psg.fs\n' + system + (
+    '\nINCLUDE emu/pce/frame.fs\n' if (ROOT / 'emu/pce/frame.fs').is_file() else '\n') + '''
 : DRAIN 0 PCM-SIZE ! ;
 S" ''' + str(rom) + '''" LOAD-ROM RESET ' DRAIN IS PCM-FULL
 : MEASURE

@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Alternate normal-build core measurements using immutable source copies."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import platform
+import shutil
+import statistics
+import subprocess
+import tempfile
+
+import benchmark
+
+ROOT = Path(__file__).resolve().parents[1]
+FIELDS = ['frame', 'master', 'cycles', 'pc', 'a', 'x', 'y', 'sp', 'p', 'samples', 'stack']
+
+
+def hashes(folder):
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted((folder/'emu/pce').glob('*.fs'))}
+
+
+def policy(source, mode):
+    value = {'auto': 0, 'scalar': 1, 'batch': 2}[mode]
+    setup = '[DEFINED] FRAME-ENGINE [IF] ' + str(value) + ' FRAME-ENGINE ! [THEN]\n'
+    return benchmark.replace_once(source, ': DRAIN 0 PCM-SIZE ! ;', setup + ': DRAIN 0 PCM-SIZE ! ;')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--baseline', type=Path, required=True, help='source root containing emu/pce')
+    parser.add_argument('--candidate', type=Path, default=ROOT)
+    parser.add_argument('--sigma', default='sigma')
+    parser.add_argument('--frames', type=int, default=60)
+    parser.add_argument('--runs', type=int, default=3)
+    parser.add_argument('--mode', choices=['auto', 'batch', 'scalar'], default='auto')
+    parser.add_argument('--output', type=Path, default=ROOT/'build/core-comparison.json')
+    args = parser.parse_args()
+    if min(args.frames, args.runs) < 1:
+        parser.error('frames and runs must be positive')
+    args.output = args.output.resolve(); args.output.parent.mkdir(parents=True, exist_ok=True)
+    sigma = Path(shutil.which(args.sigma) or args.sigma).resolve()
+    report = {'frames': args.frames, 'runs': args.runs, 'candidate_mode': args.mode,
+              'method': 'full core; alternating order; normal build without profile; in-loop UTIME excludes startup and output',
+              'platform': platform.platform(), 'sigma_sha256': hashlib.sha256(sigma.read_bytes()).hexdigest(),
+              'measurement_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                     for p in [Path(__file__), ROOT/'tools/benchmark.py']},
+              'workloads': {}}
+    original_root = benchmark.ROOT
+    try:
+        with tempfile.TemporaryDirectory(prefix='core-compare-', dir=args.output.parent) as temporary:
+            folder = Path(temporary); sources = {}
+            for kind, source in [('before', args.baseline.resolve()), ('after', args.candidate.resolve())]:
+                initial = hashes(source)
+                target = folder/kind
+                shutil.copytree(source/'emu/pce', target/'emu/pce')
+                if initial != hashes(target) or initial != hashes(source):
+                    raise RuntimeError('sources changed while freezing ' + kind)
+                sources[kind] = target
+            report['source_sha256'] = {kind: hashes(source) for kind, source in sources.items()}
+            for name, data in [('demo', benchmark.make_demo()), ('six-waves', benchmark.make_audio_demo('wave'))]:
+                rom = folder/(name+'.pce'); rom.write_bytes(data)
+                samples = {kind: [] for kind in sources}; reference = None; orders = []
+                for run in range(args.runs):
+                    order = ['before', 'after'] if run % 2 == 0 else ['after', 'before']
+                    orders.append(order)
+                    for kind in order:
+                        benchmark.ROOT = sources[kind]
+                        script = folder/(name+'-'+kind+'.fs')
+                        script.write_text(policy(benchmark.script('full', rom, args.frames),
+                                                 'scalar' if kind == 'before' else args.mode))
+                        values, _ = benchmark.run(str(sigma), script)
+                        state = values[1:]
+                        if reference is None:
+                            reference = state
+                        if state != reference:
+                            raise AssertionError((name, kind, 'CPU/master/sample state differs', state, reference))
+                        samples[kind].append(values[0]/1_000_000)
+                result = {kind: {'seconds': values, 'median_seconds': statistics.median(values),
+                                 'fps': args.frames/statistics.median(values)} for kind, values in samples.items()}
+                result.update(rom_sha256=hashlib.sha256(data).hexdigest(), order=orders,
+                              state=dict(zip(FIELDS, reference)))
+                report['workloads'][name] = result
+                print(name, json.dumps(result), flush=True)
+    finally:
+        benchmark.ROOT = original_root
+    args.output.write_text(json.dumps(report, indent=2)+'\n')
+    print(args.output)
+
+
+if __name__ == '__main__':
+    main()

@@ -439,3 +439,11 @@ CLI・出力フック・フレーム制御/異常系の初期統合は完了。�
 [再現パッチ・実測・検証](experiments/README.md)を保存した。旧scalar版との15シナリオ、83scalar fields、全device memory/callback観測の56 snapshots（109624704 bytes）が一致。最終試作のsix-wavesは約23.6%高速化したが、通常demoの時間が約1.4%増えたため標準実行経路には採用しない。標準SYSTEMは78596fdから変更なし。
 
 標準とパッチ適用コピーの両方で全make testを成功確認（Forth971683/971721、host868、PSG14793frames、全ROM、integration94）。benchmark全8診断条件の短縮実行も両版成功。ゼロtickの公開API反例は[計測記録](investigations/device-tick-profile.md)、SM別sprite fetchと未確定点は[調査](investigations/sprite-fetch.md)を参照。
+
+## 二つのframe loopの標準AUTO採用
+
+[設計・実測・制限](investigations/dual-frame-loop.md)を参照。従来scalarの命令/I/O hotpathに判定を追加せず、新engineと一時hookを別moduleへ分離。frame入口で2回warmup後probeし、I/Oが多いROMは旧loopを使う。cold RUN-FRAME/RESET入口のみDEFER接続し、PCM callback内は4hookを退避、callbackの再bindを上書きせず、handoffは元targetまで進める。
+
+AUTO/強制BATCH各18scenario、36比較・118snapshot・93scalar fieldsと全mutable device arrays/callback観測が固定旧a8e9cacと一致。5種類の例外caseでは実BATCH進入も確認。追加38assertionsを含むmake testはForth971721、host音声868、PCM14793frames、全自作ROM/96renderケース/94integrationが成功。実入力39・音声異常88も成功。CPU_Test全670frames/16ページは保存済み旧版の画像/診断と全一致。
+
+通常build60frame各3回では通常demo約20fpsで同程度、six-waves約31.7→38.6fps。600frame各3回では通常中央値約1.23%時間増（実行範囲は重なる）、six-waves約31.4→38.4fps。両方の全生値を保存し、小差を隠して一律の高速化とは扱わない。8診断条件を4frameで確認しwarmup後の経路と共通bodyのno-audio置換を実行した。常時約60fpsは未達。

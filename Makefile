@@ -11,6 +11,7 @@ test:
 	$(SIGMA) tests/host-audio.fs
 	$(PYTHON) tests/audio.py --sigma $(SIGMA)
 	$(PYTHON) tests/audio-tick.py --sigma $(SIGMA)
+	$(PYTHON) tests/event-batching.py --sigma $(SIGMA)
 	$(PYTHON) tests/scroll.py --sigma $(SIGMA)
 	$(PYTHON) tests/modes.py --sigma $(SIGMA)
 	$(PYTHON) tests/mwr.py --sigma $(SIGMA)

@@ -8,4 +8,5 @@ INCLUDE emu/pce/video.fs
 INCLUDE emu/pce/vram.fs
 INCLUDE emu/pce/psg.fs
 INCLUDE emu/pce/system.fs
+INCLUDE emu/pce/frame.fs
 PREVIOUS DEFINITIONS BASE !
