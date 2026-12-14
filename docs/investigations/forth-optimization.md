@@ -1,0 +1,13 @@
+# Forth高速化3候補の採用契約（#2281）
+
+2026-12-14。#2279の一時SAT/CPU queue拒否と[#2280の定常測定](steady-components.md)から次の3候補を選ぶ。いずれも新しい設定は初期0、RESETで設定を保持する。通常CPU/公開STEPへ無条件の探索を追加しない。全state・画素・PCM・callback・例外の独立比較と3ROMの通常build測定に成功してから既定採用を判定する。
+
+| task | 任意設定 | 契約 |
+| --- | --- | --- |
+| #2292 | POLL-RETRY | pollのcode/mapping/hook/sessionと動的なstatus/IRQ/queue/DMAの条件を分離。静的に適格なら入口を保持し、一時busy中は1命令ずつ旧経路で実行する。quietなLDA先頭でのみ既存horizon内の反復を合成。ACK/IRQ、AND/BEQ prefix、初期状態、同target handoff、RESET/THROW、foreign hook失格を保持。POLL-ENGINE自体も既定OFFのまま |
+| #2293 | VIDEO-ERASE | 全VRAM readと順序、sprite評価・collision/overflow、palette/mono/event処理を維持。DRAW-BGの既に消去済み領域でpacked row=0の場合に限りpixel書込みを省く。eventなし表示無効行のpacked RGBが厳密0ならWIDTH×4をERASEする。非zero色は旧経路。WIDTH端と行外sentinelを保護 |
+| #2294 | PSG-GAIN-CACHE | public GAINは保持。SAMPLEのPCM-FULL処理後、発音chごとに左右の実balance levelとALをkeyとして減衰indexだけcache。BALANCE-LEVELのraw更新は実levelkeyへ反映、ATTENUATIONはhit時もlookupしてraw更新を反映。符号floor/mix順/val0短絡とwave/noise/LFO時計を維持 |
+
+poll入口は1回のRUN-FRAME内の同じloop baseだけを対象とする。code/raw ROM/MPR/OPS/TIMES/hookを毎回検証し、成立しなくなれば元のframe targetまでscalarへ移る。VSTATUSを読んで適格性を判断せず、非破壊の内部値だけを用いる。動的条件が成立しない間にVDC status読出しが必要なら元の命令自身がACKを行う。
+
+各候補の試作→個別回帰を先に行い、#2295で結合・既定OFF全回帰、#2283で独立同値、#2284で採否と実時間比を判定する。採用不適格なら既定OFFのまま理由を記録し、性能gate #2194を完了扱いにしない。frame skip、音声/描画除外、RNG副作用の省略で実時間達成とはしない。
