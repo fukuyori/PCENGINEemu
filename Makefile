@@ -19,6 +19,7 @@ test:
 	$(PYTHON) tests/sprite-bus.py --sigma $(SIGMA)
 	$(PYTHON) tests/audio.py --sigma $(SIGMA)
 	$(PYTHON) tests/audio-tick.py --sigma $(SIGMA)
+	$(PYTHON) tests/psg-mixed.py --sigma $(SIGMA)
 	$(PYTHON) tests/event-batching.py --sigma $(SIGMA)
 	$(PYTHON) tests/scroll.py --sigma $(SIGMA)
 	$(PYTHON) tests/modes.py --sigma $(SIGMA)
