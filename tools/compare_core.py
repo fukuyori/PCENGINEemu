@@ -50,6 +50,7 @@ def main():
         parser.add_argument('--'+prefix+'render-fast', choices=['default', 'on', 'off'], default='default')
         parser.add_argument('--'+prefix+'poll-mode', choices=['default', 'on', 'off'], default='default')
     parser.add_argument('--pong', type=Path, help='optional local freem pong ROM as a third workload')
+    parser.add_argument('--rom', type=Path, action='append', default=[], help='additional local ROM; repeatable')
     parser.add_argument('--output', type=Path, default=ROOT/'build/core-comparison.json')
     args = parser.parse_args()
     if min(args.frames, args.runs) < 1:
@@ -81,6 +82,8 @@ def main():
             workloads = [('demo', benchmark.make_demo()), ('six-waves', benchmark.make_audio_demo('wave'))]
             if args.pong:
                 workloads.append(('freem-pong', args.pong.read_bytes()))
+            workloads.extend(('extra-'+str(i), path.read_bytes()) for i, path in enumerate(args.rom))
+            report['extra_rom_names'] = { 'extra-'+str(i): path.name for i, path in enumerate(args.rom)}
             for name, data in workloads:
                 rom = folder/(name+'.pce'); rom.write_bytes(data)
                 samples = {kind: [] for kind in sources}; reference = None; orders = []

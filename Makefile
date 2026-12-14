@@ -10,10 +10,13 @@ test:
 	$(SIGMA) tests/run.fs
 	$(SIGMA) tests/host-audio.fs
 	$(SIGMA) tests/wait-guard.fs
+	$(SIGMA) tests/poll-guard.fs
+	$(SIGMA) tests/render-fast.fs
 	$(PYTHON) tests/rom-sizes.py --sigma $(SIGMA)
 	$(PYTHON) tests/sprite-cache.py --sigma $(SIGMA)
 	$(PYTHON) tests/sprite-fetch.py --sigma $(SIGMA)
 	$(PYTHON) tests/sprite-fetch-chunks.py --sigma $(SIGMA)
+	$(PYTHON) tests/sprite-bus.py --sigma $(SIGMA)
 	$(PYTHON) tests/audio.py --sigma $(SIGMA)
 	$(PYTHON) tests/audio-tick.py --sigma $(SIGMA)
 	$(PYTHON) tests/event-batching.py --sigma $(SIGMA)
