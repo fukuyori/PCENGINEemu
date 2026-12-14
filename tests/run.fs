@@ -54,6 +54,7 @@ INCLUDE tests/devices.fs
 INCLUDE tests/timing.fs
 INCLUDE tests/frame-engine.fs
 INCLUDE tests/sprites.fs
+INCLUDE tests/sprite-decode.fs
 INCLUDE tests/vram.fs
 INCLUDE tests/modes.fs
 INCLUDE tests/mwr-latch.fs
@@ -80,6 +81,7 @@ TEST-CPU-VRAM-ACCESS
 TEST-CPU-VRAM-BULK
 TEST-VDC-STATUS
 TEST-FRAME-ENGINE
+TEST-SPRITE-DECODE
 DEPTH 0 S" stack balance" CHECK
 CHECKS @ . ." checks, " FAILURES @ . ." failures" CR
 :NONAME FAILURES @ IF -4799 THROW THEN ; EXECUTE

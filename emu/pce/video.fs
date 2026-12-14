@@ -206,17 +206,24 @@ INIT-PLANES
   xx count + mask AND TO xx remaining count - TO remaining
  REPEAT ;
 : SAT@ ( sprite word -- val ) SWAP 4 * + CELLS SATB + @ ;
+\ Pure plane-word decode. bit is 0..15; no VRAM or palette access.
+: SPRITE-DECODE4 ( p0 p1 p2 p3 bit -- color )
+ >R R@ RSHIFT 1 AND 3 LSHIFT
+ SWAP R@ RSHIFT 1 AND 2 LSHIFT OR
+ SWAP R@ RSHIFT 1 AND 1 LSHIFT OR
+ SWAP R> RSHIFT 1 AND OR ;
+: SPRITE-DECODE2 ( p0 p1 bit -- color )
+ >R R@ RSHIFT 1 AND 1 LSHIFT
+ SWAP R> RSHIFT 1 AND OR ;
 : SPRITE-PIXEL { pattern row col -- color }
  pattern row 4 RSHIFT 2* + col 4 RSHIFT + 64 * row 15 AND + { addr }
  15 col 15 AND - { bit }
- addr VR@ bit RSHIFT 1 AND
- addr 16 + VR@ bit RSHIFT 1 AND 1 LSHIFT OR
- addr 32 + VR@ bit RSHIFT 1 AND 2 LSHIFT OR
- addr 48 + VR@ bit RSHIFT 1 AND 3 LSHIFT OR ;
+ addr VR@ addr 16 + VR@ addr 32 + VR@ addr 48 + VR@
+ bit SPRITE-DECODE4 ;
 : SPRITE-TWO { pattern row col pair -- color }
  pattern row 4 RSHIFT 2* + col 4 RSHIFT + 64 * row 15 AND + pair 32 * + { addr }
  15 col 15 AND - { bit }
- addr VR@ bit RSHIFT 1 AND addr 16 + VR@ bit RSHIFT 1 AND 1 LSHIFT OR ;
+ addr VR@ addr 16 + VR@ bit SPRITE-DECODE2 ;
 VARIABLE SPRITE-COUNT
 : SPRITE-EVENT ( mask -- ) DUP 5 REG@ AND IF STATUS+ ELSE DROP THEN ;
 : DRAW-SPRITE { sprite line -- }

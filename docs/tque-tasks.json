@@ -152,7 +152,7 @@
       {
         "id": 2099,
         "title": "[P] スプライト面wordの純decodeと構造分離を実装",
-        "done": false
+        "done": true
       },
       {
         "id": 2112,
@@ -285,7 +285,7 @@
       {
         "id": 2098,
         "title": "[P] AUTO分類の再判定を長時間ROMで実装・検証",
-        "done": false
+        "done": true
       },
       {
         "id": 2149,
@@ -830,29 +830,29 @@
       {
         "id": 2107,
         "title": "[P] cold入口の再probe期限と分類更新を実装",
-        "done": false
+        "done": true
       },
       {
         "id": 2108,
         "title": "[P] 負荷変化・再probe・hook保持を独立比較",
-        "done": false
+        "done": true
       },
       {
         "id": 2109,
         "title": "AUTO再判定の全体回帰と長時間性能を測定",
-        "done": false
+        "done": true
       }
     ],
     "2099": [
       {
         "id": 2110,
         "title": "[P] 面wordの純decodeと既存wrapperを分離",
-        "done": false
+        "done": true
       },
       {
         "id": 2111,
         "title": "[P] decode期待値と旧読出しtraceを独立検証",
-        "done": false
+        "done": true
       }
     ],
     "2112": [
@@ -1549,7 +1549,7 @@
       {
         "id": 2201,
         "title": "[P] 白黒modeの色変換と制御反映を定義",
-        "done": false,
+        "done": true,
         "depends_on": []
       },
       {
