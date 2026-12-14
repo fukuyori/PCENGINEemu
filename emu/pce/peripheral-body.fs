@@ -1,6 +1,6 @@
 \ Compile-time peripheral body; requires a local named ticks.
 \ Not a standalone module. Shared without adding a scalar runtime call.
- ticks TIMER-TICK ticks AUDIO-TICK
+ HV-ENSURE ticks TIMER-TICK ticks AUDIO-TICK
  LINE-CLOCK @ ticks + DUP 1365 < IF ticks LINE-CLOCK @ CPU-VRAM-BUS-TICK ELSE DROP
   LINE-CLOCK @ { phase }
   BEGIN ticks WHILE

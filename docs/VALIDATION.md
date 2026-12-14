@@ -2,6 +2,10 @@
 
 実施日: 2026-12-13。Linux x86_64、FORTH/Sigma 0.15.2フル版。
 
+2026-12-14追記: H/V任意モデルを追加したsourceで全`make test`成功。主試験は2,436,750 checks、host audio 868、wait guard 123、poll guard 572、render fast 15,403、統合106件で失敗0。別実行の`tests/video-geometry.py`も549単体確認・36 ROM条件が成功し、同試験をmake testへ追加した。H/Vは既定OFFを維持。CPU_TestのOFF/ON比較と採否は[H/V捕捉モデル](investigations/hv-capture.md)を参照。外部CPU全件試験は今回再実行していない。
+
+同日、同じ固定coreのHV0でCPU_Test全16ページ（670frame）とfreem Pongのcold2×RESET2（各600frame）が成功。Pongの各11地点の記録は4列で完全一致した。原本のRUN相殺と、診断stubによるpause/解除成功は区別する。HV1のPongは既存座標数条件で失敗したため合格に含めない。詳細は[Pong最終検証](investigations/homebrew-final.md)。
+
 ## 自前のテスト
 
 `make test`:

@@ -59,9 +59,13 @@ VARIABLE SC-DISPLAY-BANK
  THEN ;
 : SC-DRAW-PART { bank index -- }
  bank index SC-COMPLETE? 0= IF EXIT THEN
+ bank SD-H-WIDTH SC-H @ MAX-W MIN { crop-width }
+ TIMED-PALETTE @ HV-ENABLED @ AND IF
+  crop-width HV-DRAW-WIDTH MIN TO crop-width
+ THEN
  16 0 DO
   bank index SD-E-X SC-E @ I + { x }
-  x 0 bank SD-H-WIDTH SC-H @ MAX-W MIN WITHIN IF
+  x 0 crop-width WITHIN IF
    bank index SD-E-HFLIP SC-E @ IF I ELSE 15 I - THEN { bit }
    bank index bit SC-COLOR { color }
    color IF

@@ -16,26 +16,30 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('rom',type=Path)
     parser.add_argument('--sigma',default='sigma')
+    parser.add_argument('--source',type=Path,default=ROOT)
+    parser.add_argument('--output',type=Path,default=ROOT/'build')
+    parser.add_argument('--hv',type=int,choices=(0,1),default=0)
     parser.add_argument('--analyze-only',action='store_true',help='analyze existing captures without rerunning the ROM')
     parser.add_argument('--settle-frames',type=int,default=20)
     args=parser.parse_args()
     if not args.rom.is_file(): parser.error('ROM file does not exist')
     if not 1<=args.settle_frames<=600: parser.error('settle frames must be 1..600')
-    out=ROOT/'build'; out.mkdir(exist_ok=True)
+    source=args.source.resolve()
+    out=args.output.resolve(); out.mkdir(parents=True,exist_ok=True)
     rom_hash=hashlib.sha256(args.rom.read_bytes()).hexdigest()
     if args.analyze_only:
         report=out/'compat-report.json'
-        if not report.is_file() or json.loads(report.read_text()).get('rom_sha256')!=rom_hash:
+        if not report.is_file() or json.loads(report.read_text()).get('rom_sha256')!=rom_hash or json.loads(report.read_text()).get('hv_enabled',0)!=args.hv:
             parser.error('existing captures must have a report for the same ROM hash')
     lines=['TRUE CONSTANT NO-PLAY-START INCLUDE emu/pce/play.fs ALSO PCE DEFINITIONS',
            ': FRAMES 0 ?DO RUN-FRAME 0 PCM-SIZE ! LOOP ;',
            ': PRESS BUTTONS ! 5 FRAMES 0 BUTTONS ! '+str(args.settle_frames)+' FRAMES ;',
            ': SNAP DUP PPM-LEN ! PPM-NAME SWAP MOVE CAPTURE-PPM ;',
-           'NEXT-ARG LOAD-ROM RESET 120 FRAMES']
+           f'NEXT-ARG LOAD-ROM RESET {args.hv} HV-ENABLED ! 120 FRAMES']
     paths=[]
     for mode in ['ram','rom']:
         for page in ['2','3','4','5','6','7','8','x']:
-            relative=f'build/cpu-test-{mode}-{page}.ppm'; paths.append(relative)
+            relative=str(out/f'cpu-test-{mode}-{page}.ppm'); paths.append(relative)
             lines.append(f'S" {relative}" SNAP')
             lines.append(f'." Captured {mode}-{page} at frame " FRAME# @ . CR')
             if page!='x': lines.append('32 PRESS')  # The ROM clamps at its last page.
@@ -45,11 +49,14 @@ def main():
     lines.extend([':NONAME DEPTH IF -4799 THROW THEN ; EXECUTE','BYE'])
     script=out/'compat.fs'; script.write_text('\n'.join(lines)+'\n')
     if not args.analyze_only:
-        subprocess.run([args.sigma,str(script),str(args.rom.resolve())],cwd=ROOT,check=True,timeout=180)
-    result={'rom_sha256':rom_hash,'captures':[]}
+        subprocess.run([args.sigma,str(script),str(args.rom.resolve())],cwd=source,check=True,timeout=180)
+    result={'rom_sha256':rom_hash,'hv_enabled':args.hv,'captures':[]}
+    if not args.analyze_only:
+        result['source_sha256']={p.name:hashlib.sha256(p.read_bytes()).hexdigest()
+                                 for p in sorted((source/'emu/pce').glob('*.fs'))}
     header_keys=[]
     for relative in paths:
-        magic,size,maxval,pixels=(ROOT/relative).read_bytes().split(b'\n',3)
+        magic,size,maxval,pixels=Path(relative).read_bytes().split(b'\n',3)
         w,h=map(int,size.split())
         if magic!=b'P6' or maxval!=b'255' or len(pixels)!=w*h*3:
             raise ValueError(f'Invalid capture: {relative}')

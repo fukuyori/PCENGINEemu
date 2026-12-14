@@ -27,9 +27,9 @@ DEFER CPU-VRAM-ADVANCE
  \ The service endpoint belongs to [0,1365), not the next line's HSYNC.
  phase divisor 8 * < phase 1365 >= OR IF FALSE EXIT THEN
  phase divisor MOD IF FALSE EXIT THEN
- HORIZONTAL-START divisor 16 * - 0 MAX { start }
- start WIDTH @ 16 + divisor * + 1365 MIN { finish }
- DMA-BURST @ 0= SCANLINE @ VISIBLE-START - 0 HEIGHT @ WITHIN AND
+ HV-HSTART divisor 16 * - 0 MAX { start }
+ start HV-HDOTS 16 + divisor * + 1365 MIN { finish }
+ DMA-BURST @ 0= SCANLINE @ HV-VSTART - 0 HV-VDW WITHIN AND
  phase start >= phase finish < AND AND IF
   \ Reserve BG fetch slots even if only its color output was disabled mid-frame.
   phase start - divisor / 7 AND { index }
@@ -69,6 +69,7 @@ DEFER CPU-VRAM-ADVANCE
   0 CPU-WRITE-PENDING !
  THEN ;
 : CPU-VRAM-BUS-TICK { ticks phase -- }
+ HV-ENSURE
  CPU-VRAM-BUSY 0= IF ticks phase ST-BUS-TICK EXIT THEN
  BEGIN ticks 0> WHILE
   ticks phase CPU-VRAM-IDLE-PREFIX { prefix }

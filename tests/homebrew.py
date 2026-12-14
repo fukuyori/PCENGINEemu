@@ -31,7 +31,7 @@ def ensure(flag, message):
         raise AssertionError(message)
 
 
-def make_script(folder):
+def make_script(folder, reset_repeat=1, single_player_stub=False, hv=0):
     lines = ['TRUE CONSTANT NO-PLAY-START INCLUDE emu/pce/play.fs ALSO PCE DEFINITIONS',
              ': FRAMES 0 ?DO RUN-FRAME 0 PCM-SIZE ! LOOP ;',
              ': DRAIN 0 PCM-SIZE ! ;',
@@ -39,17 +39,28 @@ def make_script(folder):
              ' source size fd WRITE-FILE { error } fd CLOSE-FILE { close-error } error THROW close-error THROW ;',
              'CREATE SNAP-SAT 24 ALLOT',
              ': SAT-SNAPSHOT 12 0 DO SATB I CELLS + @ SNAP-SAT I 2 * + LE16! LOOP ;',
-             ': PICTURE DUP PPM-LEN ! PPM-NAME SWAP MOVE CAPTURE-PPM ;',
-             'NEXT-ARG LOAD-ROM RESET', "' DRAIN IS PCM-FULL"]
-    previous = 0
-    for name, frame, buttons in SEQUENCE:
-        prefix = folder / name
-        lines.extend([f'{buttons} BUTTONS ! {frame - previous} FRAMES',
-                      f'S" {prefix}.ppm" PICTURE',
-                      f'RAM 8192 S" {prefix}.ram" SAVE',
-                      f'SAT-SNAPSHOT SNAP-SAT 24 S" {prefix}.sat" SAVE',
-                      f'." SNAP {name} " FRAME# @ . MASTER-CLOCK @ . CYCLES @ . SAMPLE-COUNT @ . PC @ . CR'])
-        previous = frame
+             ': PICTURE DUP PPM-LEN ! PPM-NAME SWAP MOVE CAPTURE-PPM ;']
+    if single_player_stub:
+        # Diagnostic only: this fixed ROM uses X=0..4 while reading each pad.
+        # This is not a multitap implementation and does not change ROM/core.
+        lines += [': SINGLE-PLAYER-IO@ ( port -- value )',
+                  ' DUP 4096 = IF DROP SYNC-CPU X @ 0= IF PAD@ ELSE 63 THEN',
+                  ' ELSE MACHINE-IO@ THEN ;']
+    lines.append('NEXT-ARG LOAD-ROM')
+    for reset_index in range(reset_repeat):
+        target = folder if reset_index == 0 else folder / ('reset-'+str(reset_index))
+        lines += [f"RESET {hv} HV-ENABLED ! ' DRAIN IS PCM-FULL"]
+        if single_player_stub:
+            lines.append("' SINGLE-PLAYER-IO@ IS IO@")
+        previous = 0
+        for name, frame, buttons in SEQUENCE:
+            prefix = target / name
+            lines.extend([f'{buttons} BUTTONS ! {frame - previous} FRAMES',
+                          f'S" {prefix}.ppm" PICTURE',
+                          f'RAM 8192 S" {prefix}.ram" SAVE',
+                          f'SAT-SNAPSHOT SNAP-SAT 24 S" {prefix}.sat" SAVE',
+                          f'." SNAP {reset_index} {name} " FRAME# @ . MASTER-CLOCK @ . CYCLES @ . SAMPLE-COUNT @ . PC @ . CR'])
+            previous = frame
     lines.extend([':NONAME DEPTH IF -4799 THROW THEN ; EXECUTE', 'BYE'])
     return '\n'.join(lines) + '\n'
 
@@ -86,9 +97,11 @@ def read_capture(folder, name, frame, state):
             'game': values, 'sprites': sprites}
 
 
-def exercise(sigma, emu_root, folder, rom):
+def exercise(sigma, emu_root, folder, rom, reset_repeat=1, single_player_stub=False, hv=0):
     folder.mkdir(parents=True, exist_ok=True)
-    script = folder / 'scenario.fs'; script.write_text(make_script(folder))
+    for i in range(1, reset_repeat):
+        (folder / ('reset-'+str(i))).mkdir(parents=True, exist_ok=True)
+    script = folder / 'scenario.fs'; script.write_text(make_script(folder, reset_repeat, single_player_stub, hv))
     started = time.monotonic()
     result = subprocess.run([sigma, str(script), str(rom)], cwd=emu_root,
                             capture_output=True, text=True, timeout=180)
@@ -98,8 +111,20 @@ def exercise(sigma, emu_root, folder, rom):
     states = {}
     for line in result.stdout.splitlines():
         if line.startswith('SNAP '):
-            fields = line.split(); states[fields[1]] = list(map(int, fields[2:]))
-    captures = [read_capture(folder, name, frame, states[name]) for name, frame, _ in SEQUENCE]
+            fields = line.split(); states[(int(fields[1]),fields[2])] = list(map(int, fields[3:]))
+    reset_runs = []
+    for reset_index in range(reset_repeat):
+        target = folder if reset_index == 0 else folder / ('reset-'+str(reset_index))
+        captures = [read_capture(target, name, frame, states[(reset_index,name)]) for name, frame, _ in SEQUENCE]
+        item = validate_captures(captures, single_player_stub)
+        item['reset_index'] = reset_index
+        item['matches_first_reset'] = not reset_runs or captures == reset_runs[0]['captures']
+        ensure(item['matches_first_reset'], 'same-process RESET is not reproducible')
+        reset_runs.append(item)
+    return {'elapsed_seconds': time.monotonic() - started, **reset_runs[0], 'reset_runs': reset_runs}
+
+
+def validate_captures(captures, single_player_stub=False):
     indexed = {c['name']: c for c in captures}
     ensure(indexed['down']['game']['player1_y'] > indexed['boot']['game']['player1_y'], 'down does not move paddle')
     ensure(indexed['up']['game']['player1_y'] < indexed['down']['game']['player1_y'], 'up does not move paddle')
@@ -110,9 +135,13 @@ def exercise(sigma, emu_root, folder, rom):
     ensure(len(motion) > 2, 'ball/game loop did not advance')
     paused = {name: indexed[name]['game']['paused'] for name in
               ('run-press', 'run-release', 'run-observe', 'run-again', 'run-again-release')}
-    return {'elapsed_seconds': time.monotonic() - started, 'captures': captures,
-            'run_pause_observations': paused,
-            'pause_verified': paused['run-observe'] == 1 and paused['run-again-release'] == 0}
+    verified = paused['run-observe'] == 1 and paused['run-again-release'] == 0
+    if single_player_stub:
+        ensure(verified, 'single-player software stub did not pause/unpause')
+        for field in ('ball_x', 'ball_x_hi', 'ball_y', 'ball_y_hi'):
+            ensure(indexed['run-release']['game'][field] == indexed['run-observe']['game'][field],
+                   'ball moved while software-stub pause was held')
+    return {'captures': captures, 'run_pause_observations': paused, 'pause_verified': verified}
 
 
 def main():
@@ -122,18 +151,23 @@ def main():
     parser.add_argument('--emu-root', type=Path, default=ROOT)
     parser.add_argument('--compare-root', type=Path, help='optional second emulator checkout/root')
     parser.add_argument('--repeat', type=int, default=2)
+    parser.add_argument('--reset-repeat', type=int, default=1, help='same-process RESET passes per cold process')
+    parser.add_argument('--hv', type=int, choices=(0, 1), default=0)
+    parser.add_argument('--single-player-stub', action='store_true', help='diagnostic ROM-specific X-index input stub; not multitap support')
     parser.add_argument('--output', type=Path, default=ROOT / 'build/homebrew')
     args = parser.parse_args()
     if not args.rom.is_file():
         parser.error('local ROM file does not exist; no automatic download is performed')
-    if args.repeat < 1:
-        parser.error('--repeat must be positive')
+    if args.repeat < 1 or args.reset_repeat < 1:
+        parser.error('--repeat and --reset-repeat must be positive')
     if sha(args.rom.read_bytes()) != ROM_SHA256:
         parser.error('ROM does not match the documented freem pong build; RAM assertions would be invalid')
     rom = args.rom.resolve(); output = args.output.resolve()
     if '"' in str(output):
         parser.error('output path must not contain a double quote')
     report = {'rom_sha256': ROM_SHA256, 'scenario': SEQUENCE,
+              'reset_repeat': args.reset_repeat, 'single_player_software_stub': args.single_player_stub,
+              'hv_enabled': args.hv,
               'limits': 'digital observations, no hardware comparison; one pad; upstream sound unimplemented',
               'runs': []}
     roots = [(args.emu_root.resolve(), f'run-{i}') for i in range(args.repeat)]
@@ -154,7 +188,7 @@ def main():
             frozen[relative] = sha(data)
         ensure('emu/pce/play.fs' in frozen, 'emulator root is missing emu/pce/play.fs')
         print(f'{name}: starting 600-frame scenario against {root}', flush=True)
-        item = exercise(args.sigma, snapshot, output / name, rom)
+        item = exercise(args.sigma, snapshot, output / name, rom, args.reset_repeat, args.single_player_stub, args.hv)
         item['emulator_sources'] = frozen
         item['name'] = name
         if reference is None:

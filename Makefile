@@ -26,6 +26,7 @@ test:
 	$(PYTHON) tests/event-batching.py --sigma $(SIGMA)
 	$(PYTHON) tests/scroll.py --sigma $(SIGMA)
 	$(PYTHON) tests/latch-sweep.py --sigma $(SIGMA)
+	$(PYTHON) tests/video-geometry.py --sigma $(SIGMA)
 	$(PYTHON) tests/modes.py --sigma $(SIGMA)
 	$(PYTHON) tests/mwr.py --sigma $(SIGMA)
 	$(PYTHON) tests/render.py --sigma $(SIGMA)
