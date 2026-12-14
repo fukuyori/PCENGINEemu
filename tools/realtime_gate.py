@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Evaluate three-ROM core and private-window measurements without running ROMs."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import statistics
@@ -10,6 +11,19 @@ MASTER_HZ = 21477270
 ROMS = ('demo', 'six-waves', 'freem-pong')
 
 
+def loop_intervals(run, split):
+    frames=run['frames']
+    if [r['frame'] for r in frames]!=list(range(1,601)):
+        raise AssertionError('expected all 600 consecutive frame records')
+    first=frames[split-1];last=frames[-1]
+    def interval(start,end,wall,ticks):
+        seconds=wall/1_000_000;emulated=ticks/MASTER_HZ
+        return {'start_frame':start,'end_frame':end,'wall_seconds':seconds,
+                'master_ticks':ticks,'emulated_seconds':emulated,'realtime_ratio':emulated/seconds}
+    return {'initial_frames':interval(0,split,first['wall_us'],first['master_ticks']),
+            'steady_frames':interval(split,600,last['wall_us']-first['wall_us'],last['master_ticks']-first['master_ticks'])}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--core', type=Path, default=ROOT/'build/poll-performance.json')
@@ -17,7 +31,9 @@ def main():
     p.add_argument('--output', type=Path, default=ROOT/'build/realtime-gate/report.json')
     p.add_argument('--require-pass', action='store_true')
     p.add_argument('--variant',choices=('before','after'),default='before')
+    p.add_argument('--steady-start-frame',type=int,default=10)
     args = p.parse_args()
+    if not 1<=args.steady_start_frame<600:p.error('steady start frame must be 1..599')
     core = json.loads(args.core.read_text())
     prefix='baseline_' if args.variant=='before' else 'candidate_'
     if core['frames'] != 600 or core['runs'] != 3 or core[prefix+'mode'] != 'auto' or core.get('warmup',0)!=0:
@@ -29,6 +45,8 @@ def main():
         raise AssertionError('after playback comparison requires source defaults, without runtime overrides')
     report = {'core_report': str(args.core), 'core_variant':args.variant, 'criteria': 'all three ROMs: emulated master seconds / median wall seconds >= 1 for core, window/audio loop and original process including startup',
               'limits': 'private Xvfb; PCM API/device observations, not physical display/audio validation; loop probe adds instrumentation overhead',
+              'steady_start_frame':args.steady_start_frame,
+              'aggregation_tool_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'roms': {}}
     for name in ROMS:
         data = json.loads((args.playback/name/'report.json').read_text())
@@ -56,6 +74,7 @@ def main():
                          'realtime_ratio': emulated/statistics.median(v)} for k, v in times.items()}
         passed = all(m['realtime_ratio'] >= 1 for m in measures.values())
         report['roms'][name] = {'emulated_seconds': emulated, 'measurements': measures,
+                               'loop_intervals':[loop_intervals(r,args.steady_start_frame) for r in runs],
                                'state': ref['state'], 'rom_sha256': ref['rom_sha256'],
                                'underrun_episodes': [r['summary']['underrun_episodes'] for r in runs],
                                'passed': passed}

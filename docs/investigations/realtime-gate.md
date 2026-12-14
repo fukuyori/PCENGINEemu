@@ -59,3 +59,19 @@ pollの一時busyからの復帰とzero/black書込み削減を採用し、gain 
 21:45 JST追記: ユーザーによるCLI復旧後、#2284の完了訂正をCLIで反映した。#2194は未達のまま維持する。管理ファイルへの直接アクセスは行っていない。
 
 次の具体的工程として#2299配下へ#2300契約、#2301 NZ/IRQ演算削減、#2302色付きblank copy、#2303背景2画素展開、#2304左右gain共有、#2305独立照合・採否を先行登録した。#2280の固定profileと今回の適用範囲から選んだもので、新しい採用後profileを測ったとは主張しない。[副作用保持契約](forth-optimization-next.md)に従い、CPU専有測定後に試験を開始する。
+
+## 71c73d6のsolid fill採用後（#2324）
+
+同じ3ROMで600frame×3の旧採用版1874131との交互core比較、各probe3回・原本control3回を直列実行した。全source/ROM/CPU/master/sample/stackが一致し、音声API write/wait/query errorは全て0。
+
+| ROM | core秒 / 比 | window+audio loop秒 / 比 | 原本process秒 / 比 | frame11〜600の比中央値 |
+| --- | ---: | ---: | ---: | ---: |
+| demo | 28.458 / 0.3511 | 29.289 / 0.3411 | 29.544 / 0.3382 | 0.3412 |
+| six-waves | 9.365 / 1.0669 | 9.991 / 1.000014 | 10.175 / 0.9819 | 1.0012 |
+| freem-pong | 23.049 / 0.4351 | 23.706 / 0.4231 | 24.041 / 0.4172 | 0.4230 |
+
+core fpsは21.084/64.071/26.031。sixは生成能力と通常paced loopで実時間に到達した。原本processにはSigma起動/source読込み/ROM load/window・PCM初期化/終了が含まれ、現行の「全3区分の比>=1」の総合gateではsixもFAILとなる。現行基準は変更していない。初期10frameと11〜600frameを別集計する機能を集約toolへ追加し、旧測定でも従来のFAIL判定が維持されることを確認した。
+
+PCM empty episodesはdemo/Pongが各599、sixが1/5/6。API成功やこのcounterだけで定常供給・聴感を合格にしない。probeと原本controlを引き算して純起動時間とは呼ばない。source/Sigma/tool SHA・全3回の生値・初期/定常区間は[集約JSON](realtime-gate-71c73d6.json)へ保存。rawは `build/solid-adopted-600-core.json` と `build/solid-adopted-gate/`。
+
+CPU処理能力が引き続き不足するdemo/Pongは追加改善が必要。速度判定に起動/終了込みのprocess比も必須とするかは[基準の確認案](realtime-criteria-proposal.md)を用意し、ユーザー判断前に合格条件を緩めない。
