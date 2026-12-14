@@ -16,6 +16,7 @@ GOLDEN_BYTES = 1879648
 FIXTURE = r'''
 ALSO PCE DEFINITIONS
 VARIABLE FIX-SEED VARIABLE FIX-FD VARIABLE FIX-CASE
+VARIABLE FIX-FAST-HITS
 CREATE FIX-STATE 9 CELLS ALLOT
 CREATE FIX-WIDTHS 1 , 7 , 8 , 9 , 31 , 32 , 63 , 64 , 127 , 256 , 511 , 512 ,
 : FIX-RANDOM FIX-SEED @ 1664525 * 1013904223 + $FFFFFFFF AND DUP FIX-SEED ! ;
@@ -55,6 +56,7 @@ CREATE FIX-WIDTHS 1 , 7 , 8 , 9 , 31 , 32 , 63 , 64 , 127 , 256 , 511 , 512 ,
   900 LINE-CLOCK ! $038 1 COLOR!
  THEN
  0 FIX-READS ! 0 FIX-READ-HASH ! row line RENDER-LINE
+ [DEFINED] RENDER-FAST-ROWS [IF] RENDER-FAST-ROWS @ FIX-FAST-HITS +! [THEN]
  line FIX-RECORD 1 FIX-CASE +! ;
 : FIX-RUN
  12 0 DO 4 0 DO I { flags } J { width-kind }
@@ -99,6 +101,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline', type=Path, help='also compare a frozen root containing emu/pce/video.fs')
     parser.add_argument('--sigma', default='sigma')
+    parser.add_argument('--fast', choices=('default', 'on', 'off'), default='default')
     parser.add_argument('--output', type=Path, default=ROOT/'build/render-equivalence')
     args = parser.parse_args(); args.output = args.output.resolve()
     if '"' in str(args.output) or '\n' in str(args.output):
@@ -108,7 +111,7 @@ def main():
     videos = {'after': common['video.fs']}
     if args.baseline:
         videos = {'before': (args.baseline/'emu/pce/video.fs').read_bytes(), **videos}
-    report = {'cases': 96, 'baseline_comparison': args.baseline is not None,
+    report = {'cases': 96, 'fast': args.fast, 'baseline_comparison': args.baseline is not None,
               'method': 'deterministic render fixture with a fixed pre-optimization golden; optional before/after uses identical frozen common modules',
               'covered': '12 widths including partial tiles, 4 BG/SP combinations, timed palette/no-event branches, three dot clocks, scroll, modes, sprites and invalid VRAM',
               'common_source_sha256': {name: hashlib.sha256(data).hexdigest() for name,data in common.items() if name != 'video.fs'},
@@ -122,15 +125,21 @@ def main():
             (folder/'emu/pce/video.fs').write_text(instrument_video(video.decode()))
             target = args.output/(name+'.bin')
             driver = 'INCLUDE emu/pce/pce.fs\n'+FIXTURE+'\nS" '+str(target)+'" W/O BIN CREATE-FILE THROW FIX-FD !\n'
-            driver += 'FIX-RUN FIX-FD @ CLOSE-FILE THROW\nDEPTH . FIX-CASE @ . BYE\n'
+            if args.fast != 'default':
+                driver += '[DEFINED] RENDER-FAST [IF] '+str(int(args.fast == 'on'))+' RENDER-FAST ! [THEN]\n'
+            driver += 'FIX-RUN FIX-FD @ CLOSE-FILE THROW\nDEPTH . FIX-CASE @ . FIX-FAST-HITS @ . BYE\n'
             script = folder/'driver.fs'; script.write_text(driver)
             result = subprocess.run([args.sigma, str(script)], cwd=folder, text=True, capture_output=True, timeout=120)
             (args.output/(name+'.log')).write_text(result.stdout+result.stderr)
-            if result.returncode or result.stdout.split() != ['0', '96']:
+            fields = result.stdout.split()
+            if result.returncode or len(fields) != 3 or fields[:2] != ['0', '96']:
                 raise RuntimeError(result.stdout+result.stderr)
+            hits = int(fields[2])
+            if name == 'after' and args.fast == 'on' and hits == 0:
+                raise AssertionError('fast composition was not exercised')
             data = target.read_bytes()
             report['variants'][name] = {'video_sha256': hashlib.sha256(video).hexdigest(),
-                'result_sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)}
+                'result_sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data), 'fast_rows': hits}
     after = (args.output/'after.bin').read_bytes()
     before = (args.output/'before.bin').read_bytes() if args.baseline else None
     report['golden_match'] = len(after) == GOLDEN_BYTES and hashlib.sha256(after).hexdigest() == GOLDEN_RESULT_SHA256

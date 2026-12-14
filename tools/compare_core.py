@@ -21,12 +21,16 @@ def hashes(folder):
             for p in sorted((folder/'emu/pce').glob('*.fs'))}
 
 
-def policy(source, mode, wait_mode='default'):
+def policy(source, mode, wait_mode='default', render_fast='default', poll_mode='default'):
     value = {'auto': 0, 'scalar': 1, 'batch': 2}[mode]
     setup = '[DEFINED] FRAME-ENGINE [IF] ' + str(value) + ' FRAME-ENGINE ! [THEN]\n'
     if wait_mode != 'default':
         wait_value = {'auto': 0, 'off': 1, 'force': 2}[wait_mode]
         setup += '[DEFINED] WAIT-ENGINE [IF] ' + str(wait_value) + ' WAIT-ENGINE ! [THEN]\n'
+    for word, choice in [('RENDER-FAST', render_fast), ('POLL-ENGINE', poll_mode)]:
+        if choice != 'default':
+            flag = int(choice == 'on') if word == 'RENDER-FAST' else int(choice == 'off')
+            setup += '[DEFINED] '+word+' [IF] '+str(flag)+' '+word+' ! [THEN]\n'
     return benchmark.replace_once(source, ': DRAIN 0 PCM-SIZE ! ;', setup + ': DRAIN 0 PCM-SIZE ! ;')
 
 
@@ -42,6 +46,9 @@ def main():
                         help='baseline frame engine (default: scalar)')
     parser.add_argument('--wait-mode', choices=['default', 'auto', 'off', 'force'], default='default')
     parser.add_argument('--baseline-wait-mode', choices=['default', 'auto', 'off', 'force'], default='default')
+    for prefix in ['', 'baseline-']:
+        parser.add_argument('--'+prefix+'render-fast', choices=['default', 'on', 'off'], default='default')
+        parser.add_argument('--'+prefix+'poll-mode', choices=['default', 'on', 'off'], default='default')
     parser.add_argument('--pong', type=Path, help='optional local freem pong ROM as a third workload')
     parser.add_argument('--output', type=Path, default=ROOT/'build/core-comparison.json')
     args = parser.parse_args()
@@ -52,6 +59,8 @@ def main():
     report = {'frames': args.frames, 'runs': args.runs, 'candidate_mode': args.mode,
               'baseline_mode': args.baseline_mode,
               'candidate_wait_mode': args.wait_mode, 'baseline_wait_mode': args.baseline_wait_mode,
+              'candidate_render_fast': args.render_fast, 'baseline_render_fast': args.baseline_render_fast,
+              'candidate_poll_mode': args.poll_mode, 'baseline_poll_mode': args.baseline_poll_mode,
               'method': 'full core; alternating order; normal build without profile; in-loop UTIME excludes startup and output',
               'platform': platform.platform(), 'sigma_sha256': hashlib.sha256(sigma.read_bytes()).hexdigest(),
               'measurement_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -83,7 +92,9 @@ def main():
                         script = folder/(name+'-'+kind+'.fs')
                         script.write_text(policy(benchmark.script('full', rom, args.frames),
                                                  args.baseline_mode if kind == 'before' else args.mode,
-                                                 args.baseline_wait_mode if kind == 'before' else args.wait_mode))
+                                                 args.baseline_wait_mode if kind == 'before' else args.wait_mode,
+                                                 args.baseline_render_fast if kind == 'before' else args.render_fast,
+                                                 args.baseline_poll_mode if kind == 'before' else args.poll_mode))
                         values, _ = benchmark.run(str(sigma), script)
                         state = values[1:]
                         if reference is None:

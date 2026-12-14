@@ -28,7 +28,8 @@ EXTRA = ['EB-OBSERVATIONS', 'EB-OBS-HASH', 'EB-CALLBACKS', 'EB-CB-MASTER', 'EB-C
          'EB-CB-CYCLES', 'EB-CB-ACTIVE', 'EB-CB-SP', 'EB-CB-PC', 'EB-RESULT',
          'EB-HOOK-IO-READ', 'EB-HOOK-IO-WRITE', 'EB-HOOK-BLOCK', 'EB-HOOK-PCM',
          'EB-CB-HOOK-IO-READ', 'EB-CB-HOOK-IO-WRITE', 'EB-CB-HOOK-BLOCK', 'EB-CB-HOOK-PCM']
-PRIVATE = {'DEVICE-PENDING', 'BATCH-LIMIT', 'FRAME-BATCH', 'BATCH-ENABLED'}
+PRIVATE = {'DEVICE-PENDING', 'BATCH-LIMIT', 'FRAME-BATCH', 'BATCH-ENABLED',
+           'RENDER-FAST', 'RENDER-FAST-ROWS'}
 PRELUDE = r'''
 ALSO PCE DEFINITIONS
 VARIABLE EB-OUT-FD
@@ -102,7 +103,7 @@ def scalars(source):
         code = '\n'.join(line.split('\\', 1)[0] for line in path.read_text().splitlines())
         for name in re.findall(r'\bVARIABLE\s+(\S+)', code):
             # Engine configuration/counters are not emulated CPU/device state.
-            if name not in result and name not in PRIVATE and not name.startswith(('BATCH-', 'FRAME-', 'WAIT-')):
+            if name not in result and name not in PRIVATE and not name.startswith(('BATCH-', 'FRAME-', 'WAIT-', 'POLL-')):
                 result.append(name)
     return result
 

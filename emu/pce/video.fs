@@ -283,6 +283,9 @@ VARIABLE SPRITE-COUNT
  DISPLAY-FLAGS 64 AND IF 64 0 DO I line DRAW-SPRITE LOOP THEN ;
 DEFER RENDER-SPRITE-LINE
 ' LEGACY-SPRITE-LINE IS RENDER-SPRITE-LINE
+\ Opt-in composition only: sprite evaluation and pattern reads already ran.
+VARIABLE RENDER-FAST 0 RENDER-FAST !
+VARIABLE RENDER-FAST-ROWS
 : RENDER-LINE { row line -- }
  line 0 MAX-H WITHIN 0= IF EXIT THEN
  row DRAW-BG line RENDER-SPRITE-LINE
@@ -293,6 +296,14 @@ DEFER RENDER-SPRITE-LINE
  PIXELS offset CELLS + { indexed } FRAME-RGB offset 4 * + { rendered }
  events IF
   HORIZONTAL-START { beam } DOT-DIVISOR { divisor }
+  RENDER-FAST @ SPRITE-COUNT @ 0= AND IF
+   1 RENDER-FAST-ROWS +!
+   WIDTH @ 0 ?DO
+    BG-LINE I CELLS + @ DUP indexed I CELLS + !
+    beam PALETTE-THROUGH beam divisor + TO beam
+    CELLS LINE-RGB + @ SCAN-MONO @ IF MONO-RGB THEN rendered I 4 * + L!
+   LOOP
+  ELSE
   WIDTH @ 0 DO
    BG-LINE I CELLS + @ { bg } SP-LINE I CELLS + @ { sprite }
    sprite IF sprite 1024 AND bg 0= OR IF sprite 511 AND ELSE bg THEN ELSE bg THEN
@@ -300,16 +311,22 @@ DEFER RENDER-SPRITE-LINE
    beam PALETTE-THROUGH beam divisor + TO beam
    CELLS LINE-RGB + @ SCAN-MONO @ IF MONO-RGB THEN rendered I 4 * + L!
   LOOP
+  THEN
  ELSE
   DISPLAY-FLAGS 192 AND 0= IF
    indexed WIDTH @ CELLS ERASE RGB @ mono IF MONO-RGB THEN { color }
    WIDTH @ 0 DO color rendered I 4 * + L! LOOP EXIT
   THEN
-  WIDTH @ 0 DO
+  RENDER-FAST @ SPRITE-COUNT @ 0= AND IF
+   1 RENDER-FAST-ROWS +!
+   WIDTH @ 0 ?DO
+    BG-LINE I CELLS + @ DUP indexed I CELLS + ! CELLS RGB + @ rendered I 4 * + L!
+   LOOP
+  ELSE WIDTH @ 0 DO
    BG-LINE I CELLS + @ { bg } SP-LINE I CELLS + @ { sprite }
    sprite IF sprite 1024 AND bg 0= OR IF sprite 511 AND ELSE bg THEN ELSE bg THEN
    DUP indexed I CELLS + ! CELLS RGB + @ rendered I 4 * + L!
-  LOOP
+  LOOP THEN
   mono IF rendered MONO-LINE THEN
  THEN ;
 \ Stateless helper for tests/tools; the timed video path uses its Y counter.
@@ -339,6 +356,7 @@ DEFER RENDER-SPRITE-LINE
   DROP 0 1 FRAME# +! DISPLAY-SIZE 5 REG@ 192 AND 0= DMA-BURST !
  THEN SCANLINE ! ;
 : VIDEO-RESET
+ 0 RENDER-FAST-ROWS !
  VRAM 32768 CELLS ERASE VREG 32 CELLS ERASE SATB 256 CELLS ERASE
  COLORS 512 CELLS ERASE RGB 512 CELLS ERASE PIXELS MAX-W MAX-H * CELLS ERASE
  FRAME-RGB MAX-W MAX-H * 4 * ERASE
