@@ -858,7 +858,7 @@
     "2112": [
       {
         "id": 2113,
-        "title": "descriptor捕捉時の行ID・SATB・SM・表示許可を定義",
+        "title": "[P] descriptor捕捉時の行ID・SATB・SM・表示許可を定義",
         "done": false,
         "depends_on": [
           2099
@@ -1554,7 +1554,7 @@
       },
       {
         "id": 2202,
-        "title": "白黒色変換と制御eventを実装",
+        "title": "[P] 白黒色変換と制御eventを実装",
         "done": false,
         "depends_on": [
           2201

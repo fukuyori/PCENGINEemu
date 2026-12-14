@@ -106,7 +106,7 @@
     },
     {
       "key": "desc_contract",
-      "title": "descriptor捕捉時の行ID・SATB・SM・表示許可を定義",
+      "title": "[P] descriptor捕捉時の行ID・SATB・SM・表示許可を定義",
       "parent": "desc",
       "owner": "dma_research",
       "acceptance": "frame/行世代、捕捉値、raw/timed APIの境界、RESET時の無効化を仕様化。",
@@ -1588,10 +1588,10 @@
     },
     {
       "key": "vce_code",
-      "title": "白黒色変換と制御eventを実装",
+      "title": "[P] 白黒色変換と制御eventを実装",
       "parent": 2200,
       "parent_id": 2200,
-      "owner": "dma_research",
+      "owner": "homebrew_research",
       "acceptance": "既存palette履歴を保ち、全palette再書換えでevent上限を誤消費しない。",
       "deps": [
         "vce_rules"
@@ -1637,5 +1637,6 @@
       ]
     }
   ],
-  "hardware_validation_policy": "ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。"
+  "hardware_validation_policy": "ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。",
+  "confirmation_policy": "「未確認」は後に確認作業を行うことが決まり、対応する確認タスクを登録した項目に限る。エージェントの判断で未確認項目を追加しない。確認しない項目は「検証対象外」とする。技術資料の情報不足や不確かな仕様を、新しい確認義務・完了条件へ自動的に追加しない。新たな確認範囲が必要なら、追加理由と案をまとめてユーザーへ問い合わせ、決定後に登録する。"
 }
