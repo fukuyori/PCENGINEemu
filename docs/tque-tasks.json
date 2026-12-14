@@ -157,7 +157,7 @@
       {
         "id": 2112,
         "title": "[P] スプライトdescriptorと静的cacheを実装・検証",
-        "done": false,
+        "done": true,
         "depends_on": [
           2099
         ]
@@ -229,6 +229,37 @@
         "id": 2234,
         "title": "[P] 提供Nyanjaアーカイブの内容と実行対象を分類",
         "done": true
+      },
+      {
+        "id": 2235,
+        "title": "[P] 提供HuCard ROMの一覧と実行条件を整理",
+        "done": true,
+        "depends_on": []
+      },
+      {
+        "id": 2236,
+        "title": "[P] 8KiB単位の非2冪HuCardイメージを読込",
+        "done": true,
+        "depends_on": [
+          2235
+        ]
+      },
+      {
+        "id": 2237,
+        "title": "[P] 提供8本のHuCardの起動と入力を検証",
+        "done": true,
+        "depends_on": [
+          2235,
+          2236
+        ]
+      },
+      {
+        "id": 2238,
+        "title": "[P] ZIP内の標準HuCard代表作を起動検証",
+        "done": true,
+        "depends_on": [
+          2235
+        ]
       }
     ],
     "1894": [
@@ -295,7 +326,7 @@
       {
         "id": 2149,
         "title": "[P] 最終性能改善の基準と残負荷を固定",
-        "done": false,
+        "done": true,
         "depends_on": [
           2098,
           2099
@@ -890,7 +921,7 @@
       {
         "id": 2116,
         "title": "[P] 行世代と面mask付きdouble cacheを実装",
-        "done": false,
+        "done": true,
         "depends_on": [
           2114,
           2115,
@@ -900,7 +931,7 @@
       {
         "id": 2117,
         "title": "[P] 静的snapshotと旧描画の画像・状態を照合",
-        "done": false,
+        "done": true,
         "depends_on": [
           2116,
           2099
@@ -1116,13 +1147,13 @@
       },
       {
         "id": 2143,
-        "title": "[P] 実機録音・実出力の取得可否と比較資料を確認",
-        "done": false,
+        "title": "[P] 実機比較を実施しない方針と検証範囲を記録",
+        "done": true,
         "depends_on": []
       },
       {
         "id": 2144,
-        "title": "PSGの採用モデルと実機未確認項目を確定",
+        "title": "PSGの採用モデルと検証対象外項目を確定",
         "done": false,
         "depends_on": [
           2140,
@@ -1176,7 +1207,7 @@
       {
         "id": 2150,
         "title": "[P] CPU・I/O・描画・PSGの残負荷を再計測",
-        "done": false,
+        "done": true,
         "depends_on": [
           2098,
           2099
@@ -1185,7 +1216,7 @@
       {
         "id": 2151,
         "title": "[P] 旧scalar oracleと採用判定の代表ROMを固定",
-        "done": false,
+        "done": true,
         "depends_on": [
           2098,
           2099
@@ -1194,7 +1225,7 @@
       {
         "id": 2152,
         "title": "性能の採用基準と不採用時の分岐を確定",
-        "done": false,
+        "done": true,
         "depends_on": [
           2150,
           2151,
@@ -1462,7 +1493,7 @@
       },
       {
         "id": 2185,
-        "title": "[P] 実出力・聴感確認の結果と未確認を整理",
+        "title": "[P] PC音声出力・聴感確認の結果を整理",
         "done": false,
         "depends_on": [
           2181,

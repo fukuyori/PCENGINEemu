@@ -53,7 +53,9 @@ with tempfile.TemporaryDirectory(prefix='pce-smoke-') as directory:
     a=capture(d,rom,'first'); b=capture(d,rom,'again'); check(a==b,'deterministic replay')
     headed=d/'header.pce'; headed.write_bytes(bytes(512)+rom.read_bytes())
     check(capture(d,headed,'header')==a,'512-byte copier header')
-    for count in [0,1,8191,8193,24576,1048576+8192]:
+    non_power=d/'three-banks.pce'; non_power.write_bytes(rom.read_bytes()*3)
+    check(capture(d,non_power,'three-banks')==a,'non-power-of-two HuCard loads and runs')
+    for count in [0,1,8191,8193,24577,1048576+8192]:
         bad=d/'bad.pce'; bad.write_bytes(bytes(count)); run(['--headless','--frames','1',bad],False)
     run(['--headless',d/'missing.pce'],False)
     for args in [[],['--wat'],['--frames'],['--frames','0',rom],['--frames','-1',rom],

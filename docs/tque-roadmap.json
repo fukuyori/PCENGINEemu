@@ -85,7 +85,12 @@
     "release_host": 2190,
     "release_docs": 2191,
     "release_gate": 2192,
-    "release_push": 2193
+    "release_push": 2193,
+    "provided_nyanja": 2234,
+    "provided_inventory": 2235,
+    "provided_sizes": 2236,
+    "provided_direct": 2237,
+    "provided_zip": 2238
   },
   "tasks": [
     {
@@ -577,10 +582,10 @@
     },
     {
       "key": "psg_capture",
-      "title": "[P] 実機録音・実出力の取得可否と比較資料を確認",
+      "title": "[P] 実機比較を実施しない方針と検証範囲を記録",
       "parent": "psg",
       "owner": "scroll_rom",
-      "acceptance": "実機比較を実施しない方針と、資料・参照モデル・自動試験で検証する範囲を記録する。 ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。",
+      "acceptance": "実機比較を実施しない方針と、資料・参照モデル・自動試験で検証する範囲を記録する。 ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMはroms配下の提供済みHuCardを対象とする。",
       "deps": [],
       "phase": "",
       "id": 2143,
@@ -589,7 +594,7 @@
     },
     {
       "key": "psg_decision",
-      "title": "PSGの採用モデルと実機未確認項目を確定",
+      "title": "PSGの採用モデルと検証対象外項目を確定",
       "parent": "psg",
       "owner": "メイン",
       "acceptance": "確定した不具合だけ修正し、PCM全参照・混在ROMを回帰。analog/revision/未定義設定の制限を明記。",
@@ -1298,10 +1303,10 @@
     },
     {
       "key": "audio_device",
-      "title": "[P] 実出力・聴感確認の結果と未確認を整理",
+      "title": "[P] PC音声出力・聴感確認の結果を整理",
       "parent": "audio",
       "owner": "scroll_rom",
-      "acceptance": "PC上の音声出力・聴感確認の結果と実施条件を記録する。PC-ENGINE本体との比較は実施しない。 ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。",
+      "acceptance": "PC上の音声出力・聴感確認の結果と実施条件を記録する。PC-ENGINE本体との比較は実施しない。 ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMはroms配下の提供済みHuCardを対象とする。",
       "deps": [
         "audio_limits"
       ],
@@ -1318,7 +1323,7 @@
       "title": "実時間生成・音声供給の終了条件を確認",
       "parent": "audio",
       "owner": "メイン",
-      "acceptance": "3代表ROMの実時間比>=1.0、定常queue供給とAPI異常無しを確認。未達なら完了にせず測定/性能taskへ戻す。 ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。",
+      "acceptance": "3代表ROMの実時間比>=1.0、定常queue供給とAPI異常無しを確認。未達なら完了にせず測定/性能taskへ戻す。 ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMはroms配下の提供済みHuCardを対象とする。",
       "deps": [
         "audio_dda",
         "audio_device"
@@ -1430,7 +1435,7 @@
       "title": "初期対応範囲の完了条件を総合判定",
       "parent": "finish",
       "owner": "メイン",
-      "acceptance": "互換性・性能/音声・全回帰・文書を照合。未達を合格にせず必要な追加taskを登録。 ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。",
+      "acceptance": "互換性・性能/音声・全回帰・文書を照合。未達を合格にせず必要な追加taskを登録。 ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMはroms配下の提供済みHuCardを対象とする。",
       "deps": [
         "release_tests",
         "release_host",
@@ -1635,8 +1640,82 @@
         2202,
         2203
       ]
+    },
+    {
+      "key": "provided_nyanja",
+      "title": "[P] 提供Nyanjaアーカイブの内容と実行対象を分類",
+      "parent": 1893,
+      "parent_id": 1893,
+      "owner": "homebrew_research",
+      "acceptance": "homebrew_research担当。13:46開始13:47 JST完了。7z一覧/SHAでCD形式bundle2個は完全重複、残1個はWindows EXE/DLL版。.pce無し。通常HuCardの現対象には使用せず、CD対応追加は行わない。展開/実行/素材Git追加なし。詳細docs/VALIDATION.md。",
+      "deps": [],
+      "phase": "提供ROM",
+      "id": 2234,
+      "depends_on": []
+    },
+    {
+      "key": "provided_inventory",
+      "title": "[P] 提供HuCard ROMの一覧と実行条件を整理",
+      "parent": 1893,
+      "parent_id": 1893,
+      "owner": "dma_research",
+      "acceptance": "dma_research担当。13:52 JST開始、終了予定14:05 JST。Git除外ファイルも含め、ユーザー指定romsの.pce/ZIPを列挙しheader/サイズ/mapper等から現LOAD-ROMで実行する候補を整理。ZIPは安全な一覧取得のみ、実行は後続へ。素材をGitへ追加しない。新たな未確認事項は追加しない。",
+      "deps": [],
+      "phase": "提供ROM",
+      "id": 2235,
+      "depends_on": []
+    },
+    {
+      "key": "provided_sizes",
+      "title": "[P] 8KiB単位の非2冪HuCardイメージを読込",
+      "parent": 1893,
+      "parent_id": 1893,
+      "owner": "dma_research",
+      "acceptance": "提供stun_pong/timefend/alice_event/fumobinningを拒否する現サイズ制限を修正。1MiB上限・512byte header・既存384/768KiB配置を維持し、8KiB整数倍の通常イメージと既存modulo bank配置を検証。新規未確認事項追加ではなく、提供ROMで判明した読込制限の修正。",
+      "deps": [
+        "provided_inventory"
+      ],
+      "phase": "提供ROM",
+      "id": 2236,
+      "depends_on": [
+        2235
+      ]
+    },
+    {
+      "key": "provided_direct",
+      "title": "[P] 提供8本のHuCardの起動と入力を検証",
+      "parent": 1893,
+      "parent_id": 1893,
+      "owner": "メイン",
+      "acceptance": "提供ローカル.pce8本を固定hashでheadless起動し、生成画面/PCM/CPU状態/入力/異常終了を記録。非2冪読込修正後に全件実行。起動成功を全互換性合格と扱わず、素材はGitへ追加しない。",
+      "deps": [
+        "provided_inventory",
+        "provided_sizes"
+      ],
+      "phase": "提供ROM",
+      "id": 2237,
+      "depends_on": [
+        2235,
+        2236
+      ]
+    },
+    {
+      "key": "provided_zip",
+      "title": "[P] ZIP内の標準HuCard代表作を起動検証",
+      "parent": 1893,
+      "parent_id": 1893,
+      "owner": "homebrew_research",
+      "acceptance": "一覧分類に基づき通常HuCardの代表数本を選び、build配下へ必要な.pceだけ安全に抽出して起動・入力・画面・PCMを記録。ZIP直接対応やCD/特殊mapper追加は行わず、ローカル素材はGitへ追加しない。",
+      "deps": [
+        "provided_inventory"
+      ],
+      "phase": "提供ROM",
+      "id": 2238,
+      "depends_on": [
+        2235
+      ]
     }
   ],
-  "hardware_validation_policy": "ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。",
+  "hardware_validation_policy": "ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMはroms配下の提供済みHuCardを対象とする。",
   "confirmation_policy": "「未確認」は後に確認作業を行うことが決まり、対応する確認タスクを登録した項目に限る。エージェントの判断で未確認項目を追加しない。確認しない項目は「検証対象外」とする。技術資料の情報不足や不確かな仕様を、新しい確認義務・完了条件へ自動的に追加しない。新たな確認範囲が必要なら、追加理由と案をまとめてユーザーへ問い合わせ、決定後に登録する。"
 }

@@ -64,6 +64,12 @@ CREATE FIX-WIDTHS 1 , 7 , 8 , 9 , 31 , 32 , 63 , 64 , 127 , 256 , 511 , 512 ,
 
 
 def instrument_video(source):
+    # Common current modules also load against a frozen pre-descriptor video.
+    # This fixture never uses the descriptor/cache state on that old renderer.
+    if 'DEFER SPRITE-DESCRIPTOR-RESET' not in source:
+        source = ("DEFER SPRITE-DESCRIPTOR-RESET\n"
+                  ": FIX-NO-DESCRIPTOR-RESET ;\n"
+                  "' FIX-NO-DESCRIPTOR-RESET IS SPRITE-DESCRIPTOR-RESET\n" + source)
     # Align effective/raw mode in these static render fixtures. Older baselines
     # need a compatibility cell for the common current VRAM scheduler.
     if "VARIABLE MWR-LATCH" not in source:

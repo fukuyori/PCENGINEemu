@@ -97,3 +97,9 @@ event batchingの期限には、取得開始/終了、次read edge、行cache交
 ROMでは各16dot部分を別の識別色・形にし、SAT評価上限と短blank不足を別runにする。SM/VCE分周/水平設定の全値を記録し、MWR反映後のframeを測る。取得直前/直後のCPU writeは追加waitで時刻がずれるので、命令開始時刻だけで判定せず、実際のVRAM write edgeを記録する。実機ではそのedgeを直接観測できない場合、結果画像とbusy測定からの制約として扱う。
 
 整列scheduleとsnapshot意味は独立unitの期待値を作れる。一方、odd blankの破損pattern、任意水平設定のfetch窓、partial面の残存、競合優先順位、fetch不足ORのdotは現資料で確定していない。固定scalar比較は同じ採用scheduleを異なるchunkで進めた一致を示すもので、未知のschedule自体の実機正しさを証明しない。
+
+## 静的double cacheの実装結果
+
+#2116/#2117でsprite-cache.fsを追加。2bankのheader/descriptor/4word/取得maskとsealed状態を分け、SC-CAPTURE/READ-PLANE/READ/SEAL/MATCH?/SWAP/DRAWを明示APIとした。SC-DRAWはSP-LINEと既存評価count/IRQ観測だけを生成し、既存標準rendererは変更しない。cache描画はVRAMを再読せず、palette値を保存しないため描画時点の色履歴を使える。RESETでdescriptor世代と両bankを無効にする。
+
+root reviewで空行count0のDOを?DOへ修正。独立通常1416871checks、隔離VRAMtrace1416883checksが成功。旧SP/画像/status/IRQ/count、全size/flip/pair/crop、封印後write、paletteevent、bank識別、empty/partial/word0/RESETを検証。crop外の必要4面はcacheで4000/4010/4020/4030を1回ずつ読むのに対し旧描画は0read、SM01 pair1は4020/4030の2read、cache描画は0read。この差を明示し、取得時刻改善や標準描画変更とは扱わない。

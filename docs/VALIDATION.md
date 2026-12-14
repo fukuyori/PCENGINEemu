@@ -458,7 +458,7 @@ AUTO/強制BATCH各18scenario、36比較・118snapshot・93scalar fieldsと全mu
 
 ## 実機確認の省略
 
-ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。 自動試験の成功は、実機との一致を保証するものではない。
+ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMはroms配下の提供済みHuCardを対象とする。 自動試験の成功は、実機との一致を保証するものではない。
 
 ## VCE白黒表示の採用
 
@@ -473,3 +473,11 @@ AUTO/強制BATCH各18scenario、36比較・118snapshot・93scalar fieldsと全mu
 ## 静的sprite descriptor
 
 [捕捉契約と実装](investigations/sprite-descriptor.md)に従い、SAT順16部分・行ID/世代・RAW/TIMED・RESET無効化を追加。旧rendererはそのまま使う。独立30358checks、全make testはForth1018241/host868/PCM14793/94integrationと96render golden/readtraceを含め成功。取得タイミング変更としては扱わない。
+
+## 静的cache・提供ROM読込・実行の統合回帰
+
+Forth2435111 checks、host868、生成ROMサイズ9262、隔離cache trace1416883、PCM14793frames、全自作ROM/96render golden-readtrace、106integrationが全make testで成功。旧24KiB拒否caseは8KiB単位受理の仕様へ合わせ、24KiBが実際に同じ画面/WAVを生成する正の検査と不正size拒否へ更新した。
+
+[提供8本](investigations/provided-hucard-smoke.md)と[ZIP代表3本](investigations/provided-zip-smoke.md)はそれぞれ120frame・scalar/AUTO/idleを実行。計33runの入力ありscalar/AUTOで記録対象のCPU等終端・画面・全生成WAV・保存memory一致、WAV形式/sample数も検証。全ゲーム進行/物理音声/実機の合格とは区別する。
+
+[性能基準](investigations/performance-baseline.md)と[採否分岐](investigations/performance-rules.md)も固定。通常headless coreの3ROMは19.93/38.05/25.66fpsで実時間未達のまま。
