@@ -153,6 +153,77 @@
         "id": 2099,
         "title": "[P] スプライト面wordの純decodeと構造分離を実装",
         "done": false
+      },
+      {
+        "id": 2112,
+        "title": "[P] スプライトdescriptorと静的cacheを実装・検証",
+        "done": false,
+        "depends_on": [
+          2099
+        ]
+      },
+      {
+        "id": 2118,
+        "title": "[P] 明示窓によるsprite取得clockを実装・検証",
+        "done": false,
+        "depends_on": [
+          2112
+        ]
+      },
+      {
+        "id": 2122,
+        "title": "[P] 取得窓・競合優先・不足時の採用範囲を確定",
+        "done": false,
+        "depends_on": [
+          2112
+        ]
+      },
+      {
+        "id": 2126,
+        "title": "sprite取得をtimed描画と共有busへ統合",
+        "done": false,
+        "depends_on": [
+          2118,
+          2122
+        ]
+      },
+      {
+        "id": 2131,
+        "title": "[P] fetch不足IRQとodd blankの再現範囲を確定",
+        "done": false,
+        "depends_on": [
+          2122
+        ]
+      },
+      {
+        "id": 2135,
+        "title": "[P] 表示ラッチとCPU VRAM待ちの残差を検証",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2139,
+        "title": "[P] PSG混在modeと音源比較の対応範囲を確定",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2145,
+        "title": "利用可能ROMの最終互換性と対応表を確定",
+        "done": false,
+        "depends_on": [
+          2126,
+          2131,
+          2135,
+          2139,
+          2200
+        ]
+      },
+      {
+        "id": 2200,
+        "title": "[P] VCE白黒出力と制御変更を実装・検証",
+        "done": false,
+        "depends_on": []
       }
     ],
     "1894": [
@@ -215,6 +286,86 @@
         "id": 2098,
         "title": "[P] AUTO分類の再判定を長時間ROMで実装・検証",
         "done": false
+      },
+      {
+        "id": 2149,
+        "title": "[P] 最終性能改善の基準と残負荷を固定",
+        "done": false,
+        "depends_on": [
+          2098,
+          2099
+        ]
+      },
+      {
+        "id": 2153,
+        "title": "[P] 待機loop加速の副作用と停止境界を確定",
+        "done": false,
+        "depends_on": [
+          2149
+        ]
+      },
+      {
+        "id": 2158,
+        "title": "BRA self待機加速を実装・採否判定",
+        "done": false,
+        "depends_on": [
+          2153
+        ]
+      },
+      {
+        "id": 2163,
+        "title": "VDC status待機加速を実装・採否判定",
+        "done": false,
+        "depends_on": [
+          2158
+        ]
+      },
+      {
+        "id": 2168,
+        "title": "[P] sprite非表示rowの合成fastpathを比較",
+        "done": false,
+        "depends_on": [
+          2149,
+          2099
+        ]
+      },
+      {
+        "id": 2173,
+        "title": "[P] Sigma native-code試作の利用可否を検証",
+        "done": false,
+        "depends_on": [
+          2149
+        ]
+      },
+      {
+        "id": 2177,
+        "title": "代表ROMの実時間性能を判定",
+        "done": false,
+        "depends_on": [
+          2163,
+          2168,
+          2173,
+          2126,
+          2200
+        ]
+      },
+      {
+        "id": 2180,
+        "title": "音声供給とpacingを実時間速度で仕上げる",
+        "done": false,
+        "depends_on": [
+          2177
+        ]
+      },
+      {
+        "id": 2187,
+        "title": "最終統合・初期版の終了判定",
+        "done": false,
+        "depends_on": [
+          2145,
+          2180,
+          1893
+        ]
       }
     ],
     "1923": [
@@ -673,6 +824,758 @@
         "id": 2097,
         "title": "二つのframe loopの回帰と通常build性能を比較",
         "done": true
+      }
+    ],
+    "2098": [
+      {
+        "id": 2107,
+        "title": "[P] cold入口の再probe期限と分類更新を実装",
+        "done": false
+      },
+      {
+        "id": 2108,
+        "title": "[P] 負荷変化・再probe・hook保持を独立比較",
+        "done": false
+      },
+      {
+        "id": 2109,
+        "title": "AUTO再判定の全体回帰と長時間性能を測定",
+        "done": false
+      }
+    ],
+    "2099": [
+      {
+        "id": 2110,
+        "title": "[P] 面wordの純decodeと既存wrapperを分離",
+        "done": false
+      },
+      {
+        "id": 2111,
+        "title": "[P] decode期待値と旧読出しtraceを独立検証",
+        "done": false
+      }
+    ],
+    "2112": [
+      {
+        "id": 2113,
+        "title": "descriptor捕捉時の行ID・SATB・SM・表示許可を定義",
+        "done": false,
+        "depends_on": [
+          2099
+        ]
+      },
+      {
+        "id": 2114,
+        "title": "[P] SAT順16部分descriptorと反転・cropを実装",
+        "done": false,
+        "depends_on": [
+          2113,
+          2099
+        ]
+      },
+      {
+        "id": 2115,
+        "title": "[P] descriptorの独立幾何期待値を検証",
+        "done": false,
+        "depends_on": [
+          2113,
+          2099
+        ]
+      },
+      {
+        "id": 2116,
+        "title": "[P] 行世代と面mask付きdouble cacheを実装",
+        "done": false,
+        "depends_on": [
+          2114,
+          2115,
+          2099
+        ]
+      },
+      {
+        "id": 2117,
+        "title": "[P] 静的snapshotと旧描画の画像・状態を照合",
+        "done": false,
+        "depends_on": [
+          2116,
+          2099
+        ]
+      }
+    ],
+    "2118": [
+      {
+        "id": 2119,
+        "title": "[P] 面read順と取得maskのclock進行を実装",
+        "done": false,
+        "depends_on": [
+          2112
+        ]
+      },
+      {
+        "id": 2120,
+        "title": "[P] read境界・途中write・openbusを独立検証",
+        "done": false,
+        "depends_on": [
+          2112
+        ]
+      },
+      {
+        "id": 2121,
+        "title": "1masterと任意chunkの取得状態を照合",
+        "done": false,
+        "depends_on": [
+          2119,
+          2120,
+          2112
+        ]
+      }
+    ],
+    "2122": [
+      {
+        "id": 2123,
+        "title": "[P] 水平設定と取得窓の一次資料・固定参照を照合",
+        "done": false,
+        "depends_on": [
+          2112
+        ]
+      },
+      {
+        "id": 2124,
+        "title": "[P] 取得不足と評価上限を分ける観測ROMを準備",
+        "done": false,
+        "depends_on": [
+          2112
+        ]
+      },
+      {
+        "id": 2125,
+        "title": "取得窓と優先順の採否・未対応条件を決定",
+        "done": false,
+        "depends_on": [
+          2123,
+          2124,
+          2112
+        ]
+      }
+    ],
+    "2126": [
+      {
+        "id": 2127,
+        "title": "行cache交換と最初・最後の表示行を接続",
+        "done": false,
+        "depends_on": [
+          2118,
+          2122
+        ]
+      },
+      {
+        "id": 2128,
+        "title": "CPU待ち無し・prefix・suffixの取得進行を接続",
+        "done": false,
+        "depends_on": [
+          2127,
+          2118,
+          2122
+        ]
+      },
+      {
+        "id": 2129,
+        "title": "[P] sprite予定と実行中のbatch期限を接続",
+        "done": false,
+        "depends_on": [
+          2128,
+          2118,
+          2122
+        ]
+      },
+      {
+        "id": 2130,
+        "title": "timed取得のROM・chunk・公開APIを回帰検証",
+        "done": false,
+        "depends_on": [
+          2128,
+          2129,
+          2118,
+          2122
+        ]
+      }
+    ],
+    "2131": [
+      {
+        "id": 2132,
+        "title": "[P] partial取得・CGX・odd blankの再現条件を整理",
+        "done": false,
+        "depends_on": [
+          2122
+        ]
+      },
+      {
+        "id": 2133,
+        "title": "不足時動作の採否と制限を確定",
+        "done": false,
+        "depends_on": [
+          2132,
+          2122
+        ]
+      },
+      {
+        "id": 2134,
+        "title": "採用した不足動作と既存IRQを回帰検証",
+        "done": false,
+        "depends_on": [
+          2133,
+          2122
+        ]
+      }
+    ],
+    "2135": [
+      {
+        "id": 2136,
+        "title": "[P] CPU_Testの起動条件と比較画像を揃える",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2137,
+        "title": "[P] latchとCPU VRAM待ちの境界掃引ROMを追加",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2138,
+        "title": "位相・初期遅延の採用値と残制限を確定",
+        "done": false,
+        "depends_on": [
+          2136,
+          2137,
+          2197,
+          2198,
+          2199
+        ]
+      },
+      {
+        "id": 2195,
+        "title": "[P] VDC/VCE同期とH/V設定の捕捉条件を定義",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2196,
+        "title": "確認した水平設定ラッチと同期を実装",
+        "done": false,
+        "depends_on": [
+          2195
+        ]
+      },
+      {
+        "id": 2197,
+        "title": "確認した垂直設定ラッチと同期を実装",
+        "done": false,
+        "depends_on": [
+          2196
+        ]
+      },
+      {
+        "id": 2198,
+        "title": "[P] H/V設定変更と262/263行の独立ROMを検証",
+        "done": false,
+        "depends_on": [
+          2195
+        ]
+      },
+      {
+        "id": 2199,
+        "title": "[P] DRAM refreshと無効timing設定の対応範囲を確定",
+        "done": false,
+        "depends_on": []
+      }
+    ],
+    "2139": [
+      {
+        "id": 2140,
+        "title": "[P] 再生中wave書込みとDDA遷移のROMを検証",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2141,
+        "title": "[P] DDA・noise・LFO混在の独立ROMを検証",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2142,
+        "title": "[P] 音量・左右balance・DC・帯域の比較手順を固定",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2143,
+        "title": "[P] 実機録音・実出力の取得可否と比較資料を確認",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2144,
+        "title": "PSGの採用モデルと実機未確認項目を確定",
+        "done": false,
+        "depends_on": [
+          2140,
+          2141,
+          2142,
+          2143
+        ]
+      }
+    ],
+    "2145": [
+      {
+        "id": 2146,
+        "title": "[P] CPU_Test全16ページを同条件で最終検証",
+        "done": false,
+        "depends_on": [
+          2126,
+          2131,
+          2135,
+          2139,
+          2200
+        ]
+      },
+      {
+        "id": 2147,
+        "title": "[P] freem pongの入力・再現性・継続動作を最終検証",
+        "done": false,
+        "depends_on": [
+          2126,
+          2131,
+          2135,
+          2139,
+          2200
+        ]
+      },
+      {
+        "id": 2148,
+        "title": "標準HuCard対応表と未対応条件を確定",
+        "done": false,
+        "depends_on": [
+          2146,
+          2147,
+          2126,
+          2131,
+          2135,
+          2139,
+          2200
+        ]
+      }
+    ],
+    "2149": [
+      {
+        "id": 2150,
+        "title": "[P] CPU・I/O・描画・PSGの残負荷を再計測",
+        "done": false,
+        "depends_on": [
+          2098,
+          2099
+        ]
+      },
+      {
+        "id": 2151,
+        "title": "[P] 旧scalar oracleと採用判定の代表ROMを固定",
+        "done": false,
+        "depends_on": [
+          2098,
+          2099
+        ]
+      },
+      {
+        "id": 2152,
+        "title": "性能の採用基準と不採用時の分岐を確定",
+        "done": false,
+        "depends_on": [
+          2150,
+          2151,
+          2098,
+          2099
+        ]
+      }
+    ],
+    "2153": [
+      {
+        "id": 2154,
+        "title": "[P] BRA selfとVDC pollのCPU状態遷移を定義",
+        "done": false,
+        "depends_on": [
+          2149
+        ]
+      },
+      {
+        "id": 2155,
+        "title": "[P] ROM自己書換え・MPR・RESET時の認識失効を定義",
+        "done": false,
+        "depends_on": [
+          2149
+        ]
+      },
+      {
+        "id": 2156,
+        "title": "[P] 待機加速の独立状態・停止境界ROMを準備",
+        "done": false,
+        "depends_on": [
+          2149
+        ]
+      },
+      {
+        "id": 2157,
+        "title": "待機加速の採用可能範囲を決定",
+        "done": false,
+        "depends_on": [
+          2154,
+          2155,
+          2156,
+          2149
+        ]
+      }
+    ],
+    "2158": [
+      {
+        "id": 2159,
+        "title": "安全なBRA self認識とfallbackを実装",
+        "done": false,
+        "depends_on": [
+          2153
+        ]
+      },
+      {
+        "id": 2160,
+        "title": "BRA反復のCPU状態とclock一括進行を実装",
+        "done": false,
+        "depends_on": [
+          2159,
+          2153
+        ]
+      },
+      {
+        "id": 2161,
+        "title": "[P] BRA加速の全状態・event境界を独立検証",
+        "done": false,
+        "depends_on": [
+          2153
+        ]
+      },
+      {
+        "id": 2162,
+        "title": "BRA加速の通常build性能と採否を記録",
+        "done": false,
+        "depends_on": [
+          2160,
+          2161,
+          2153
+        ]
+      }
+    ],
+    "2163": [
+      {
+        "id": 2164,
+        "title": "VDC status pollの認識・ACK安全条件を実装",
+        "done": false,
+        "depends_on": [
+          2158
+        ]
+      },
+      {
+        "id": 2165,
+        "title": "poll反復のflags・PC・cycle進行を実装",
+        "done": false,
+        "depends_on": [
+          2164,
+          2158
+        ]
+      },
+      {
+        "id": 2166,
+        "title": "[P] pollのIRQ・ACK・再bind・自己書換えを検証",
+        "done": false,
+        "depends_on": [
+          2158
+        ]
+      },
+      {
+        "id": 2167,
+        "title": "poll加速の互換性・性能と採否を記録",
+        "done": false,
+        "depends_on": [
+          2165,
+          2166,
+          2158
+        ]
+      }
+    ],
+    "2168": [
+      {
+        "id": 2169,
+        "title": "[P] 評価・取得・描画を省略しない短絡条件を定義",
+        "done": false,
+        "depends_on": [
+          2149,
+          2099
+        ]
+      },
+      {
+        "id": 2170,
+        "title": "sprite無しrowのpixel合成を短絡",
+        "done": false,
+        "depends_on": [
+          2169,
+          2149,
+          2099
+        ]
+      },
+      {
+        "id": 2171,
+        "title": "[P] 全画素・状態・VRAM read列を旧版と照合",
+        "done": false,
+        "depends_on": [
+          2169,
+          2149,
+          2099
+        ]
+      },
+      {
+        "id": 2172,
+        "title": "合成fastpathの通常build性能と採否を記録",
+        "done": false,
+        "depends_on": [
+          2170,
+          2171,
+          2149,
+          2099
+        ]
+      }
+    ],
+    "2173": [
+      {
+        "id": 2174,
+        "title": "native-code機能・命令coverage・制約を確認",
+        "done": false,
+        "depends_on": [
+          2149
+        ]
+      },
+      {
+        "id": 2175,
+        "title": "隔離copyで対応buildと最小試験を実行",
+        "done": false,
+        "depends_on": [
+          2174,
+          2149
+        ]
+      },
+      {
+        "id": 2176,
+        "title": "native利用の同値性・速度・採否を確定",
+        "done": false,
+        "depends_on": [
+          2175,
+          2149
+        ]
+      }
+    ],
+    "2177": [
+      {
+        "id": 2178,
+        "title": "3代表ROMの起動込み・定常速度を測定",
+        "done": false,
+        "depends_on": [
+          2163,
+          2168,
+          2173,
+          2126,
+          2200
+        ]
+      },
+      {
+        "id": 2179,
+        "title": "実時間比の合否と未達時の次工程を判定",
+        "done": false,
+        "depends_on": [
+          2178,
+          2163,
+          2168,
+          2173,
+          2126,
+          2200
+        ]
+      },
+      {
+        "id": 2194,
+        "title": "3代表ROMの実時間比1.0以上を達成確認",
+        "done": false,
+        "depends_on": [
+          2179,
+          2163,
+          2168,
+          2173,
+          2126,
+          2200
+        ]
+      }
+    ],
+    "2180": [
+      {
+        "id": 2181,
+        "title": "連続音声の合格基準と測定範囲を固定",
+        "done": false,
+        "depends_on": [
+          2177
+        ]
+      },
+      {
+        "id": 2182,
+        "title": "preroll・queue水位・pacingを調整",
+        "done": false,
+        "depends_on": [
+          2181,
+          2177
+        ]
+      },
+      {
+        "id": 2183,
+        "title": "波形ROMで10分連続再生を測定",
+        "done": false,
+        "depends_on": [
+          2182,
+          2177
+        ]
+      },
+      {
+        "id": 2184,
+        "title": "DDA・noise・LFO ROMで連続再生を測定",
+        "done": false,
+        "depends_on": [
+          2183,
+          2177
+        ]
+      },
+      {
+        "id": 2185,
+        "title": "[P] 実出力・聴感確認の結果と未確認を整理",
+        "done": false,
+        "depends_on": [
+          2181,
+          2177
+        ]
+      },
+      {
+        "id": 2186,
+        "title": "実時間生成・音声供給の終了条件を確認",
+        "done": false,
+        "depends_on": [
+          2184,
+          2185,
+          2177
+        ]
+      }
+    ],
+    "2187": [
+      {
+        "id": 2188,
+        "title": "検証対象のcode・Sigma・ROM・設定を固定",
+        "done": false,
+        "depends_on": [
+          2145,
+          2180,
+          1893
+        ]
+      },
+      {
+        "id": 2189,
+        "title": "[P] 最終candidateの全自動回帰を実行",
+        "done": false,
+        "depends_on": [
+          2188,
+          2145,
+          2180,
+          1893
+        ]
+      },
+      {
+        "id": 2190,
+        "title": "[P] 冷起動・RESET・終了・再起動・異常cleanupを検証",
+        "done": false,
+        "depends_on": [
+          2188,
+          2145,
+          2180,
+          1893
+        ]
+      },
+      {
+        "id": 2191,
+        "title": "[P] 実行手順・対応表・性能・制限・出典を更新",
+        "done": false,
+        "depends_on": [
+          2188,
+          2145,
+          2180,
+          1893
+        ]
+      },
+      {
+        "id": 2192,
+        "title": "初期対応範囲の完了条件を総合判定",
+        "done": false,
+        "depends_on": [
+          2189,
+          2190,
+          2191,
+          2186,
+          2145,
+          2180,
+          1893
+        ]
+      },
+      {
+        "id": 2193,
+        "title": "最終commit・pushとremote一致を確認",
+        "done": false,
+        "depends_on": [
+          2192,
+          2145,
+          2180,
+          1893
+        ]
+      }
+    ],
+    "2200": [
+      {
+        "id": 2201,
+        "title": "[P] 白黒modeの色変換と制御反映を定義",
+        "done": false,
+        "depends_on": []
+      },
+      {
+        "id": 2202,
+        "title": "白黒色変換と制御eventを実装",
+        "done": false,
+        "depends_on": [
+          2201
+        ]
+      },
+      {
+        "id": 2203,
+        "title": "[P] 白黒512色と制御切替え前後の画素を検証",
+        "done": false,
+        "depends_on": [
+          2201
+        ]
+      },
+      {
+        "id": 2204,
+        "title": "VCE変更の回帰と採用範囲を確定",
+        "done": false,
+        "depends_on": [
+          2202,
+          2203
+        ]
       }
     ]
   }

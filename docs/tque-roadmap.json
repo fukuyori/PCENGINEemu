@@ -1,0 +1,1640 @@
+{
+  "root": 1867,
+  "scope": "通常HuCard/NTSC/標準1padの初期版。対象外拡張と実機未確認の項目は制限として分離。",
+  "current": {
+    "current_reprobe": 2098,
+    "current_decode": 2099,
+    "desc": 2112,
+    "desc_contract": 2113,
+    "desc_code": 2114,
+    "desc_test": 2115,
+    "cache_code": 2116,
+    "cache_test": 2117,
+    "schedule": 2118,
+    "schedule_code": 2119,
+    "schedule_test": 2120,
+    "schedule_chunk": 2121,
+    "window": 2122,
+    "window_compare": 2123,
+    "window_rom": 2124,
+    "window_decision": 2125,
+    "timed": 2126,
+    "timed_rows": 2127,
+    "timed_bus": 2128,
+    "timed_batch": 2129,
+    "timed_regress": 2130,
+    "shortage": 2131,
+    "shortage_fixture": 2132,
+    "shortage_decision": 2133,
+    "shortage_verify": 2134,
+    "phase": 2135,
+    "phase_setup": 2136,
+    "phase_rom": 2137,
+    "phase_decide": 2138,
+    "psg": 2139,
+    "psg_wave": 2140,
+    "psg_mix": 2141,
+    "psg_gain": 2142,
+    "psg_capture": 2143,
+    "psg_decision": 2144,
+    "compat": 2145,
+    "compat_cpu": 2146,
+    "compat_pong": 2147,
+    "compat_matrix": 2148,
+    "perfbase": 2149,
+    "perf_profile": 2150,
+    "perf_oracle": 2151,
+    "perf_rules": 2152,
+    "waitspec": 2153,
+    "wait_sem": 2154,
+    "wait_invalidate": 2155,
+    "wait_fixture": 2156,
+    "wait_accept": 2157,
+    "bra": 2158,
+    "bra_detect": 2159,
+    "bra_advance": 2160,
+    "bra_test": 2161,
+    "bra_decision": 2162,
+    "poll": 2163,
+    "poll_detect": 2164,
+    "poll_advance": 2165,
+    "poll_test": 2166,
+    "poll_decision": 2167,
+    "compose": 2168,
+    "compose_rules": 2169,
+    "compose_code": 2170,
+    "compose_test": 2171,
+    "compose_decision": 2172,
+    "native": 2173,
+    "native_cap": 2174,
+    "native_build": 2175,
+    "native_decision": 2176,
+    "speedgate": 2177,
+    "speed_runs": 2178,
+    "speed_result": 2179,
+    "audio": 2180,
+    "audio_limits": 2181,
+    "audio_tune": 2182,
+    "audio_wave": 2183,
+    "audio_dda": 2184,
+    "audio_device": 2185,
+    "realtime_gate": 2186,
+    "finish": 2187,
+    "release_freeze": 2188,
+    "release_tests": 2189,
+    "release_host": 2190,
+    "release_docs": 2191,
+    "release_gate": 2192,
+    "release_push": 2193
+  },
+  "tasks": [
+    {
+      "key": "desc",
+      "title": "[P] スプライトdescriptorと静的cacheを実装・検証",
+      "parent": 1893,
+      "owner": "dma_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "current_decode"
+      ],
+      "phase": "映像1",
+      "id": 2112,
+      "parent_id": 1893,
+      "depends_on": [
+        2099
+      ]
+    },
+    {
+      "key": "desc_contract",
+      "title": "descriptor捕捉時の行ID・SATB・SM・表示許可を定義",
+      "parent": "desc",
+      "owner": "dma_research",
+      "acceptance": "frame/行世代、捕捉値、raw/timed APIの境界、RESET時の無効化を仕様化。",
+      "deps": [],
+      "phase": "",
+      "id": 2113,
+      "parent_id": 2112,
+      "depends_on": [
+        2099
+      ]
+    },
+    {
+      "key": "desc_code",
+      "title": "[P] SAT順16部分descriptorと反転・cropを実装",
+      "parent": "desc",
+      "owner": "dma_research",
+      "acceptance": "wide残1枠・画面外/透明の枠消費・全高さ・画面halfとpattern halfを保持。",
+      "deps": [
+        "desc_contract"
+      ],
+      "phase": "",
+      "id": 2114,
+      "parent_id": 2112,
+      "depends_on": [
+        2113,
+        2099
+      ]
+    },
+    {
+      "key": "desc_test",
+      "title": "[P] descriptorの独立幾何期待値を検証",
+      "parent": "desc",
+      "owner": "scroll_rom",
+      "acceptance": "0/1/15/16/17枠、wide/反転/画面外/全高さを独立表と照合。",
+      "deps": [
+        "desc_contract"
+      ],
+      "phase": "",
+      "id": 2115,
+      "parent_id": 2112,
+      "depends_on": [
+        2113,
+        2099
+      ]
+    },
+    {
+      "key": "cache_code",
+      "title": "[P] 行世代と面mask付きdouble cacheを実装",
+      "parent": "desc",
+      "owner": "dma_research",
+      "acceptance": "未取得と値0を区別し、封印後のVRAM/SAT変更が取得値を変えない。",
+      "deps": [
+        "desc_code",
+        "desc_test"
+      ],
+      "phase": "",
+      "id": 2116,
+      "parent_id": 2112,
+      "depends_on": [
+        2114,
+        2115,
+        2099
+      ]
+    },
+    {
+      "key": "cache_test",
+      "title": "[P] 静的snapshotと旧描画の画像・状態を照合",
+      "parent": "desc",
+      "owner": "scroll_rom",
+      "acceptance": "priority/collision/palette event/行不一致/前frame残存/RESETを比較。読出し数の変化を別に記録。",
+      "deps": [
+        "cache_code"
+      ],
+      "phase": "",
+      "id": 2117,
+      "parent_id": 2112,
+      "depends_on": [
+        2116,
+        2099
+      ]
+    },
+    {
+      "key": "schedule",
+      "title": "[P] 明示窓によるsprite取得clockを実装・検証",
+      "parent": 1893,
+      "owner": "dma_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "desc"
+      ],
+      "phase": "映像2",
+      "id": 2118,
+      "parent_id": 1893,
+      "depends_on": [
+        2112
+      ]
+    },
+    {
+      "key": "schedule_code",
+      "title": "[P] 面read順と取得maskのclock進行を実装",
+      "parent": "schedule",
+      "owner": "dma_research",
+      "acceptance": "入力窓でSM別整列scheduleを進め、read edge所有と完了状態を返す。実機未確定の窓は固定しない。",
+      "deps": [],
+      "phase": "",
+      "id": 2119,
+      "parent_id": 2118,
+      "depends_on": [
+        2112
+      ]
+    },
+    {
+      "key": "schedule_test",
+      "title": "[P] read境界・途中write・openbusを独立検証",
+      "parent": "schedule",
+      "owner": "scroll_rom",
+      "acceptance": "edge直前/一致/直後、非選択面未読、read後write不反映、未搭載VRAMを照合。",
+      "deps": [],
+      "phase": "",
+      "id": 2120,
+      "parent_id": 2118,
+      "depends_on": [
+        2112
+      ]
+    },
+    {
+      "key": "schedule_chunk",
+      "title": "1masterと任意chunkの取得状態を照合",
+      "parent": "schedule",
+      "owner": "メイン",
+      "acceptance": "/2,/3,/4、窓端点/行境界のcache/mask/read列/所有者が一致。",
+      "deps": [
+        "schedule_code",
+        "schedule_test"
+      ],
+      "phase": "",
+      "id": 2121,
+      "parent_id": 2118,
+      "depends_on": [
+        2119,
+        2120,
+        2112
+      ]
+    },
+    {
+      "key": "window",
+      "title": "[P] 取得窓・競合優先・不足時の採用範囲を確定",
+      "parent": 1893,
+      "owner": "dma_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "desc"
+      ],
+      "phase": "映像3",
+      "id": 2122,
+      "parent_id": 1893,
+      "depends_on": [
+        2112
+      ]
+    },
+    {
+      "key": "window_compare",
+      "title": "[P] 水平設定と取得窓の一次資料・固定参照を照合",
+      "parent": "window",
+      "owner": "dma_research",
+      "acceptance": "通常設定、pre-visible、最初/最終表示行の窓候補と参照差を表にする。HSYNC禁止の二重減算を避ける。",
+      "deps": [],
+      "phase": "",
+      "id": 2123,
+      "parent_id": 2122,
+      "depends_on": [
+        2112
+      ]
+    },
+    {
+      "key": "window_rom",
+      "title": "[P] 取得不足と評価上限を分ける観測ROMを準備",
+      "parent": "window",
+      "owner": "scroll_rom",
+      "acceptance": "SM/分周/blank幅と実write時刻を記録し、16枠超過と短blankを別試行にする。",
+      "deps": [],
+      "phase": "",
+      "id": 2124,
+      "parent_id": 2122,
+      "depends_on": [
+        2112
+      ]
+    },
+    {
+      "key": "window_decision",
+      "title": "取得窓と優先順の採否・未対応条件を決定",
+      "parent": "window",
+      "owner": "メイン",
+      "acceptance": "一次確定/参照選択/未確認を分け、限定採用または保留理由を明記。未測定値を推定実装しない。",
+      "deps": [
+        "window_compare",
+        "window_rom"
+      ],
+      "phase": "",
+      "id": 2125,
+      "parent_id": 2122,
+      "depends_on": [
+        2123,
+        2124,
+        2112
+      ]
+    },
+    {
+      "key": "timed",
+      "title": "sprite取得をtimed描画と共有busへ統合",
+      "parent": 1893,
+      "owner": "dma_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "schedule",
+        "window"
+      ],
+      "phase": "映像4",
+      "id": 2126,
+      "parent_id": 1893,
+      "depends_on": [
+        2118,
+        2122
+      ]
+    },
+    {
+      "key": "timed_rows",
+      "title": "行cache交換と最初・最後の表示行を接続",
+      "parent": "timed",
+      "owner": "dma_research",
+      "acceptance": "対象frame/行IDで交換し、paletteは取得wordと分離。stale cacheを出さない。",
+      "deps": [],
+      "phase": "",
+      "id": 2127,
+      "parent_id": 2126,
+      "depends_on": [
+        2118,
+        2122
+      ]
+    },
+    {
+      "key": "timed_bus",
+      "title": "CPU待ち無し・prefix・suffixの取得進行を接続",
+      "parent": "timed",
+      "owner": "dma_research",
+      "acceptance": "全bus進行経路とCPU/DMA優先を選択表どおり接続。最終read edgeの二重割当てを防ぐ。",
+      "deps": [
+        "timed_rows"
+      ],
+      "phase": "",
+      "id": 2128,
+      "parent_id": 2126,
+      "depends_on": [
+        2127,
+        2118,
+        2122
+      ]
+    },
+    {
+      "key": "timed_batch",
+      "title": "[P] sprite予定と実行中のbatch期限を接続",
+      "parent": "timed",
+      "owner": "homebrew_research",
+      "acceptance": "開始/終了/read/cache交換の期限、または安全なscalar fallbackを実装。",
+      "deps": [
+        "timed_bus"
+      ],
+      "phase": "",
+      "id": 2129,
+      "parent_id": 2126,
+      "depends_on": [
+        2128,
+        2118,
+        2122
+      ]
+    },
+    {
+      "key": "timed_regress",
+      "title": "timed取得のROM・chunk・公開APIを回帰検証",
+      "parent": "timed",
+      "owner": "scroll_rom",
+      "acceptance": "STEP/zero/THROW、CPU pending有無、BSY意味、十分な窓の期待画像を検証。新busを旧pixel読出し列だけで正当化しない。",
+      "deps": [
+        "timed_bus",
+        "timed_batch"
+      ],
+      "phase": "",
+      "id": 2130,
+      "parent_id": 2126,
+      "depends_on": [
+        2128,
+        2129,
+        2118,
+        2122
+      ]
+    },
+    {
+      "key": "shortage",
+      "title": "[P] fetch不足IRQとodd blankの再現範囲を確定",
+      "parent": 1893,
+      "owner": "dma_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "window"
+      ],
+      "phase": "映像5",
+      "id": 2131,
+      "parent_id": 1893,
+      "depends_on": [
+        2122
+      ]
+    },
+    {
+      "key": "shortage_fixture",
+      "title": "[P] partial取得・CGX・odd blankの再現条件を整理",
+      "parent": "shortage",
+      "owner": "dma_research",
+      "acceptance": "ROM条件/固定参照の差/実機未取得事項を記録し、不足ORと既存16枠IRQを分離。",
+      "deps": [],
+      "phase": "",
+      "id": 2132,
+      "parent_id": 2131,
+      "depends_on": [
+        2122
+      ]
+    },
+    {
+      "key": "shortage_decision",
+      "title": "不足時動作の採否と制限を確定",
+      "parent": "shortage",
+      "owner": "メイン",
+      "acceptance": "確定範囲の変更を選び、未確認のpartial出力/IRQ dot/odd phaseは保留または未対応と明記。",
+      "deps": [
+        "shortage_fixture"
+      ],
+      "phase": "",
+      "id": 2133,
+      "parent_id": 2131,
+      "depends_on": [
+        2132,
+        2122
+      ]
+    },
+    {
+      "key": "shortage_verify",
+      "title": "採用した不足動作と既存IRQを回帰検証",
+      "parent": "shortage",
+      "owner": "scroll_rom",
+      "acceptance": "採用変更のみ独立期待値で検証。保留なら非変更・制限・判断根拠を照合する。",
+      "deps": [
+        "shortage_decision"
+      ],
+      "phase": "",
+      "id": 2134,
+      "parent_id": 2131,
+      "depends_on": [
+        2133,
+        2122
+      ]
+    },
+    {
+      "key": "phase",
+      "title": "[P] 表示ラッチとCPU VRAM待ちの残差を検証",
+      "parent": 1893,
+      "owner": "dma_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [],
+      "phase": "映像6",
+      "id": 2135,
+      "parent_id": 1893,
+      "depends_on": []
+    },
+    {
+      "key": "phase_setup",
+      "title": "[P] CPU_Testの起動条件と比較画像を揃える",
+      "parent": "phase",
+      "owner": "scroll_rom",
+      "acceptance": "ROMhash、cold start/メニュー、SSDS3/他emulator資料を区別して同条件比較表を作る。",
+      "deps": [],
+      "phase": "",
+      "id": 2136,
+      "parent_id": 2135,
+      "depends_on": []
+    },
+    {
+      "key": "phase_rom",
+      "title": "[P] latchとCPU VRAM待ちの境界掃引ROMを追加",
+      "parent": "phase",
+      "owner": "dma_research",
+      "acceptance": "BXR/BYR/MWR/分周/ポートwaitの前後を実write時刻と画像で観測し、未確認位相を分類。",
+      "deps": [],
+      "phase": "",
+      "id": 2137,
+      "parent_id": 2135,
+      "depends_on": []
+    },
+    {
+      "key": "phase_decide",
+      "title": "位相・初期遅延の採用値と残制限を確定",
+      "parent": "phase",
+      "owner": "メイン",
+      "acceptance": "資料/実測/参照の根拠を残し、確定変更は回帰、未確認は対応表へ。",
+      "deps": [
+        "phase_setup",
+        "phase_rom",
+        "v_latch",
+        "hv_test",
+        "refresh_scope"
+      ],
+      "phase": "",
+      "id": 2138,
+      "parent_id": 2135,
+      "depends_on": [
+        2136,
+        2137,
+        2197,
+        2198,
+        2199
+      ]
+    },
+    {
+      "key": "psg",
+      "title": "[P] PSG混在modeと音源比較の対応範囲を確定",
+      "parent": 1893,
+      "owner": "scroll_rom",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [],
+      "phase": "音源精度",
+      "id": 2139,
+      "parent_id": 1893,
+      "depends_on": []
+    },
+    {
+      "key": "psg_wave",
+      "title": "[P] 再生中wave書込みとDDA遷移のROMを検証",
+      "parent": "psg",
+      "owner": "scroll_rom",
+      "acceptance": "非対称wave、書込位相、ON/DDA遷移ごとのregister列・PCMと採用モデルを照合。",
+      "deps": [],
+      "phase": "",
+      "id": 2140,
+      "parent_id": 2139,
+      "depends_on": []
+    },
+    {
+      "key": "psg_mix",
+      "title": "[P] DDA・noise・LFO混在の独立ROMを検証",
+      "parent": "psg",
+      "owner": "scroll_rom",
+      "acceptance": "勝者/可聴source/TRG/ON解除とnoise自由走行を分離。未定義freq0を正規動作の合格にしない。",
+      "deps": [],
+      "phase": "",
+      "id": 2141,
+      "parent_id": 2139,
+      "depends_on": []
+    },
+    {
+      "key": "psg_gain",
+      "title": "[P] 音量・左右balance・DC・帯域の比較手順を固定",
+      "parent": "psg",
+      "owner": "scroll_rom",
+      "acceptance": "gain sweepと中心値stepを測り、デジタル参照と実機/ADC録音の評価を区別。",
+      "deps": [],
+      "phase": "",
+      "id": 2142,
+      "parent_id": 2139,
+      "depends_on": []
+    },
+    {
+      "key": "psg_capture",
+      "title": "[P] 実機録音・実出力の取得可否と比較資料を確認",
+      "parent": "psg",
+      "owner": "scroll_rom",
+      "acceptance": "正当入手資料/測定環境/個体条件を記録。取得できなければ未確認として残し、一致を捏造しない。",
+      "deps": [],
+      "phase": "",
+      "id": 2143,
+      "parent_id": 2139,
+      "depends_on": []
+    },
+    {
+      "key": "psg_decision",
+      "title": "PSGの採用モデルと実機未確認項目を確定",
+      "parent": "psg",
+      "owner": "メイン",
+      "acceptance": "確定した不具合だけ修正し、PCM全参照・混在ROMを回帰。analog/revision/未定義設定の制限を明記。",
+      "deps": [
+        "psg_wave",
+        "psg_mix",
+        "psg_gain",
+        "psg_capture"
+      ],
+      "phase": "",
+      "id": 2144,
+      "parent_id": 2139,
+      "depends_on": [
+        2140,
+        2141,
+        2142,
+        2143
+      ]
+    },
+    {
+      "key": "compat",
+      "title": "利用可能ROMの最終互換性と対応表を確定",
+      "parent": 1893,
+      "owner": "メイン",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "timed",
+        "shortage",
+        "phase",
+        "psg",
+        "vce"
+      ],
+      "phase": "互換性",
+      "id": 2145,
+      "parent_id": 1893,
+      "depends_on": [
+        2126,
+        2131,
+        2135,
+        2139,
+        2200
+      ]
+    },
+    {
+      "key": "compat_cpu",
+      "title": "[P] CPU_Test全16ページを同条件で最終検証",
+      "parent": "compat",
+      "owner": "scroll_rom",
+      "acceptance": "670frames、設定/ROMhash/画像/境界値を保存。意図したtiming変更は根拠付き期待値で判定。",
+      "deps": [],
+      "phase": "",
+      "id": 2146,
+      "parent_id": 2145,
+      "depends_on": [
+        2126,
+        2131,
+        2135,
+        2139,
+        2200
+      ]
+    },
+    {
+      "key": "compat_pong",
+      "title": "[P] freem pongの入力・再現性・継続動作を最終検証",
+      "parent": "compat",
+      "owner": "homebrew_research",
+      "acceptance": "同じ入力列のcold start/RESET/長期状態、RUNの既知multi-pad制限とsoftware stubを区別。",
+      "deps": [],
+      "phase": "",
+      "id": 2147,
+      "parent_id": 2145,
+      "depends_on": [
+        2126,
+        2131,
+        2135,
+        2139,
+        2200
+      ]
+    },
+    {
+      "key": "compat_matrix",
+      "title": "標準HuCard対応表と未対応条件を確定",
+      "parent": "compat",
+      "owner": "メイン",
+      "acceptance": "提供/合法ROMの起動・入力・画像・音声の合否をまとめ、市販未試験や対象外機能を合格にしない。",
+      "deps": [
+        "compat_cpu",
+        "compat_pong"
+      ],
+      "phase": "",
+      "id": 2148,
+      "parent_id": 2145,
+      "depends_on": [
+        2146,
+        2147,
+        2126,
+        2131,
+        2135,
+        2139,
+        2200
+      ]
+    },
+    {
+      "key": "perfbase",
+      "title": "[P] 最終性能改善の基準と残負荷を固定",
+      "parent": 1894,
+      "owner": "homebrew_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "current_reprobe",
+        "current_decode"
+      ],
+      "phase": "性能1",
+      "id": 2149,
+      "parent_id": 1894,
+      "depends_on": [
+        2098,
+        2099
+      ]
+    },
+    {
+      "key": "perf_profile",
+      "title": "[P] CPU・I/O・描画・PSGの残負荷を再計測",
+      "parent": "perfbase",
+      "owner": "homebrew_research",
+      "acceptance": "3代表ROMでnormal buildの分解・呼出し・待機loop率とsource/Sigma hashを保存。",
+      "deps": [],
+      "phase": "",
+      "id": 2150,
+      "parent_id": 2149,
+      "depends_on": [
+        2098,
+        2099
+      ]
+    },
+    {
+      "key": "perf_oracle",
+      "title": "[P] 旧scalar oracleと採用判定の代表ROMを固定",
+      "parent": "perfbase",
+      "owner": "scroll_rom",
+      "acceptance": "CPU全状態・callback・bus・画素・PCM、通常window/音声・steady/起動込みの比較条件を固定。",
+      "deps": [],
+      "phase": "",
+      "id": 2151,
+      "parent_id": 2149,
+      "depends_on": [
+        2098,
+        2099
+      ]
+    },
+    {
+      "key": "perf_rules",
+      "title": "性能の採用基準と不採用時の分岐を確定",
+      "parent": "perfbase",
+      "owner": "メイン",
+      "acceptance": "通常ROM退行/意味差ならその案は保留。次候補へ進み、目標未達なら追加profileへ戻る条件を記録。",
+      "deps": [
+        "perf_profile",
+        "perf_oracle"
+      ],
+      "phase": "",
+      "id": 2152,
+      "parent_id": 2149,
+      "depends_on": [
+        2150,
+        2151,
+        2098,
+        2099
+      ]
+    },
+    {
+      "key": "waitspec",
+      "title": "[P] 待機loop加速の副作用と停止境界を確定",
+      "parent": 1894,
+      "owner": "homebrew_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "perfbase"
+      ],
+      "phase": "性能2",
+      "id": 2153,
+      "parent_id": 1894,
+      "depends_on": [
+        2149
+      ]
+    },
+    {
+      "key": "wait_sem",
+      "title": "[P] BRA selfとVDC pollのCPU状態遷移を定義",
+      "parent": "waitspec",
+      "owner": "homebrew_research",
+      "acceptance": "PC/flags/OPCODE/TRANSFER/STEP_START/CYCLES、IRQ/SR ACK、default hook、sample/timer/line/DMA期限を定義。",
+      "deps": [],
+      "phase": "",
+      "id": 2154,
+      "parent_id": 2153,
+      "depends_on": [
+        2149
+      ]
+    },
+    {
+      "key": "wait_invalidate",
+      "title": "[P] ROM自己書換え・MPR・RESET時の認識失効を定義",
+      "parent": "waitspec",
+      "owner": "dma_research",
+      "acceptance": "初版cache無しまたは失効条件、非適格/foreign hookでのfallbackを仕様化。",
+      "deps": [],
+      "phase": "",
+      "id": 2155,
+      "parent_id": 2153,
+      "depends_on": [
+        2149
+      ]
+    },
+    {
+      "key": "wait_fixture",
+      "title": "[P] 待機加速の独立状態・停止境界ROMを準備",
+      "parent": "waitspec",
+      "owner": "scroll_rom",
+      "acceptance": "周期途中event、速度変更、IRQ解除、ACK/flags、公開hook/例外観測をscalar oracleと比較可能にする。",
+      "deps": [],
+      "phase": "",
+      "id": 2156,
+      "parent_id": 2153,
+      "depends_on": [
+        2149
+      ]
+    },
+    {
+      "key": "wait_accept",
+      "title": "待機加速の採用可能範囲を決定",
+      "parent": "waitspec",
+      "owner": "メイン",
+      "acceptance": "副作用無しを証明できるpattern/状態だけ採用。pattern不一致/未確認時は旧loopへ。",
+      "deps": [
+        "wait_sem",
+        "wait_invalidate",
+        "wait_fixture"
+      ],
+      "phase": "",
+      "id": 2157,
+      "parent_id": 2153,
+      "depends_on": [
+        2154,
+        2155,
+        2156,
+        2149
+      ]
+    },
+    {
+      "key": "bra",
+      "title": "BRA self待機加速を実装・採否判定",
+      "parent": 1894,
+      "owner": "homebrew_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "waitspec"
+      ],
+      "phase": "性能3",
+      "id": 2158,
+      "parent_id": 1894,
+      "depends_on": [
+        2153
+      ]
+    },
+    {
+      "key": "bra_detect",
+      "title": "安全なBRA self認識とfallbackを実装",
+      "parent": "bra",
+      "owner": "homebrew_research",
+      "acceptance": "fetchが副作用を持たないmapping、steady CPU状態、IRQ/期限条件を確認し、不一致は元処理。",
+      "deps": [],
+      "phase": "",
+      "id": 2159,
+      "parent_id": 2158,
+      "depends_on": [
+        2153
+      ]
+    },
+    {
+      "key": "bra_advance",
+      "title": "BRA反復のCPU状態とclock一括進行を実装",
+      "parent": "bra",
+      "owner": "homebrew_research",
+      "acceptance": "全iteration分のCPU状態/last step値とmasterを保持し、次eventを跨がない。",
+      "deps": [
+        "bra_detect"
+      ],
+      "phase": "",
+      "id": 2160,
+      "parent_id": 2158,
+      "depends_on": [
+        2159,
+        2153
+      ]
+    },
+    {
+      "key": "bra_test",
+      "title": "[P] BRA加速の全状態・event境界を独立検証",
+      "parent": "bra",
+      "owner": "scroll_rom",
+      "acceptance": "初回/steady/IRQ/速度/全event/PCM例外/targetを旧scalarと比較。",
+      "deps": [],
+      "phase": "",
+      "id": 2161,
+      "parent_id": 2158,
+      "depends_on": [
+        2153
+      ]
+    },
+    {
+      "key": "bra_decision",
+      "title": "BRA加速の通常build性能と採否を記録",
+      "parent": "bra",
+      "owner": "メイン",
+      "acceptance": "通常ROM退行・意味差無しを確認。失敗は不採用理由を残し次候補へ。",
+      "deps": [
+        "bra_advance",
+        "bra_test"
+      ],
+      "phase": "",
+      "id": 2162,
+      "parent_id": 2158,
+      "depends_on": [
+        2160,
+        2161,
+        2153
+      ]
+    },
+    {
+      "key": "poll",
+      "title": "VDC status待機加速を実装・採否判定",
+      "parent": 1894,
+      "owner": "homebrew_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "bra"
+      ],
+      "phase": "性能4",
+      "id": 2163,
+      "parent_id": 1894,
+      "depends_on": [
+        2158
+      ]
+    },
+    {
+      "key": "poll_detect",
+      "title": "VDC status pollの認識・ACK安全条件を実装",
+      "parent": "poll",
+      "owner": "homebrew_research",
+      "acceptance": "LDA/AND/branchのmapping・status/BSY/IRQ条件・読出し副作用を検証し、不一致fallback。",
+      "deps": [],
+      "phase": "",
+      "id": 2164,
+      "parent_id": 2163,
+      "depends_on": [
+        2158
+      ]
+    },
+    {
+      "key": "poll_advance",
+      "title": "poll反復のflags・PC・cycle進行を実装",
+      "parent": "poll",
+      "owner": "homebrew_research",
+      "acceptance": "最終flags/PC/OPCODE/STEP_STARTとI/O waitを保持、event前で打切り。",
+      "deps": [
+        "poll_detect"
+      ],
+      "phase": "",
+      "id": 2165,
+      "parent_id": 2163,
+      "depends_on": [
+        2164,
+        2158
+      ]
+    },
+    {
+      "key": "poll_test",
+      "title": "[P] pollのIRQ・ACK・再bind・自己書換えを検証",
+      "parent": "poll",
+      "owner": "scroll_rom",
+      "acceptance": "masked/unmasked IRQ、消えるstatus、MPR/ROM変更、hook/callback、全STATEを独立比較。",
+      "deps": [],
+      "phase": "",
+      "id": 2166,
+      "parent_id": 2163,
+      "depends_on": [
+        2158
+      ]
+    },
+    {
+      "key": "poll_decision",
+      "title": "poll加速の互換性・性能と採否を記録",
+      "parent": "poll",
+      "owner": "メイン",
+      "acceptance": "CPU_Test・通常demo・homebrewで同値性と実時間への寄与を比較し、非採用なら理由を残す。",
+      "deps": [
+        "poll_advance",
+        "poll_test"
+      ],
+      "phase": "",
+      "id": 2167,
+      "parent_id": 2163,
+      "depends_on": [
+        2165,
+        2166,
+        2158
+      ]
+    },
+    {
+      "key": "compose",
+      "title": "[P] sprite非表示rowの合成fastpathを比較",
+      "parent": 1894,
+      "owner": "dma_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "perfbase",
+        "current_decode"
+      ],
+      "phase": "性能5",
+      "id": 2168,
+      "parent_id": 1894,
+      "depends_on": [
+        2149,
+        2099
+      ]
+    },
+    {
+      "key": "compose_rules",
+      "title": "[P] 評価・取得・描画を省略しない短絡条件を定義",
+      "parent": "compose",
+      "owner": "dma_research",
+      "acceptance": "sprite無し判定と評価/overflow/collision/SATB進行を分離し、palette eventの扱いを定義。",
+      "deps": [],
+      "phase": "",
+      "id": 2169,
+      "parent_id": 2168,
+      "depends_on": [
+        2149,
+        2099
+      ]
+    },
+    {
+      "key": "compose_code",
+      "title": "sprite無しrowのpixel合成を短絡",
+      "parent": "compose",
+      "owner": "dma_research",
+      "acceptance": "取得や評価は維持し、indexed/RGB row生成だけを最適化。",
+      "deps": [
+        "compose_rules"
+      ],
+      "phase": "",
+      "id": 2170,
+      "parent_id": 2168,
+      "depends_on": [
+        2169,
+        2149,
+        2099
+      ]
+    },
+    {
+      "key": "compose_test",
+      "title": "[P] 全画素・状態・VRAM read列を旧版と照合",
+      "parent": "compose",
+      "owner": "scroll_rom",
+      "acceptance": "palette events、offscreen/透明sprite、全mode/分周で独立画像とstateを照合。",
+      "deps": [
+        "compose_rules"
+      ],
+      "phase": "",
+      "id": 2171,
+      "parent_id": 2168,
+      "depends_on": [
+        2169,
+        2149,
+        2099
+      ]
+    },
+    {
+      "key": "compose_decision",
+      "title": "合成fastpathの通常build性能と採否を記録",
+      "parent": "compose",
+      "owner": "メイン",
+      "acceptance": "normal/多sprite/音声ROMで測り、不利なら保留。",
+      "deps": [
+        "compose_code",
+        "compose_test"
+      ],
+      "phase": "",
+      "id": 2172,
+      "parent_id": 2168,
+      "depends_on": [
+        2170,
+        2171,
+        2149,
+        2099
+      ]
+    },
+    {
+      "key": "native",
+      "title": "[P] Sigma native-code試作の利用可否を検証",
+      "parent": 1894,
+      "owner": "homebrew_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "perfbase"
+      ],
+      "phase": "性能6",
+      "id": 2173,
+      "parent_id": 1894,
+      "depends_on": [
+        2149
+      ]
+    },
+    {
+      "key": "native_cap",
+      "title": "native-code機能・命令coverage・制約を確認",
+      "parent": "native",
+      "owner": "homebrew_research",
+      "acceptance": "release既定で無効のprototypeを既存Sigmaと区別。対応word/EXECUTE/locals/例外を確認。",
+      "deps": [],
+      "phase": "",
+      "id": 2174,
+      "parent_id": 2173,
+      "depends_on": [
+        2149
+      ]
+    },
+    {
+      "key": "native_build",
+      "title": "隔離copyで対応buildと最小試験を実行",
+      "parent": "native",
+      "owner": "homebrew_research",
+      "acceptance": "外部のSigma作業ツリーや既定実行環境を変更しない。利用不可も根拠付き結果とする。",
+      "deps": [
+        "native_cap"
+      ],
+      "phase": "",
+      "id": 2175,
+      "parent_id": 2173,
+      "depends_on": [
+        2174,
+        2149
+      ]
+    },
+    {
+      "key": "native_decision",
+      "title": "native利用の同値性・速度・採否を確定",
+      "parent": "native",
+      "owner": "メイン",
+      "acceptance": "実用可能なら固定oracle比較、不可ならForth案を継続。試作を必須依存環境へ無断置換しない。",
+      "deps": [
+        "native_build"
+      ],
+      "phase": "",
+      "id": 2176,
+      "parent_id": 2173,
+      "depends_on": [
+        2175,
+        2149
+      ]
+    },
+    {
+      "key": "speedgate",
+      "title": "代表ROMの実時間性能を判定",
+      "parent": 1894,
+      "owner": "メイン",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "poll",
+        "compose",
+        "native",
+        "timed",
+        "vce"
+      ],
+      "phase": "性能判定",
+      "id": 2177,
+      "parent_id": 1894,
+      "depends_on": [
+        2163,
+        2168,
+        2173,
+        2126,
+        2200
+      ]
+    },
+    {
+      "key": "speed_runs",
+      "title": "3代表ROMの起動込み・定常速度を測定",
+      "parent": "speedgate",
+      "owner": "メイン",
+      "acceptance": "demo/six-waves/freem pongを通常window/音声経路とcoreで測り、各3回・600frame・hash・状態を保存。",
+      "deps": [],
+      "phase": "",
+      "id": 2178,
+      "parent_id": 2177,
+      "depends_on": [
+        2163,
+        2168,
+        2173,
+        2126,
+        2200
+      ]
+    },
+    {
+      "key": "speed_result",
+      "title": "実時間比の合否と未達時の次工程を判定",
+      "parent": "speedgate",
+      "owner": "メイン",
+      "acceptance": "emulated master時間/wall>=1.0（約60fps）をROM別に判定。未達ならprofileへ戻し具体的な追加taskを登録、単なるframe skipで達成扱いにしない。",
+      "deps": [
+        "speed_runs"
+      ],
+      "phase": "",
+      "id": 2179,
+      "parent_id": 2177,
+      "depends_on": [
+        2178,
+        2163,
+        2168,
+        2173,
+        2126,
+        2200
+      ]
+    },
+    {
+      "key": "audio",
+      "title": "音声供給とpacingを実時間速度で仕上げる",
+      "parent": 1894,
+      "owner": "homebrew_research",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "speedgate"
+      ],
+      "phase": "音声統合",
+      "id": 2180,
+      "parent_id": 1894,
+      "depends_on": [
+        2177
+      ]
+    },
+    {
+      "key": "audio_limits",
+      "title": "連続音声の合格基準と測定範囲を固定",
+      "parent": "audio",
+      "owner": "homebrew_research",
+      "acceptance": "steady queue/empty episode/deadline drift/APIエラー閾値、startup/drain除外、物理xrun/聴感未確認を区別。",
+      "deps": [],
+      "phase": "",
+      "id": 2181,
+      "parent_id": 2180,
+      "depends_on": [
+        2177
+      ]
+    },
+    {
+      "key": "audio_tune",
+      "title": "preroll・queue水位・pacingを調整",
+      "parent": "audio",
+      "owner": "homebrew_research",
+      "acceptance": "生成不足をbuffer増大で隠さず、実時間比達成後の書込み/待ち/遅延を調整。",
+      "deps": [
+        "audio_limits"
+      ],
+      "phase": "",
+      "id": 2182,
+      "parent_id": 2180,
+      "depends_on": [
+        2181,
+        2177
+      ]
+    },
+    {
+      "key": "audio_wave",
+      "title": "波形ROMで10分連続再生を測定",
+      "parent": "audio",
+      "owner": "メイン",
+      "acceptance": "queue/engine episode/PCM量/壁時計ずれ/APIエラーを記録。実時間未達なら未完了のまま性能工程へ戻す。",
+      "deps": [
+        "audio_tune"
+      ],
+      "phase": "",
+      "id": 2183,
+      "parent_id": 2180,
+      "depends_on": [
+        2182,
+        2177
+      ]
+    },
+    {
+      "key": "audio_dda",
+      "title": "DDA・noise・LFO ROMで連続再生を測定",
+      "parent": "audio",
+      "owner": "メイン",
+      "acceptance": "追加10分の供給/遅延と混在modeを確認し、物理出力未確認を合格にしない。",
+      "deps": [
+        "audio_wave"
+      ],
+      "phase": "",
+      "id": 2184,
+      "parent_id": 2180,
+      "depends_on": [
+        2183,
+        2177
+      ]
+    },
+    {
+      "key": "audio_device",
+      "title": "[P] 実出力・聴感確認の結果と未確認を整理",
+      "parent": "audio",
+      "owner": "scroll_rom",
+      "acceptance": "利用可能な録音/機器で結果を取得し、無い場合は環境と未確認範囲を明記。",
+      "deps": [
+        "audio_limits"
+      ],
+      "phase": "",
+      "id": 2185,
+      "parent_id": 2180,
+      "depends_on": [
+        2181,
+        2177
+      ]
+    },
+    {
+      "key": "realtime_gate",
+      "title": "実時間生成・音声供給の終了条件を確認",
+      "parent": "audio",
+      "owner": "メイン",
+      "acceptance": "3代表ROMの実時間比>=1.0、定常queue供給とAPI異常無しを確認。未達なら完了にせず測定/性能taskへ戻す。",
+      "deps": [
+        "audio_dda",
+        "audio_device"
+      ],
+      "phase": "",
+      "id": 2186,
+      "parent_id": 2180,
+      "depends_on": [
+        2184,
+        2185,
+        2177
+      ]
+    },
+    {
+      "key": "finish",
+      "title": "最終統合・初期版の終了判定",
+      "parent": 1894,
+      "owner": "メイン",
+      "acceptance": "子タスクの成果と採否・制限を記録。未確定事項を実機確認済みと扱わない。",
+      "deps": [
+        "compat",
+        "audio",
+        1893
+      ],
+      "phase": "最終工程",
+      "id": 2187,
+      "parent_id": 1894,
+      "depends_on": [
+        2145,
+        2180,
+        1893
+      ]
+    },
+    {
+      "key": "release_freeze",
+      "title": "検証対象のcode・Sigma・ROM・設定を固定",
+      "parent": "finish",
+      "owner": "メイン",
+      "acceptance": "成果物hash、対応機種/OS/ROM/既知制限、依存とsourceを固定。",
+      "deps": [],
+      "phase": "",
+      "id": 2188,
+      "parent_id": 2187,
+      "depends_on": [
+        2145,
+        2180,
+        1893
+      ]
+    },
+    {
+      "key": "release_tests",
+      "title": "[P] 最終candidateの全自動回帰を実行",
+      "parent": "finish",
+      "owner": "scroll_rom",
+      "acceptance": "CPU参照627508の除外条件、自前/ROM/全state/PCM/画素を固定candidateで検証。",
+      "deps": [
+        "release_freeze"
+      ],
+      "phase": "",
+      "id": 2189,
+      "parent_id": 2187,
+      "depends_on": [
+        2188,
+        2145,
+        2180,
+        1893
+      ]
+    },
+    {
+      "key": "release_host",
+      "title": "[P] 冷起動・RESET・終了・再起動・異常cleanupを検証",
+      "parent": "finish",
+      "owner": "homebrew_research",
+      "acceptance": "実入力、WAV、PCM busy/stale/error、hook/handle残存無しを最終codeで確認。",
+      "deps": [
+        "release_freeze"
+      ],
+      "phase": "",
+      "id": 2190,
+      "parent_id": 2187,
+      "depends_on": [
+        2188,
+        2145,
+        2180,
+        1893
+      ]
+    },
+    {
+      "key": "release_docs",
+      "title": "[P] 実行手順・対応表・性能・制限・出典を更新",
+      "parent": "finish",
+      "owner": "dma_research",
+      "acceptance": "第三者ROM非同梱、合法入手/自作生成、再現build/test、未対応と未測定を明記。",
+      "deps": [
+        "release_freeze"
+      ],
+      "phase": "",
+      "id": 2191,
+      "parent_id": 2187,
+      "depends_on": [
+        2188,
+        2145,
+        2180,
+        1893
+      ]
+    },
+    {
+      "key": "release_gate",
+      "title": "初期対応範囲の完了条件を総合判定",
+      "parent": "finish",
+      "owner": "メイン",
+      "acceptance": "互換性・性能/音声・全回帰・文書を照合。未達を合格にせず必要な追加taskを登録。",
+      "deps": [
+        "release_tests",
+        "release_host",
+        "release_docs",
+        "realtime_gate"
+      ],
+      "phase": "",
+      "id": 2192,
+      "parent_id": 2187,
+      "depends_on": [
+        2189,
+        2190,
+        2191,
+        2186,
+        2145,
+        2180,
+        1893
+      ]
+    },
+    {
+      "key": "release_push",
+      "title": "最終commit・pushとremote一致を確認",
+      "parent": "finish",
+      "owner": "メイン",
+      "acceptance": "承認済み範囲をcommit/pushしHEAD一致・作業tree・tque記録を確認。",
+      "deps": [
+        "release_gate"
+      ],
+      "phase": "",
+      "id": 2193,
+      "parent_id": 2187,
+      "depends_on": [
+        2192,
+        2145,
+        2180,
+        1893
+      ]
+    },
+    {
+      "key": "speed_confirm",
+      "title": "3代表ROMの実時間比1.0以上を達成確認",
+      "parent": "speedgate",
+      "owner": "メイン",
+      "acceptance": "3ROMすべて実時間比>=1.0を確認。未達は未完了に保ち、追加profile/改善へ戻る。",
+      "deps": [
+        "speed_result"
+      ],
+      "phase": "",
+      "id": 2194,
+      "parent_id": 2177,
+      "depends_on": [
+        2179,
+        2163,
+        2168,
+        2173,
+        2126,
+        2200
+      ]
+    },
+    {
+      "key": "hv_rules",
+      "title": "[P] VDC/VCE同期とH/V設定の捕捉条件を定義",
+      "parent": 2135,
+      "parent_id": 2135,
+      "owner": "dma_research",
+      "acceptance": "水平/垂直counter、262/263行、register反映時期と未確認設定を一次資料/固定参照から整理。",
+      "deps": [],
+      "phase": "",
+      "id": 2195,
+      "depends_on": []
+    },
+    {
+      "key": "h_latch",
+      "title": "確認した水平設定ラッチと同期を実装",
+      "parent": 2135,
+      "parent_id": 2135,
+      "owner": "dma_research",
+      "acceptance": "採用した通常H設定を実装し、無効設定の扱いと実機未確認端点を明記。",
+      "deps": [
+        "hv_rules"
+      ],
+      "phase": "",
+      "id": 2196,
+      "depends_on": [
+        2195
+      ]
+    },
+    {
+      "key": "v_latch",
+      "title": "確認した垂直設定ラッチと同期を実装",
+      "parent": 2135,
+      "parent_id": 2135,
+      "owner": "dma_research",
+      "acceptance": "採用したVBlank/可視行設定を実装。最初/最後の表示行とframe交替を保持。",
+      "deps": [
+        "h_latch"
+      ],
+      "phase": "",
+      "id": 2197,
+      "depends_on": [
+        2196
+      ]
+    },
+    {
+      "key": "hv_test",
+      "title": "[P] H/V設定変更と262/263行の独立ROMを検証",
+      "parent": 2135,
+      "parent_id": 2135,
+      "owner": "scroll_rom",
+      "acceptance": "反映前後・初期値・RESET・RCR/IRQ・分周を独立期待値で比較。",
+      "deps": [
+        "hv_rules"
+      ],
+      "phase": "",
+      "id": 2198,
+      "depends_on": [
+        2195
+      ]
+    },
+    {
+      "key": "refresh_scope",
+      "title": "[P] DRAM refreshと無効timing設定の対応範囲を確定",
+      "parent": 2135,
+      "parent_id": 2135,
+      "owner": "dma_research",
+      "acceptance": "根拠不足の挙動を推定実装せず、対応/未対応/参照選択の範囲を記録。",
+      "deps": [],
+      "phase": "",
+      "id": 2199,
+      "depends_on": []
+    },
+    {
+      "key": "vce",
+      "title": "[P] VCE白黒出力と制御変更を実装・検証",
+      "parent": 1893,
+      "parent_id": 1893,
+      "owner": "dma_research",
+      "acceptance": "色変換とscanline内制御変更の採用モデルを確定し、子の実装/回帰を確認。",
+      "deps": [],
+      "phase": "映像7",
+      "id": 2200,
+      "depends_on": []
+    },
+    {
+      "key": "vce_rules",
+      "title": "[P] 白黒modeの色変換と制御反映を定義",
+      "parent": 2200,
+      "parent_id": 2200,
+      "owner": "dma_research",
+      "acceptance": "全512色、制御bit、midline反映の一次資料/固定参照と採用値を記録。",
+      "deps": [],
+      "phase": "",
+      "id": 2201,
+      "depends_on": []
+    },
+    {
+      "key": "vce_code",
+      "title": "白黒色変換と制御eventを実装",
+      "parent": 2200,
+      "parent_id": 2200,
+      "owner": "dma_research",
+      "acceptance": "既存palette履歴を保ち、全palette再書換えでevent上限を誤消費しない。",
+      "deps": [
+        "vce_rules"
+      ],
+      "phase": "",
+      "id": 2202,
+      "depends_on": [
+        2201
+      ]
+    },
+    {
+      "key": "vce_test",
+      "title": "[P] 白黒512色と制御切替え前後の画素を検証",
+      "parent": 2200,
+      "parent_id": 2200,
+      "owner": "scroll_rom",
+      "acceptance": "通常色/白黒/元へ復帰、書込phase前後、既存色ROMと分周副作用を照合。",
+      "deps": [
+        "vce_rules"
+      ],
+      "phase": "",
+      "id": 2203,
+      "depends_on": [
+        2201
+      ]
+    },
+    {
+      "key": "vce_gate",
+      "title": "VCE変更の回帰と採用範囲を確定",
+      "parent": 2200,
+      "parent_id": 2200,
+      "owner": "メイン",
+      "acceptance": "通常色の画像と性能を保ち、白黒の独立期待値を確認。",
+      "deps": [
+        "vce_code",
+        "vce_test"
+      ],
+      "phase": "",
+      "id": 2204,
+      "depends_on": [
+        2202,
+        2203
+      ]
+    }
+  ]
+}
