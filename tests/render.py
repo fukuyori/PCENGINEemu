@@ -102,6 +102,7 @@ def main():
     parser.add_argument('--baseline', type=Path, help='also compare a frozen root containing emu/pce/video.fs')
     parser.add_argument('--sigma', default='sigma')
     parser.add_argument('--fast', choices=('default', 'on', 'off'), default='default')
+    parser.add_argument('--video-erase', action='store_true')
     parser.add_argument('--output', type=Path, default=ROOT/'build/render-equivalence')
     args = parser.parse_args(); args.output = args.output.resolve()
     if '"' in str(args.output) or '\n' in str(args.output):
@@ -111,7 +112,7 @@ def main():
     videos = {'after': common['video.fs']}
     if args.baseline:
         videos = {'before': (args.baseline/'emu/pce/video.fs').read_bytes(), **videos}
-    report = {'cases': 96, 'fast': args.fast, 'baseline_comparison': args.baseline is not None,
+    report = {'cases': 96, 'fast': args.fast, 'video_erase': args.video_erase, 'baseline_comparison': args.baseline is not None,
               'method': 'deterministic render fixture with a fixed pre-optimization golden; optional before/after uses identical frozen common modules',
               'covered': '12 widths including partial tiles, 4 BG/SP combinations, timed palette/no-event branches, three dot clocks, scroll, modes, sprites and invalid VRAM',
               'common_source_sha256': {name: hashlib.sha256(data).hexdigest() for name,data in common.items() if name != 'video.fs'},
@@ -125,6 +126,8 @@ def main():
             (folder/'emu/pce/video.fs').write_text(instrument_video(video.decode()))
             target = args.output/(name+'.bin')
             driver = 'INCLUDE emu/pce/pce.fs\n'+FIXTURE+'\nS" '+str(target)+'" W/O BIN CREATE-FILE THROW FIX-FD !\n'
+            if name == 'after' and args.video_erase:
+                driver += '1 VIDEO-ERASE !\n'
             if args.fast != 'default':
                 driver += '[DEFINED] RENDER-FAST [IF] '+str(int(args.fast == 'on'))+' RENDER-FAST ! [THEN]\n'
             driver += 'FIX-RUN FIX-FD @ CLOSE-FILE THROW\nDEPTH . FIX-CASE @ . FIX-FAST-HITS @ . BYE\n'

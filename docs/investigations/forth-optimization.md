@@ -17,3 +17,7 @@ poll入口は1回のRUN-FRAME内の同じloop baseだけを対象とする。cod
 `POLL-STATIC?`と非破壊の`POLL-QUIET?`を分離した。POLL-RETRY=1では静的条件が成立するsessionへ入り、quietでない間は元の1命令を実行する。元の厳しい`POLL-GUARD?`も保持し、POLL-RETRY=0は従来の入口条件を使う。
 
 `tests/wait-loops.py --baseline build/hv-decision-source --poll-engine force --poll-retry --require-poll-acceleration --require-acceleration --output build/poll-retry-full`で166条件（AUTO/BATCH）成功。全モデルsnapshot・callback・全送出PCMが固定した変更前scalarと一致。新しいSAT/CPU write pending条件はAUTOでbusy後のpoll bulk実進入を要求し、BATCHでは入口禁止を確認する。既存のACK・prefix・IRQ・hook/raw code/mapping/OPS/TIMES変更・RESET・nested/publicSTEP・PCM例外も維持。`sigma tests/poll-guard.fs`572確認成功。採否と通常ROM性能は#2284で判断し、POLL/POLL-RETRYの既定OFFを維持する。
+
+## #2293 zero/black試作
+
+VIDEO-ERASE初期0で、DRAW-BGの取得済みpacked値が0なら既存の行clearを利用し、表示無効・eventなし・RGB0の行だけnative ERASEする。新しいVRAM readやcache状態は追加しない。`tests/render.py --baseline build/hv-decision-source --video-erase --output build/video-erase-golden`の96条件・1,879,648 golden bytesと、`tests/video-erase.py --baseline build/hv-decision-source`の240条件・4,500,000 bytesが一致した。後者は黒/非zero backdrop・zero/mixed背景・sprite許可・mono・timed event・12幅・行外sentinelと全VRAM read列を比較し、zero tile枝2044回・black row枝24回の実進入を確認した。VIDEO-ERASEはRESETで保持し診断counterだけclearする。240条件の比較をmake testへ追加。通常ROMの効果と既定採用は#2284で判断する。

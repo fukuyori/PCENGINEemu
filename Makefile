@@ -30,6 +30,7 @@ test:
 	$(PYTHON) tests/modes.py --sigma $(SIGMA)
 	$(PYTHON) tests/mwr.py --sigma $(SIGMA)
 	$(PYTHON) tests/render.py --sigma $(SIGMA)
+	$(PYTHON) tests/video-erase.py --sigma $(SIGMA)
 	$(PYTHON) tests/dma.py --sigma $(SIGMA)
 	$(PYTHON) tests/dma-timing.py --sigma $(SIGMA)
 	$(PYTHON) tests/satb.py --sigma $(SIGMA)
