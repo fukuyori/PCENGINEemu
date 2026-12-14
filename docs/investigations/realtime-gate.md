@@ -54,6 +54,6 @@ pollの一時busyからの復帰とzero/black書込み削減を採用し、gain 
 
 全て3run中央値。core fpsは20.988/58.531/26.001。以前の計測と混ぜず、今回同時に採った旧core対照は19.206/58.950/25.210fpsだった。小差をsixの改善とはしない。音声API write/wait/query errorは全件0、host handle/deviceを観測したが、empty episodesはdemo/Pongが各599、sixが155/137/132で、連続供給の合格ではない。
 
-全3ROM未達のため **#2194/#2284を未完了に維持**する。#2297の測定作業の完了と実時間性能の達成を区別する。rawは `build/optimization-adopted-600-core.json`、`build/optimization-adopted-gate/{demo,six-waves,freem-pong}/report.json`、集約は同gateのreport.json。主要結果と全core/Sigma/tool SHAは[保存した集約JSON](realtime-gate-1874131.json)へ記録した。
+全3ROM未達のため **速度達成gate #2194は未完了**とする。再判定作業#2284と測定#2297の実作業は完了した。21:24のtque監査で、判定完了と速度達成を混同した#2284の状態訂正が必要と確認したが、CLIの重複IDエラーによりtqueへの訂正は未反映。詳細は[監査記録](tque-audit-2026-12-14.md)。rawは `build/optimization-adopted-600-core.json`、`build/optimization-adopted-gate/{demo,six-waves,freem-pong}/report.json`、集約は同gateのreport.json。主要結果と全core/Sigma/tool SHAは[保存した集約JSON](realtime-gate-1874131.json)へ記録した。
 
 次の具体的工程として#2299配下へ#2300契約、#2301 NZ/IRQ演算削減、#2302色付きblank copy、#2303背景2画素展開、#2304左右gain共有、#2305独立照合・採否を先行登録した。#2280の固定profileと今回の適用範囲から選んだもので、新しい採用後profileを測ったとは主張しない。[副作用保持契約](forth-optimization-next.md)に従い、CPU専有測定後に試験を開始する。
