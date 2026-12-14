@@ -21,3 +21,9 @@ poll入口は1回のRUN-FRAME内の同じloop baseだけを対象とする。cod
 ## #2293 zero/black試作
 
 VIDEO-ERASE初期0で、DRAW-BGの取得済みpacked値が0なら既存の行clearを利用し、表示無効・eventなし・RGB0の行だけnative ERASEする。新しいVRAM readやcache状態は追加しない。`tests/render.py --baseline build/hv-decision-source --video-erase --output build/video-erase-golden`の96条件・1,879,648 golden bytesと、`tests/video-erase.py --baseline build/hv-decision-source`の240条件・4,500,000 bytesが一致した。後者は黒/非zero backdrop・zero/mixed背景・sprite許可・mono・timed event・12幅・行外sentinelと全VRAM read列を比較し、zero tile枝2044回・black row枝24回の実進入を確認した。VIDEO-ERASEはRESETで保持し診断counterだけclearする。240条件の比較をmake testへ追加。通常ROMの効果と既定採用は#2284で判断する。
+
+## #2294 gain試作
+
+PSG-GAIN-CACHE初期0で、SAMPLEのPCM-FULL処理後にmaster左右levelを取得する。chごとのmaster+channel実level和とALをkeyに左右の減衰indexをcacheする。和が同じなら元GAINの式でも同じindexになるため、個別levelの組合せが変わっても安全に再利用できる。ATTENUATIONはcache hit時も直接参照し、public GAINは変更しない。RESETはAL keyを無効化し設定を保持する。
+
+`--gain-cache`で既存audio10条件12,746 stereo frames、audio-tick2,047 framesと巨大tick3条件、audio-levels13条件26,944 frames、psg-mixed21条件の独立参照比較が成功した。専用`tests/psg-gain-cache.py --baseline build/hv-decision-source`は204framesについて、raw PSG!/BALANCE!、BALANCE-LEVEL/ATTENUATIONの直接書換え、primed cache後のPCM callback変更・RESET・THROWを変更前とPython期待PCMの両方に照合した。cache hit/miss実進入も要求する。同専用試験をmake testへ追加。性能と採否は#2284へ残す。

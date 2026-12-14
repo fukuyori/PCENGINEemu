@@ -70,7 +70,7 @@ def freeze(source, target, trace):
         system.write_text(text)
 
 
-def run(source, folder, rom, sigma, trace):
+def run(source, folder, rom, sigma, trace, gain_cache=False):
     folder.mkdir(parents=True, exist_ok=True)
     pcm = folder/'sound.pcm'
     driver = folder/'run.fs'
@@ -78,6 +78,7 @@ def run(source, folder, rom, sigma, trace):
     state_word = STATE if trace else STATE.split(': PT-TRACE')[0]
     driver.write_text('INCLUDE emu/pce/pce.fs ALSO PCE DEFINITIONS\n'+state_word+f'''
 S" {rom}" LOAD-ROM RESET 1 FRAME-ENGINE ! PCM-DATA PCM-CAPACITY ERASE
+[DEFINED] PSG-GAIN-CACHE [IF] {int(gain_cache)} PSG-GAIN-CACHE ! [THEN]
 : EXECUTE-ROM
  0 {{ steps }} BEGIN RAM C@ $A5 <> WHILE
   MACHINE-STEP steps 1+ TO steps steps 10000 > IF -4885 THROW THEN

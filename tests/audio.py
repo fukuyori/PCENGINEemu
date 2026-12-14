@@ -153,12 +153,14 @@ def cases():
 
 
 def main():
-    parser=argparse.ArgumentParser(); parser.add_argument('--sigma',default='sigma'); args=parser.parse_args()
+    parser=argparse.ArgumentParser(); parser.add_argument('--sigma',default='sigma')
+    parser.add_argument('--gain-cache',action='store_true');args=parser.parse_args()
     out=ROOT/'build/audio'; out.mkdir(parents=True,exist_ok=True)
     report=[]
     for name,events in cases().items():
         model=Reference()
         code=['INCLUDE emu/pce/pce.fs ALSO PCE PSG-RESET']
+        if args.gain_cache:code.append('1 PSG-GAIN-CACHE !')
         for ticks,reg,value in events:
             model.advance(ticks)
             if ticks: code.append(f'{ticks} AUDIO-TICK')
@@ -173,7 +175,7 @@ def main():
         if actual!=expected:
             at=next((i for i,(a,b) in enumerate(zip(actual,expected)) if a!=b),min(len(actual),len(expected)))
             raise AssertionError(f'{name}: mismatch near stereo frame {at//4}; sizes {len(actual)} / {len(expected)}')
-        item={'case':name,'samples':model.samples,'master_ticks':model.time,'pcm_sha256':hashlib.sha256(actual).hexdigest()}
+        item={'case':name,'samples':model.samples,'master_ticks':model.time,'gain_cache':args.gain_cache,'pcm_sha256':hashlib.sha256(actual).hexdigest()}
         report.append(item); print(name,':',model.samples,'stereo frames matched')
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(sum(x['samples'] for x in report),'stereo frames matched in',len(report),'cases')

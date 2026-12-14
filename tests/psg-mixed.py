@@ -107,6 +107,7 @@ def main():
     p.add_argument('--source',type=Path,default=ROOT);p.add_argument('--sigma',default='sigma')
     p.add_argument('--mode',choices=MODES,action='append');p.add_argument('--phase',type=int,choices=range(6),action='append')
     p.add_argument('--output',type=Path,default=ROOT/'build/psg-mixed')
+    p.add_argument('--gain-cache',action='store_true')
     args=p.parse_args();out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
     source=args.source.resolve()
     hashes=lambda root:{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((root/'emu/pce').glob('*.fs'))}
@@ -116,7 +117,7 @@ def main():
         if initial!=hashes(source) or (not traced and initial!=hashes(out/label)):
             raise RuntimeError('source changed during freeze')
     sigma=Path(shutil.which(args.sigma) or args.sigma).resolve()
-    report={'scope':'selected digital DDA/noise/LFO policies, not hardware or analog validation',
+    report={'scope':'selected digital DDA/noise/LFO policies, not hardware or analog validation', 'gain_cache':args.gain_cache,
             'source_sha256':initial,'instrumented_sha256':hashes(out/'trace'),
             'sigma_sha256':hashlib.sha256(sigma.read_bytes()).hexdigest(),
             'oracle_sha256':hashlib.sha256((ROOT/'tests/audio.py').read_bytes()).hexdigest(),
@@ -126,8 +127,8 @@ def main():
     for mode in args.mode or MODES:
         for phase in args.phase or [0,1,5]:
             name=mode+'-'+str(phase);rom=out/(name+'.pce');rom.write_bytes(make_psg_mixed_demo(mode,phase))
-            _,control,raw=pt.run(out/'control',out/(name+'-control'),rom,args.sigma,False)
-            writes,final,pcm=pt.run(out/'trace',out/(name+'-trace'),rom,args.sigma,True)
+            _,control,raw=pt.run(out/'control',out/(name+'-control'),rom,args.sigma,False,args.gain_cache)
+            writes,final,pcm=pt.run(out/'trace',out/(name+'-trace'),rom,args.sigma,True,args.gain_cache)
             if control!=final or raw!=pcm:raise AssertionError(name+': trace changed state or PCM')
             if [(w[4],w[5]) for w in writes]!=expected_writes(mode):raise AssertionError(name+': CPU register sequence differs')
             model=audio.Reference();alternatives={p:Alternative(p) for p in policies(mode)}

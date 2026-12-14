@@ -46,6 +46,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sigma', default='sigma')
     parser.add_argument('--output', type=Path, default=ROOT/'build/audio-levels')
+    parser.add_argument('--gain-cache', action='store_true')
     args = parser.parse_args()
     out = args.output.resolve(); out.mkdir(parents=True, exist_ok=True)
     source = (ROOT/'emu/pce/psg.fs').read_bytes()
@@ -53,6 +54,7 @@ def main():
     code = ['VOCABULARY PCE ALSO PCE DEFINITIONS', f'S" {frozen}" INCLUDED',
             ': SAVE { name length -- } name length W/O BIN CREATE-FILE THROW { fd }',
             ' PCM-DATA PCM-SIZE @ fd WRITE-FILE THROW fd CLOSE-FILE THROW ;']
+    if args.gain_cache: code.append('1 PSG-GAIN-CACHE !')
     cases = []
     def save(name, expected, detail):
         pcm = out/(name+'.pcm')
@@ -124,7 +126,7 @@ def main():
     (out/'stdout.txt').write_text(run.stdout+run.stderr)
     if run.returncode:
         raise RuntimeError(run.stdout+run.stderr)
-    report = {'scope':'adopted digital model; no physical chip/ADC/analog claims',
+    report = {'scope':'adopted digital model; no physical chip/ADC/analog claims', 'gain_cache':args.gain_cache,
               'psg_sha256':hashlib.sha256(source).hexdigest(), 'driver_sha256':hashlib.sha256(driver.read_bytes()).hexdigest(),
               'master_hz':MASTER,'sample_rate':RATE,'sweep':sweep_table,'cases':[]}
     for name, pcm, expected, detail in cases:

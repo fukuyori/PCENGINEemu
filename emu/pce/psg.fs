@@ -107,6 +107,26 @@ CREATE BALANCE-LEVEL 0 , 3 , 5 , 7 , 9 , 11 , 13 , 15 , 16 , 19 , 21 , 23 , 25 ,
  BALANCE @ shift RSHIFT 15 AND CELLS BALANCE-LEVEL + @ 31 SWAP -
  ch 5 PSG@ shift RSHIFT 15 AND CELLS BALANCE-LEVEL + @ 31 SWAP - +
  31 ch 4 PSG@ 31 AND - + 31 MIN CELLS ATTENUATION + @ ;
+\ Cache only derived attenuation indices; both public tables remain live.
+VARIABLE PSG-GAIN-CACHE 0 PSG-GAIN-CACHE !
+VARIABLE PSG-GAIN-HITS VARIABLE PSG-GAIN-MISSES
+CREATE PSG-GAIN-KEYS 6 5 * CELLS ALLOT
+: PSG-CACHED-GAINS { ch master-left master-right -- left right }
+ ch 5 PSG@ { balance }
+ balance 4 RSHIFT 15 AND CELLS BALANCE-LEVEL + @ master-left + { lk }
+ balance 15 AND CELLS BALANCE-LEVEL + @ master-right + { rk }
+ ch 4 PSG@ 31 AND { volume }
+ PSG-GAIN-KEYS ch 5 * CELLS + { key }
+ key @ lk = key CELL+ @ rk = AND key 2 CELLS + @ volume = AND IF
+  1 PSG-GAIN-HITS +!
+ ELSE
+  lk key ! rk key CELL+ ! volume key 2 CELLS + !
+  93 lk - volume - 31 MIN key 3 CELLS + !
+  93 rk - volume - 31 MIN key 4 CELLS + !
+  1 PSG-GAIN-MISSES +!
+ THEN
+ key 3 CELLS + @ CELLS ATTENUATION + @
+ key 4 CELLS + @ CELLS ATTENUATION + @ ;
 : S16, ( sample -- ) -32768 MAX 32767 MIN
  DUP 255 AND PCM-DATA PCM-SIZE @ + C!
  8 RSHIFT 255 AND PCM-DATA PCM-SIZE @ 1+ + C! 2 PCM-SIZE +! ;
@@ -114,10 +134,19 @@ CREATE BALANCE-LEVEL 0 , 3 , 5 , 7 , 9 , 11 , 13 , 15 , 16 , 19 , 21 , 23 , 25 ,
  PCM-SIZE @ PCM-CAPACITY 4 - > IF PCM-FULL THEN
  PCM-SIZE @ PCM-CAPACITY 4 - > IF -4706 THROW THEN
  0 { left } 0 { right }
+ PSG-GAIN-CACHE @ IF
+  BALANCE @ DUP 4 RSHIFT 15 AND CELLS BALANCE-LEVEL + @
+  SWAP 15 AND CELLS BALANCE-LEVEL + @
+ ELSE 0 0 THEN { master-left master-right }
  6 0 DO I CHANNEL-SAMPLE { val }
   val IF
+   PSG-GAIN-CACHE @ IF
+    I master-left master-right PSG-CACHED-GAINS { lg rg }
+    val lg * 32 / left + TO left val rg * 32 / right + TO right
+   ELSE
    val I 1 GAIN * 32 / left + TO left
    val I 0 GAIN * 32 / right + TO right
+   THEN
   THEN
  LOOP left S16, right S16, 1 SAMPLE-COUNT +! ;
 : AUDIO-TICK { ticks -- }
@@ -138,6 +167,8 @@ CREATE BALANCE-LEVEL 0 , 3 , 5 , 7 , 9 , 11 , 13 , 15 , 16 , 19 , 21 , 23 , 25 ,
   ELSE ticks PSG-PENDING +! ticks SAMPLE-RATE * SAMPLE-CLOCK +! 0 TO ticks THEN
  REPEAT ;
 : PSG-RESET
+ 0 PSG-GAIN-HITS ! 0 PSG-GAIN-MISSES !
+ 6 0 DO -1 PSG-GAIN-KEYS I 5 * 2 + CELLS + ! LOOP
  PSG-REGS 48 CELLS ERASE WAVES 192 ERASE WINDEX 6 CELLS ERASE WTIMER 6 CELLS ERASE
  NOUT 6 CELLS ERASE 6 0 DO 1 LFSR I CELLS + ! 1 NTIMER I CELLS + ! LOOP
  0 CHANNEL ! 0 BALANCE ! 0 LFO-FREQ ! 0 LFO-CONTROL !

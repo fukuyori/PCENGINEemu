@@ -24,9 +24,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sigma', default='sigma')
     parser.add_argument('--psg', type=Path, default=Path('emu/pce/psg.fs'))
+    parser.add_argument('--gain-cache', action='store_true')
     args = parser.parse_args()
     folder = ROOT / 'build/audio-tick'; folder.mkdir(parents=True, exist_ok=True)
     prefix = 'VOCABULARY PCE ALSO PCE DEFINITIONS\nS" ' + str(args.psg.resolve()) + '" INCLUDED\n'
+    if args.gain_cache: prefix += '1 PSG-GAIN-CACHE !\n'
     reports = []; total_samples = 0
     rng = random.Random(6280)
     for name in ('six-waves', 'live-wave', 'lfo-3', 'register-trace'):
@@ -90,7 +92,7 @@ def main():
         wanted = [-4706, 0, clock+first*RATE-MASTER, 0, first % 6, 65536]
         if state != wanted:
             raise AssertionError(('huge tick arithmetic/sink error', clock, state, wanted))
-    report = {'fragmented_cases': reports, 'total_sample_frames': total_samples,
+    report = {'fragmented_cases': reports, 'total_sample_frames': total_samples, 'gain_cache':args.gain_cache,
               'huge_tick_cases': huge, 'scope': 'same digital PSG model; not hardware recordings'}
     (folder / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     print(f'{total_samples} fragmented stereo frames and 3 huge-tick guards matched, 0 failures')

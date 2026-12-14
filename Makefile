@@ -23,6 +23,7 @@ test:
 	$(PYTHON) tests/audio-tick.py --sigma $(SIGMA)
 	$(PYTHON) tests/psg-mixed.py --sigma $(SIGMA)
 	$(PYTHON) tests/audio-levels.py --sigma $(SIGMA)
+	$(PYTHON) tests/psg-gain-cache.py --sigma $(SIGMA)
 	$(PYTHON) tests/event-batching.py --sigma $(SIGMA)
 	$(PYTHON) tests/scroll.py --sigma $(SIGMA)
 	$(PYTHON) tests/latch-sweep.py --sigma $(SIGMA)
