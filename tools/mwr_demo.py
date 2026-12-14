@@ -9,9 +9,11 @@ PALETTE = (0, 0x038, 0x1C0, 0x007, 0x1FF, 0x1C7, 0x03F, 0x1F8,
            0x092, 0x124, 0x16D, 0x0DB, 0x1B6, 0x049, 0x0E4, 0x11B)
 
 
-def make_mwr_demo(mode='cg0-cg1', with_labels=False):
+def make_mwr_demo(mode='cg0-cg1', with_labels=False, *, delay=150, divisor=4, consumer=False):
     if mode not in MODES:
         raise ValueError(mode)
+    if divisor not in (2, 3, 4) or not 0 <= delay <= 300:
+        raise ValueError((divisor, delay))
     first = 131 if mode == 'cg1-cg0' else 3
     second = 3 if mode == 'cg1-cg0' else 131
     a = Assembler()
@@ -19,6 +21,8 @@ def make_mwr_demo(mode='cg0-cg1', with_labels=False):
     a.lda(0xFF); a.emit(0x53, 1)
     a.lda(0xF8); a.emit(0x53, 2)
     a.emit(0xA2, 0xFF, 0x9A)
+    if divisor != 4:
+        a.store(0x0400, {3: 1, 2: 2}[divisor])
     for reg, value in [(5, 0), (9, first), (10, 0x0202), (11, 7),
                        (12, 0x0F02), (13, 31), (14, 3), (7, 0), (8, 0)]:
         a.vdc(reg, value)
@@ -36,7 +40,10 @@ def make_mwr_demo(mode='cg0-cg1', with_labels=False):
     a.label('late')
     # The model's RCR80 handler starts in picture row 16. Delay far beyond
     # this 64-pixel picture's phase448 end, but remain in the same scanline.
-    a.emit(*([0xEA] * 150))
+    a.emit(*([0xEA] * delay))
+    if consumer:
+        a.label('probe-issue'); a.vdc(1, 0x1000)
+        a.label('probe-consume'); a.emit(0x13, 0)  # MARR low consumes its pending read.
     a.emit(3, 9)
     a.label('late-cm-write'); a.emit(0x13, second, 0x23, 0)
     a.emit(0x68, 0x40)

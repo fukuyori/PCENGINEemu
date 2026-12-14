@@ -8,14 +8,18 @@ MODES = ('bxr', 'byr')
 COLORS = (0, 0x038, 0x1C0, 0x007, 0x1F8)
 
 
-def make_scroll_demo(mode='bxr'):
+def make_scroll_demo(mode='bxr', *, delay=150, divisor=4, consumer=False, with_labels=False):
     if mode not in MODES:
         raise ValueError(mode)
+    if divisor not in (2, 3, 4) or not 0 <= delay <= 300:
+        raise ValueError((divisor, delay))
     a = Assembler()
     a.emit(0x78, 0xD8, 0xD4)  # SEI, CLD, CSH
     a.lda(0xFF); a.emit(0x53, 1)
     a.lda(0xF8); a.emit(0x53, 2)
     a.emit(0xA2, 0xFF, 0x9A)
+    if divisor != 4:
+        a.store(0x0400, {3: 1, 2: 2}[divisor])
     for reg, value in [(5, 0), (9, 0), (10, 0x0202), (11, 7),
                        (12, 0x0F02), (13, 31), (14, 3), (7, 0), (8, 0)]:
         a.vdc(reg, value)
@@ -37,7 +41,11 @@ def make_scroll_demo(mode='bxr'):
     a.label('late')
     # 900 master clocks at high speed. The 64-pixel display ends at phase 448.
     # The write is late in row 16, well away from the provisional latch boundary.
-    a.emit(*([0xEA] * 150))
+    a.emit(*([0xEA] * delay))
+    if consumer:
+        a.label('probe-issue'); a.vdc(1, 0x1000)
+        a.label('probe-consume'); a.emit(0x13, 0)  # MARR low consumes its pending read.
+    a.label('sweep-write')
     a.vdc(7 if mode == 'bxr' else 8, 8 if mode == 'bxr' else 0)
     a.emit(0x68, 0x40)
     a.label('palette')
@@ -55,7 +63,7 @@ def make_scroll_demo(mode='bxr'):
             a.word((255 if color & 4 else 0) | (0xFF00 if color & 8 else 0))
     image = a.finish()
     image[0x1FF8:0x1FFA] = a.labels['irq'].to_bytes(2, 'little')
-    return image
+    return (image, dict(a.labels)) if with_labels else image
 
 
 if __name__ == '__main__':
