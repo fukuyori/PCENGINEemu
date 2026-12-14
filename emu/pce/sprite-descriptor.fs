@@ -1,0 +1,60 @@
+\ Static geometry only: no pattern reads, clocks, status, or IRQ side effects.
+0 CONSTANT SD-H-VALID 1 CONSTANT SD-H-GENERATION
+2 CONSTANT SD-H-KIND 3 CONSTANT SD-H-FRAME 4 CONSTANT SD-H-LINE
+5 CONSTANT SD-H-WIDTH 6 CONSTANT SD-H-SM 7 CONSTANT SD-H-FLAGS
+8 CONSTANT SD-H-COUNT 9 CONSTANT SD-H-OVERFLOW
+0 CONSTANT SD-E-SAT 1 CONSTANT SD-E-X 2 CONSTANT SD-E-HALF
+3 CONSTANT SD-E-ADDR 4 CONSTANT SD-E-HFLIP 5 CONSTANT SD-E-PALETTE
+6 CONSTANT SD-E-PRIORITY 7 CONSTANT SD-E-ZERO 8 CONSTANT SD-E-PAIR
+9 CONSTANT SD-E-MASK 10 CONSTANT SD-E-ROW 11 CONSTANT SD-E-WIDTH
+0 CONSTANT SD-RAW-KIND 1 CONSTANT SD-TIMED-KIND
+CREATE SD-HEADER 10 CELLS ALLOT
+CREATE SD-ENTRIES 16 12 * CELLS ALLOT
+VARIABLE SD-GENERATION
+: SD-H ( field -- addr ) CELLS SD-HEADER + ;
+: SD-E ( index field -- addr ) SWAP 12 * + CELLS SD-ENTRIES + ;
+: SD-RESET ( -- )
+ 1 SD-GENERATION +!
+ SD-HEADER 10 CELLS ERASE SD-ENTRIES 16 12 * CELLS ERASE ;
+: SD-SELECT { sprite line -- }
+ sprite 3 SAT@ { attr } sprite 0 SAT@ 1023 AND 64 - { yy }
+ attr 12 RSHIFT 3 AND DUP 2 >= IF DROP 64 ELSE 1 SWAP LSHIFT 16 * THEN { sh }
+ line yy - { row } row 0 sh WITHIN 0= IF EXIT THEN
+ attr 256 AND IF 32 ELSE 16 THEN { sw }
+ sw 16 / 16 SD-H-COUNT SD-H @ - MIN { slots }
+ slots sw 16 / < IF -1 SD-H-OVERFLOW SD-H ! THEN
+ slots 0= IF EXIT THEN
+ sprite 1 SAT@ 1023 AND 32 - { xx }
+ sprite 2 SAT@ { raw-pattern } raw-pattern 2046 AND 1 RSHIFT { pattern }
+ sw 32 = IF pattern 1 INVERT AND TO pattern THEN
+ sh 32 >= IF pattern 2 INVERT AND TO pattern THEN
+ sh 64 = IF pattern 4 INVERT AND TO pattern THEN
+ attr 32768 AND IF sh 1- row - TO row THEN
+ slots 0 DO
+  SD-H-COUNT SD-H @ { entry }
+  attr 2048 AND IF sw 16 / 1- I - ELSE I THEN { half }
+  pattern row 4 RSHIFT 2* + half + 64 * row 15 AND + 65535 AND { addr }
+  sprite entry SD-E-SAT SD-E ! xx I 16 * + entry SD-E-X SD-E !
+  I entry SD-E-HALF SD-E ! addr entry SD-E-ADDR SD-E !
+  attr 2048 AND 0<> entry SD-E-HFLIP SD-E !
+  attr 15 AND entry SD-E-PALETTE SD-E !
+  attr 128 AND 0<> entry SD-E-PRIORITY SD-E !
+  sprite 0= entry SD-E-ZERO SD-E !
+  raw-pattern 1 AND entry SD-E-PAIR SD-E !
+  SD-H-SM SD-H @ 1 = IF raw-pattern 1 AND IF 12 ELSE 3 THEN ELSE 15 THEN
+  entry SD-E-MASK SD-E ! row entry SD-E-ROW SD-E !
+  sw entry SD-E-WIDTH SD-E ! 1 SD-H-COUNT SD-H +!
+ LOOP ;
+: SD-BUILD { frame line width sm flags kind -- }
+ SD-HEADER 10 CELLS ERASE SD-ENTRIES 16 12 * CELLS ERASE
+ SD-GENERATION @ SD-H-GENERATION SD-H ! kind SD-H-KIND SD-H !
+ frame SD-H-FRAME SD-H ! line SD-H-LINE SD-H ! width SD-H-WIDTH SD-H !
+ sm 3 AND SD-H-SM SD-H ! flags SD-H-FLAGS SD-H !
+ flags 64 AND IF 64 0 DO I line SD-SELECT LOOP THEN
+ -1 SD-H-VALID SD-H ! ;
+: SD-RAW ( line -- )
+ FRAME# @ SWAP WIDTH @ 9 REG@ 2 RSHIFT 3 AND 5 REG@ SD-RAW-KIND SD-BUILD ;
+: SD-TIMED ( frame line -- )
+ WIDTH @ MWR-LATCH @ 2 RSHIFT 3 AND DISPLAY-ENABLE @ SD-TIMED-KIND SD-BUILD ;
+' SD-RESET IS SPRITE-DESCRIPTOR-RESET
+SD-RESET

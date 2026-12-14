@@ -67,3 +67,9 @@ cropは保存されたwidthに対する表示処理で行う。画面外部分�
 行ID試験では同じlineでframe違い、RESETを挟んだframe0、RAW/TIMED違い、valid=falseと有効count0を区別する。後続doublecacheは最初/最後の表示行を含め、この契約に基づいて交換する。取得窓・odd blank・fetch不足IRQは既登録工程の境界であり、この文書の完了に追加の実機測定や新タスクを要求しない。
 
 本書の完了条件は、静的descriptorの入力、保存値、有効期間、raw/timedの責務を実装と独立期待値へ渡せること。snapshot時刻は本体の明示的な呼出し位置に基づくモデルとして扱い、実機のSAT走査位相が新たに確定したとは主張しない。
+
+## 実装・検証結果
+
+#2114/#2115で静的moduleを追加。SD-BUILD(frame line width sm flags kind)、SD-RAW(line)、SD-TIMED(frame line)がheaderと最大16部分を作る。SD-H/SD-Eで捕捉値を参照できる。VIDEO-RESETのcold hookからSD-RESETを呼び、保存値とvalidを消去し世代を更新する。既存rendererは置換せず、このmoduleを明示呼出しした場合にだけdescriptorを作る。
+
+独立30358checks（stack確認を含む）で、手計算alignment/row表を使い全高さ・wide・flip・全row、枠境界、画面外/透明、RAW/TIMED、捕捉後変更、RESET、clock/status/IRQ/VRAM open/CPU pendingへの副作用なしを確認。全make testはForth1018241、host868、PCM14793frames、全ROM・96render golden/readtrace・94integrationが成功。前段白黒表示の検査も含む。取得cacheと取得時刻への接続は登録済み後続工程で行う。

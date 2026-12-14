@@ -463,3 +463,13 @@ AUTO/強制BATCH各18scenario、36比較・118snapshot・93scalar fieldsと全mu
 ## VCE白黒表示の採用
 
 [VCE白黒表示の実装記録](investigations/vce-monochrome.md)を参照。全512色と制御履歴の独立14251checks、make testのForth987884/host868/PCM14793/94integrationが成功。96renderの固定golden・旧版との画素/state/VRAM readtrace一致。旧AUTO対新AUTOの60frame各3回では通常時間中央値約0.64%増（範囲は重なる）、6音は短縮。生値と条件を保存し、高速化とは扱わない。実機比較は実施しない。
+
+## 提供Nyanjaアーカイブの分類
+
+ユーザー指定roms配下の7zを一覧で分類した（#2234）。nyanja-demo-final.7z と nyanja-demo-final(1).7z は各134282131bytes、同SHA256 e6816a6df1e9d36d77ff6a0d01df1196f934b2edc1cfff37aa97f1b42e07cc5bで完全重複。内部はCUE818bytes・ISO3442688bytes・WAV11本のCD形式bundle。The Nyanja 1p PC Demo.7z は161036091bytes、SHA256 3df2582a0f6939459c3e9fb54a4ac4d5d7b181bfd1af70e3bb483108e72a40f8、EXE/DLLと素材を含むWindows版構成。いずれも.pce/README/license entryはない。アーカイブを展開・実行せず、CUE本文やISO内部の機種識別はこの分類に含めない。
+
+現在の初期版は通常HuCard対象でCD-ROM²とWindows実行ファイルは対象外のため、エミュレーターの動作検証には使用しない。素材はGit対象外のまま保持し、既存CPU_Test・ホームブリューの検証を継続する。
+
+## 静的sprite descriptor
+
+[捕捉契約と実装](investigations/sprite-descriptor.md)に従い、SAT順16部分・行ID/世代・RAW/TIMED・RESET無効化を追加。旧rendererはそのまま使う。独立30358checks、全make testはForth1018241/host868/PCM14793/94integrationと96render golden/readtraceを含め成功。取得タイミング変更としては扱わない。

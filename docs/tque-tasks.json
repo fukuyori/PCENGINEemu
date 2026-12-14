@@ -228,7 +228,7 @@
       {
         "id": 2234,
         "title": "[P] 提供Nyanjaアーカイブの内容と実行対象を分類",
-        "done": false
+        "done": true
       }
     ],
     "1894": [
@@ -872,7 +872,7 @@
       {
         "id": 2114,
         "title": "[P] SAT順16部分descriptorと反転・cropを実装",
-        "done": false,
+        "done": true,
         "depends_on": [
           2113,
           2099
@@ -881,7 +881,7 @@
       {
         "id": 2115,
         "title": "[P] descriptorの独立幾何期待値を検証",
-        "done": false,
+        "done": true,
         "depends_on": [
           2113,
           2099

@@ -1,0 +1,130 @@
+\ Independent static geometry fixtures; no fetch schedule or renderer integration.
+: SD-TEST-SPRITE! { y x pattern attr sprite -- }
+ y SATB sprite 4 * CELLS + ! x SATB sprite 4 * 1+ CELLS + !
+ pattern SATB sprite 4 * 2 + CELLS + ! attr SATB sprite 4 * 3 + CELLS + ! ;
+: SD-TEST-SCENE VIDEO-RESET 64 5 REG! 0 9 REG! 64 WIDTH ! ;
+CREATE SD-TEST-HEIGHT 16 , 32 , 64 , 64 ,
+\ Hand-derived alignment for raw pattern $20f, narrow then wide, height codes 0..3.
+CREATE SD-TEST-BASE 16832 , 16704 , 16448 , 16448 , 16768 , 16640 , 16384 , 16384 ,
+CREATE SD-TEST-ROW-OFFSET
+ 0 , 1 , 2 , 3 , 4 , 5 , 6 , 7 , 8 , 9 , 10 , 11 , 12 , 13 , 14 , 15 ,
+ 128 , 129 , 130 , 131 , 132 , 133 , 134 , 135 , 136 , 137 , 138 , 139 , 140 , 141 , 142 , 143 ,
+ 256 , 257 , 258 , 259 , 260 , 261 , 262 , 263 , 264 , 265 , 266 , 267 , 268 , 269 , 270 , 271 ,
+ 384 , 385 , 386 , 387 , 388 , 389 , 390 , 391 , 392 , 393 , 394 , 395 , 396 , 397 , 398 , 399 ,
+: SD-TEST-GEOMETRY { wide height-code flip -- }
+ SD-TEST-SCENE
+ SD-TEST-HEIGHT height-code CELLS + @ { height }
+ wide IF 32 ELSE 16 THEN { width }
+ SD-TEST-BASE wide 4 * height-code + CELLS + @ { base }
+ height-code 4096 * wide 256 * + 131 +
+ flip 1 AND IF 2048 + THEN flip 2 AND IF 32768 + THEN { attr }
+ $FC43 $FC25 $FA0F attr 0 SD-TEST-SPRITE!
+ height 0 DO
+  flip 2 AND IF height 1- I - ELSE I THEN { row }
+  42 I 3 + 64 0 64 0 SD-BUILD
+  SD-H-VALID SD-H @ -1 EQ SD-H-COUNT SD-H @ width 16 / EQ
+  SD-H-OVERFLOW SD-H @ 0 EQ
+  width 16 / 0 DO
+   flip 1 AND IF width 16 / 1- I - ELSE I THEN { half }
+   I SD-E-SAT SD-E @ 0 EQ I SD-E-X SD-E @ 5 I 16 * + EQ
+   I SD-E-HALF SD-E @ I EQ
+   I SD-E-ADDR SD-E @ base SD-TEST-ROW-OFFSET row CELLS + @ + half 64 * +
+   S" descriptor matches independent pattern/row/half address table" CHECK
+   I SD-E-HFLIP SD-E @ flip 1 AND 0<> EQ
+   I SD-E-PALETTE SD-E @ 3 EQ I SD-E-PRIORITY SD-E @ -1 EQ
+   I SD-E-ZERO SD-E @ -1 EQ I SD-E-PAIR SD-E @ 1 EQ
+   I SD-E-MASK SD-E @ 15 EQ I SD-E-ROW SD-E @ row EQ
+   I SD-E-WIDTH SD-E @ width EQ
+  LOOP
+ LOOP
+ 42 2 64 0 64 0 SD-BUILD SD-H-COUNT SD-H @ 0 EQ SD-H-VALID SD-H @ -1 EQ
+ 42 height 3 + 64 0 64 0 SD-BUILD SD-H-COUNT SD-H @ 0 EQ ;
+: SD-TEST-COUNT { candidates -- }
+ SD-TEST-SCENE
+ candidates 0 ?DO 64 0 $200 0 I SD-TEST-SPRITE! LOOP
+ 66 5 REG! 32 VSTATUS ! -1 VIRQ ! $BEEF VRAM-OPEN !
+ 7 0 64 0 64 0 SD-BUILD
+ VSTATUS @ 32 S" evaluation overflow is a result, not a status event" CHECK
+ VIRQ @ -1 EQ VRAM-OPEN @ $BEEF EQ
+ SD-H-COUNT SD-H @ candidates 16 MIN S" offscreen transparent sprites consume slots" CHECK
+ SD-H-OVERFLOW SD-H @ candidates 16 > EQ SD-H-VALID SD-H @ -1 EQ
+ candidates 16 MIN 0 ?DO
+  I SD-E-SAT SD-E @ I EQ I SD-E-X SD-E @ -32 EQ
+  I SD-E-HALF SD-E @ 0 EQ I SD-E-ZERO SD-E @ I 0= EQ
+ LOOP ;
+: TEST-SD-LIMITS
+ 0 SD-TEST-COUNT 1 SD-TEST-COUNT 15 SD-TEST-COUNT 16 SD-TEST-COUNT 17 SD-TEST-COUNT
+ SD-TEST-SCENE
+ 15 0 DO 64 900 $200 0 I SD-TEST-SPRITE! LOOP
+ 64 32 $20F $980 15 SD-TEST-SPRITE!
+ 0 0 8 0 64 0 SD-BUILD
+ SD-H-COUNT SD-H @ 16 EQ SD-H-OVERFLOW SD-H @ -1 EQ
+ 15 SD-E-SAT SD-E @ 15 EQ 15 SD-E-X SD-E @ 0 EQ
+ 15 SD-E-HALF SD-E @ 0 S" wide sprite with one slot retains screen-left half" CHECK
+ 15 SD-E-ADDR SD-E @ 16832 S" flipped screen-left half uses pattern-right half" CHECK
+ 15 SD-E-HFLIP SD-E @ -1 EQ 15 SD-E-ZERO SD-E @ 0 EQ
+ \ Crop cannot remove either half of an eligible wide sprite.
+ SD-TEST-SCENE 64 1023 $200 $100 0 SD-TEST-SPRITE!
+ 0 0 8 0 64 0 SD-BUILD SD-H-COUNT SD-H @ 2 EQ
+ 0 SD-E-X SD-E @ 991 EQ 1 SD-E-X SD-E @ 1007 EQ
+ \ All SAT positions participate; ineligible earlier records do not consume slots.
+ SD-TEST-SCENE 64 32 $200 0 63 SD-TEST-SPRITE!
+ 0 SD-RAW SD-H-COUNT SD-H @ 1 EQ 0 SD-E-SAT SD-E @ 63 EQ ;
+: TEST-SD-MODES
+ SD-TEST-SCENE
+ 4 0 DO 2 0 DO
+  64 32 $200 I + 0 0 SD-TEST-SPRITE!
+  0 0 64 J 64 0 SD-BUILD
+  0 SD-E-PAIR SD-E @ I EQ
+  0 SD-E-MASK SD-E @ J 1 = IF I IF 12 ELSE 3 THEN ELSE 15 THEN EQ
+ LOOP LOOP ;
+CREATE SD-TEST-SNAPSHOT 202 CELLS ALLOT
+: SD-TEST-SAVE
+ 10 0 DO I SD-H @ SD-TEST-SNAPSHOT I CELLS + ! LOOP
+ 16 0 DO 12 0 DO J I SD-E @ SD-TEST-SNAPSHOT 10 J 12 * + I + CELLS + ! LOOP LOOP ;
+: SD-TEST-UNCHANGED
+ 10 0 DO I SD-H @ SD-TEST-SNAPSHOT I CELLS + @ EQ LOOP
+ 16 0 DO 12 0 DO J I SD-E @ SD-TEST-SNAPSHOT 10 J 12 * + I + CELLS + @ EQ LOOP LOOP ;
+: TEST-SD-CAPTURE
+ SD-TEST-SCENE 64 37 $20F 131 0 SD-TEST-SPRITE!
+ 9 FRAME# ! 91 WIDTH ! 12 9 REG! 4 MWR-LATCH ! 128 DISPLAY-ENABLE ! -1 TIMED-PALETTE !
+ 0 SD-RAW
+ SD-H-KIND SD-H @ 0 EQ SD-H-FRAME SD-H @ 9 EQ SD-H-LINE SD-H @ 0 EQ
+ SD-H-WIDTH SD-H @ 91 EQ SD-H-SM SD-H @ 3 EQ SD-H-FLAGS SD-H @ 64 EQ
+ SD-H-COUNT SD-H @ 1 EQ 0 SD-E-MASK SD-E @ 15 EQ
+ SD-TEST-SAVE
+ SATB 256 CELLS ERASE 0 9 REG! 0 5 REG! 0 MWR-LATCH ! 0 DISPLAY-ENABLE !
+ 8 WIDTH ! 10 FRAME# ! 0 TIMED-PALETTE ! SD-TEST-UNCHANGED
+ \ A new capture observes the changed inputs, including an enabled empty row.
+ 0 SD-RAW SD-H-COUNT SD-H @ 0 EQ SD-H-VALID SD-H @ -1 EQ
+ SD-H-WIDTH SD-H @ 8 EQ SD-H-FRAME SD-H @ 10 EQ
+ SD-TEST-SCENE 64 37 $20F 131 0 SD-TEST-SPRITE!
+ 12 9 REG! 4 MWR-LATCH ! 64 DISPLAY-ENABLE ! 0 5 REG! 0 TIMED-PALETTE !
+ 77 0 SD-TIMED
+ SD-H-KIND SD-H @ 1 EQ SD-H-FRAME SD-H @ 77 EQ SD-H-LINE SD-H @ 0 EQ
+ SD-H-SM SD-H @ 1 EQ SD-H-FLAGS SD-H @ 64 EQ SD-H-COUNT SD-H @ 1 EQ
+ 0 SD-E-MASK SD-E @ 12 EQ SD-TEST-SAVE
+ SATB 256 CELLS ERASE 12 MWR-LATCH ! 0 DISPLAY-ENABLE ! 5 WIDTH !
+ SD-TEST-UNCHANGED
+ 77 1 SD-TIMED SD-H-LINE SD-H @ 1 EQ SD-H-FLAGS SD-H @ 0 EQ
+ SD-H-COUNT SD-H @ 0 EQ SD-H-OVERFLOW SD-H @ 0 EQ
+ SD-H-VALID SD-H @ -1 EQ
+ SD-GENERATION @ { generation } VIDEO-RESET
+ SD-H-VALID SD-H @ 0 S" reset invalidates descriptor even when frame becomes zero" CHECK
+ SD-GENERATION @ generation <> -1 EQ FRAME# @ 0 EQ ;
+: TEST-SD-PURITY
+ SD-TEST-SCENE 64 32 $20F 131 0 SD-TEST-SPRITE!
+ MASTER-CLOCK @ { master } CYCLES @ { cycles } LINE-CLOCK @ { phase }
+ 37 VSTATUS ! -1 VIRQ ! $BEEF VRAM-OPEN !
+ -1 CPU-READ-PENDING ! 23 CPU-READ-LEFT !
+ -1 CPU-WRITE-PENDING ! 17 CPU-WRITE-LEFT ! $CAFE CPU-WRITE-DATA !
+ 0 0 64 1 64 1 SD-BUILD
+ MASTER-CLOCK @ master EQ CYCLES @ cycles EQ LINE-CLOCK @ phase EQ
+ VSTATUS @ 37 EQ VIRQ @ -1 EQ VRAM-OPEN @ $BEEF EQ
+ CPU-READ-PENDING @ -1 EQ CPU-READ-LEFT @ 23 EQ
+ CPU-WRITE-PENDING @ -1 EQ CPU-WRITE-LEFT @ 17 EQ CPU-WRITE-DATA @ $CAFE EQ
+ VIDEO-RESET ;
+: TEST-SPRITE-DESCRIPTOR
+ 2 0 DO 4 0 DO 4 0 DO K J I SD-TEST-GEOMETRY LOOP LOOP LOOP
+ TEST-SD-LIMITS TEST-SD-MODES TEST-SD-CAPTURE TEST-SD-PURITY
+ VIDEO-RESET ;
