@@ -10,6 +10,8 @@
 
 採用判断後はPOLL AUTO/RETRY ON・VIDEO ERASE ON・PSG CACHE OFFで全make testを再実行し成功した。固定した採用coreでもCPU_Test670frame/16画像の変更前一致と、Pong cold2×RESET2の再現性を確認。性能の個別比較と範囲は同じ[採用記録](investigations/forth-optimization.md)へ記載した。全3ROMの実時間性能gateは維持する。
 
+続く隔離比較では色付き非表示行のcopy fillだけを採用した。採用後も全make、CPU_Test全16画像、Pong cold2×RESET2/既存全capture一致が成功。CPU NZ/IRQ・背景展開table・cacheなしgainの他候補は本体へ適用していない。[比較と採用後回帰](investigations/forth-optimization-next.md)を参照。
+
 ## 自前のテスト
 
 `make test`:

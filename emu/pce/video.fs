@@ -321,6 +321,13 @@ VARIABLE SPRITE-COUNT
    THEN
   THEN
  LOOP ;
+\ Repeat an already packed color using completed, non-overlapping prefixes.
+: SOLID-RGB { dest width color -- }
+ color dest L! 1 { filled }
+ BEGIN filled width < WHILE
+  filled width filled - MIN { chunk }
+  dest dest filled 4 * + chunk 4 * MOVE filled chunk + TO filled
+ REPEAT ;
 : MONO-LINE { rendered -- }
  WIDTH @ 0 DO rendered I 4 * + DUP L@ MONO-RGB SWAP L! LOOP ;
 \ Serial SP producer only; RGB/palette composition remains in RENDER-LINE.
@@ -364,7 +371,8 @@ VARIABLE RENDER-FAST-ROWS
    VIDEO-ERASE @ color 0= AND IF
     rendered WIDTH @ 4 * ERASE 1 VIDEO-ERASE-ROWS +! EXIT
    THEN
-   WIDTH @ 0 DO color rendered I 4 * + L! LOOP EXIT
+   WIDTH @ 1 MAX-W 1+ WITHIN IF rendered WIDTH @ color SOLID-RGB
+   ELSE WIDTH @ 0 DO color rendered I 4 * + L! LOOP THEN EXIT
   THEN
   RENDER-FAST @ SPRITE-COUNT @ 0= AND IF
    1 RENDER-FAST-ROWS +!

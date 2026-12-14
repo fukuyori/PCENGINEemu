@@ -54,3 +54,9 @@ CPUは2候補とも独立NZ65,586条件・IRQ1,152条件で成功。NZ変更のC
 全てCPU/master/sample/stack終端は一致。背景tableはdemoの3回がbefore2.824〜2.870秒、after2.952〜3.057秒と明確に遅いため不採用とする。solid fillはsixでbefore1.020〜1.025秒、after0.922〜0.954秒と分離して改善した。その他の小差は測定範囲が重なるため、この3回だけで改善と断定しない。隔離比較自体は完了し、最終採否・採用後回帰・長時間gateは#2305で扱う。
 
 rawは `build/next-{cpu-nz,cpu-irq,solid,bg-pair,gain-pair,all}-performance.json` と各専用試験report。主要性能値・source/ROM/Sigma/tool SHAは[比較JSON](forth-candidates-results.json)へ保存した。外部vectorはMITの固定revision `4ce378e04e243437e6f74dfe76c3cb7c70e45bf1`、opcode当たり2,500件で、以前と同じ長大block-transfer除外条件を適用した。素材をGitへ追加しない。
+
+## #2322/#2323 採用と全回帰
+
+色付きsolid fillだけを採用した。CPU NZ/IRQとcacheなしgain共有は小差・範囲重なりのため見送り、背景tableは明確な退行で不採用。これらの候補は隔離生成器と比較結果だけを残し、CPU/PSG本体へ適用していない。
+
+採用版でも全make test成功。独立NZ65,586/IRQ1,152確認をmake testへ追加した。`build/solid-adopted-source` の固定coreでCPU_Test670frameの全16画像と、Pong cold2×RESET2・各600frame/11地点の全captureが1874131の採用前結果と一致した。報告は `build/solid-adopted-cpu/compat-report.json` と `build/solid-adopted-pong/report.json`。正常幅だけをSOLID-RGBへ送り、event枝・表示有効行・無効幅は旧経路、VRAM read/評価と全emulated stateを維持する。#2324で同じcoreの600frame core/window音声を再判定する。
