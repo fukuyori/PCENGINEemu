@@ -213,7 +213,7 @@
       "key": "schedule_code",
       "title": "[P] 面read順と取得maskのclock進行を実装",
       "parent": "schedule",
-      "owner": "dma_research",
+      "owner": "メイン",
       "acceptance": "入力窓でSM別整列scheduleを進め、read edge所有と完了状態を返す。実機未確定の窓は固定しない。",
       "deps": [],
       "phase": "",
@@ -227,7 +227,7 @@
       "key": "schedule_test",
       "title": "[P] read境界・途中write・openbusを独立検証",
       "parent": "schedule",
-      "owner": "scroll_rom",
+      "owner": "dma_research",
       "acceptance": "edge直前/一致/直後、非選択面未読、read後write不反映、未搭載VRAMを照合。",
       "deps": [],
       "phase": "",
@@ -239,9 +239,9 @@
     },
     {
       "key": "schedule_chunk",
-      "title": "1masterと任意chunkの取得状態を照合",
+      "title": "[P] 1masterと任意chunkの取得状態を照合",
       "parent": "schedule",
-      "owner": "メイン",
+      "owner": "dma_research",
       "acceptance": "/2,/3,/4、窓端点/行境界のcache/mask/read列/所有者が一致。",
       "deps": [
         "schedule_code",
@@ -862,7 +862,7 @@
     },
     {
       "key": "bra_detect",
-      "title": "安全なBRA self認識とfallbackを実装",
+      "title": "[P] 安全なBRA self認識とfallbackを実装",
       "parent": "bra",
       "owner": "homebrew_research",
       "acceptance": "fetchが副作用を持たないmapping、steady CPU状態、IRQ/期限条件を確認し、不一致は元処理。",

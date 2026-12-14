@@ -55,6 +55,7 @@ INCLUDE tests/timing.fs
 INCLUDE tests/frame-engine.fs
 INCLUDE tests/sprites.fs
 INCLUDE tests/sprite-cache.fs
+INCLUDE tests/sprite-fetch.fs
 INCLUDE tests/sprite-decode.fs
 INCLUDE tests/sprite-descriptor.fs
 INCLUDE tests/vce-monochrome.fs
@@ -77,6 +78,7 @@ TEST-VIDEO-MODES
 TEST-VCE-MONOCHROME
 TEST-SPRITE-DESCRIPTOR
 TEST-SPRITE-CACHE
+TEST-SPRITE-FETCH
 TEST-MWR-LATCH
 TEST-DMA-CONTROL
 TEST-VRAM-DMA-TIMING

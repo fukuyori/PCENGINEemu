@@ -1,0 +1,76 @@
+\ Opt-in aligned fetch unit. Window endpoints are supplied, never inferred.
+\ Clock is operation-local; read edges belong to (start,end], in master ticks.
+VARIABLE SF-CLOCK VARIABLE SF-START-TIME VARIABLE SF-END-TIME
+VARIABLE SF-BANK VARIABLE SF-REVISION VARIABLE SF-DIVISOR VARIABLE SF-SM
+VARIABLE SF-RUNNING VARIABLE SF-PART VARIABLE SF-PLANE VARIABLE SF-DONE
+VARIABLE SF-NEXT-EDGE VARIABLE SF-READ-CLOCK VARIABLE SF-READS
+VARIABLE SF-LAST-READS VARIABLE SF-LAST-OWNED
+: SF-RESET
+ 0 SF-CLOCK ! 0 SF-START-TIME ! 0 SF-END-TIME ! -1 SF-BANK !
+ 0 SF-REVISION ! 0 SF-DIVISOR ! 0 SF-SM ! 0 SF-RUNNING !
+ 0 SF-PART ! 0 SF-PLANE ! 0 SF-DONE ! 0 SF-NEXT-EDGE !
+ 0 SF-READ-CLOCK ! 0 SF-READS ! 0 SF-LAST-READS ! 0 SF-LAST-OWNED ! ;
+: SF-COST SF-SM @ CASE 2 OF 8 ENDOF 3 OF 16 ENDOF 4 SWAP ENDCASE ;
+: SF-STEP SF-SM @ CASE 0 OF 1 ENDOF 3 OF 4 ENDOF 2 SWAP ENDCASE ;
+: SF-PLANES SF-SM @ 1 = IF 2 ELSE 4 THEN ;
+: SF-EDGE
+ SF-PART @ SF-COST * SF-PLANE @ 1+ SF-STEP * +
+ SF-DIVISOR @ * { offset }
+ \ Zero means there is no further read within this supplied window.
+ \ Compare offsets first so an edge beyond signed clock range cannot wrap.
+ offset SF-END-TIME @ SF-START-TIME @ - > IF 0
+ ELSE offset SF-START-TIME @ + THEN ;
+: SF-DEADLINE ( -- time|0 )
+ SF-RUNNING @ IF SF-NEXT-EDGE @ ?DUP IF SF-END-TIME @ MIN
+ ELSE SF-END-TIME @ THEN ELSE 0 THEN ;
+: SF-CURRENT? ( -- flag )
+ SF-BANK @ SC-VALID?
+ SF-BANK @ SC-REV @ SF-REVISION @ = AND
+ SF-BANK @ SC-H-SEALED SC-H @ 0= AND ;
+: SF-STOP ( -- ) 0 SF-RUNNING ! 0 SF-NEXT-EDGE ! ;
+: SF-FINISH ( -- ) SF-BANK @ SC-SEAL SF-STOP ;
+: SF-FRESH? { bank -- flag }
+ 16 0 DO bank I SC-M @ IF FALSE UNLOOP EXIT THEN LOOP TRUE ;
+: SF-START { bank start end divisor -- }
+ \ Validate before changing the active operation or the selected bank.
+ bank 0 2 WITHIN 0= IF -4710 THROW THEN
+ start 0< end start < OR divisor 2 5 WITHIN 0= OR IF -4710 THROW THEN
+ SF-RUNNING @ IF -4710 THROW THEN
+ bank SC-VALID? 0= bank SC-H-SEALED SC-H @ OR IF -4710 THROW THEN
+ bank SF-FRESH? 0= IF -4710 THROW THEN
+ SF-RESET bank SF-BANK ! bank SC-REV @ SF-REVISION !
+ start SF-START-TIME ! end SF-END-TIME ! divisor SF-DIVISOR !
+ bank SD-H-SM SC-H @ SF-SM !
+ -1 SF-RUNNING !
+ bank SD-H-COUNT SC-H @ 0= start end = OR IF SF-FINISH EXIT THEN
+ SF-EDGE SF-NEXT-EDGE ! ;
+: SF-READ-EDGE { target -- }
+ SF-NEXT-EDGE @ SF-READ-CLOCK !
+ SF-SM @ 1 = IF SF-BANK @ SF-PART @ SD-E-PAIR SC-E @ 2* ELSE 0 THEN
+ SF-PLANE @ + { plane }
+ SF-BANK @ SF-PART @ plane SC-READ-PLANE
+ 1 SF-READS +! 1 SF-LAST-READS +!
+ SF-READ-CLOCK @ target = IF -1 SF-LAST-OWNED ! THEN
+ 1 SF-PLANE +!
+ SF-PLANE @ SF-PLANES = IF
+ 0 SF-PLANE ! 1 SF-PART +! 1 SF-DONE +!
+ THEN
+ SF-PART @ SF-BANK @ SD-H-COUNT SC-H @ = IF SF-FINISH
+ ELSE SF-EDGE SF-NEXT-EDGE ! THEN ;
+: SF-ADVANCE { ticks -- }
+ ticks 0< IF -4710 THROW THEN
+ SF-CLOCK @ ticks + { target }
+ target SF-CLOCK @ < IF -4710 THROW THEN
+ 0 SF-LAST-READS ! 0 SF-LAST-OWNED !
+ SF-RUNNING @ IF
+  SF-CURRENT? 0= IF SF-STOP ELSE
+   BEGIN SF-RUNNING @ IF
+    SF-NEXT-EDGE @ 0> SF-NEXT-EDGE @ target <= AND
+   ELSE FALSE THEN WHILE target SF-READ-EDGE REPEAT
+   SF-RUNNING @ target SF-END-TIME @ >= AND IF SF-FINISH THEN
+  THEN
+ THEN target SF-CLOCK ! ;
+\ RESET cancels progression and invalidates both descriptor/cache banks.
+: SF-VIDEO-RESET SC-VIDEO-RESET SF-RESET ;
+' SF-VIDEO-RESET IS SPRITE-DESCRIPTOR-RESET
+SF-RESET

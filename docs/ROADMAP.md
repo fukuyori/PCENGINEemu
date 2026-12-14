@@ -83,7 +83,7 @@ P13とP14はP12初期統合後に並行可能とし、粗いP14→P13依存を�
 - **#2120 [P] read境界・途中write・openbusを独立検証**（scroll_rom、依存: #2112）
   完了条件: edge直前/一致/直後、非選択面未読、read後write不反映、未搭載VRAMを照合。
 
-- **#2121 1masterと任意chunkの取得状態を照合**（メイン、依存: #2119, #2120, #2112）
+- **#2121 [P] 1masterと任意chunkの取得状態を照合**（メイン、依存: #2119, #2120, #2112）
   完了条件: /2,/3,/4、窓端点/行境界のcache/mask/read列/所有者が一致。
 
 ### #2122 [P] 取得窓・競合優先・不足時の採用範囲を確定
@@ -203,7 +203,7 @@ P13とP14はP12初期統合後に並行可能とし、粗いP14→P13依存を�
 
 ### #2158 BRA self待機加速を実装・採否判定
 
-- **#2159 安全なBRA self認識とfallbackを実装**（homebrew_research、依存: #2153）
+- **#2159 [P] 安全なBRA self認識とfallbackを実装**（homebrew_research、依存: #2153）
   完了条件: fetchが副作用を持たないmapping、steady CPU状態、IRQ/期限条件を確認し、不一致は元処理。
 
 - **#2160 BRA反復のCPU状態とclock一括進行を実装**（homebrew_research、依存: #2159, #2153）

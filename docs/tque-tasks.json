@@ -165,7 +165,7 @@
       {
         "id": 2118,
         "title": "[P] 明示窓によるsprite取得clockを実装・検証",
-        "done": false,
+        "done": true,
         "depends_on": [
           2112
         ]
@@ -335,7 +335,7 @@
       {
         "id": 2153,
         "title": "[P] 待機loop加速の副作用と停止境界を確定",
-        "done": false,
+        "done": true,
         "depends_on": [
           2149
         ]
@@ -942,7 +942,7 @@
       {
         "id": 2119,
         "title": "[P] 面read順と取得maskのclock進行を実装",
-        "done": false,
+        "done": true,
         "depends_on": [
           2112
         ]
@@ -950,15 +950,15 @@
       {
         "id": 2120,
         "title": "[P] read境界・途中write・openbusを独立検証",
-        "done": false,
+        "done": true,
         "depends_on": [
           2112
         ]
       },
       {
         "id": 2121,
-        "title": "1masterと任意chunkの取得状態を照合",
-        "done": false,
+        "title": "[P] 1masterと任意chunkの取得状態を照合",
+        "done": true,
         "depends_on": [
           2119,
           2120,
@@ -1238,7 +1238,7 @@
       {
         "id": 2154,
         "title": "[P] BRA selfとVDC pollのCPU状態遷移を定義",
-        "done": false,
+        "done": true,
         "depends_on": [
           2149
         ]
@@ -1246,7 +1246,7 @@
       {
         "id": 2155,
         "title": "[P] ROM自己書換え・MPR・RESET時の認識失効を定義",
-        "done": false,
+        "done": true,
         "depends_on": [
           2149
         ]
@@ -1254,7 +1254,7 @@
       {
         "id": 2156,
         "title": "[P] 待機加速の独立状態・停止境界ROMを準備",
-        "done": false,
+        "done": true,
         "depends_on": [
           2149
         ]
@@ -1262,7 +1262,7 @@
       {
         "id": 2157,
         "title": "待機加速の採用可能範囲を決定",
-        "done": false,
+        "done": true,
         "depends_on": [
           2154,
           2155,
@@ -1274,7 +1274,7 @@
     "2158": [
       {
         "id": 2159,
-        "title": "安全なBRA self認識とfallbackを実装",
+        "title": "[P] 安全なBRA self認識とfallbackを実装",
         "done": false,
         "depends_on": [
           2153

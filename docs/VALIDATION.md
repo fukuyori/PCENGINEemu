@@ -481,3 +481,9 @@ Forth2435111 checks、host868、生成ROMサイズ9262、隔離cache trace141688
 [提供8本](investigations/provided-hucard-smoke.md)と[ZIP代表3本](investigations/provided-zip-smoke.md)はそれぞれ120frame・scalar/AUTO/idleを実行。計33runの入力ありscalar/AUTOで記録対象のCPU等終端・画面・全生成WAV・保存memory一致、WAV形式/sample数も検証。全ゲーム進行/物理音声/実機の合格とは区別する。
 
 [性能基準](investigations/performance-baseline.md)と[採否分岐](investigations/performance-rules.md)も固定。通常headless coreの3ROMは19.93/38.05/25.66fpsで実時間未達のまま。
+
+## 明示窓sprite取得unit
+
+[契約と結果](investigations/sprite-fetch-unit.md)を参照。独立1699checks、1681case/17814snapshotの1master/固定/seeded chunk一致、各方式36768assertions。全make testはForth2436701/host868/ROMsize9262/cache1416883/fetch1699/PCM14793/106integrationと全ROM/96renderを含め成功。標準bus/VIDEOへ未接続であり、標準取得時刻を変更しない。
+
+[待機契約](investigations/wait-loop-decision.md)は38case/76比較/348snapshotと全PCM一致でfixtureを準備済み。実加速はまだなく、AUTOの実加速必須負例が失敗し、FRAME2ではWAIT2でもbulk0を保つことを確認した。
