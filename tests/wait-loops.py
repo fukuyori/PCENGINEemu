@@ -224,6 +224,8 @@ def main():
     p.add_argument('--poll-engine', choices=['auto', 'off', 'force'], default='off')
     p.add_argument('--require-poll-acceleration', action='store_true')
     p.add_argument('--poll-retry', action='store_true')
+    p.add_argument('--video-erase', action='store_true')
+    p.add_argument('--gain-cache', action='store_true')
     p.add_argument('--require-acceleration', action='store_true', help='require real BRA bulk entries for eligible cases')
     p.add_argument('--case', action='append', help='run only named case(s)')
     p.add_argument('--sigma', default='sigma')
@@ -249,6 +251,7 @@ def main():
               'require_acceleration': args.require_acceleration,
               'require_poll_acceleration': args.require_poll_acceleration,
               'poll_retry': args.poll_retry,
+              'video_erase': args.video_erase, 'gain_cache': args.gain_cache,
               'pcm_scope': 'full emitted stream; callback fixtures explicitly prefill 65536 zero bytes to trigger early callbacks',
               'scalar_fields': variables,
               'arrays': eb.ARRAYS, 'cases': []}
@@ -272,6 +275,8 @@ def main():
                            f'[DEFINED] WAIT-ENGINE [IF] {wait_mode} WAIT-ENGINE ! [THEN] '
                            f'[DEFINED] POLL-ENGINE [IF] {poll_mode} POLL-ENGINE ! [THEN] '
                            f'[DEFINED] POLL-RETRY [IF] {int(args.poll_retry and label == "candidate")} POLL-RETRY ! [THEN] '
+                           f'[DEFINED] VIDEO-ERASE [IF] {int(args.video_erase and label == "candidate")} VIDEO-ERASE ! [THEN] '
+                           f'[DEFINED] PSG-GAIN-CACHE [IF] {int(args.gain_cache and label == "candidate")} PSG-GAIN-CACHE ! [THEN] '
                            "' WL-SINK IS PCM-FULL WL-SOUND "+setup)
                 finish = (' WL-DRAIN WL-PCM-FD @ CLOSE-FILE THROW '
                           '[DEFINED] WAIT-BRA-BULKS [IF] WAIT-BRA-BULKS @ . WAIT-BRA-INSTRUCTIONS @ . '

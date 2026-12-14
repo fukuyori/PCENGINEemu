@@ -27,3 +27,9 @@ VIDEO-ERASE初期0で、DRAW-BGの取得済みpacked値が0なら既存の行cle
 PSG-GAIN-CACHE初期0で、SAMPLEのPCM-FULL処理後にmaster左右levelを取得する。chごとのmaster+channel実level和とALをkeyに左右の減衰indexをcacheする。和が同じなら元GAINの式でも同じindexになるため、個別levelの組合せが変わっても安全に再利用できる。ATTENUATIONはcache hit時も直接参照し、public GAINは変更しない。RESETはAL keyを無効化し設定を保持する。
 
 `--gain-cache`で既存audio10条件12,746 stereo frames、audio-tick2,047 framesと巨大tick3条件、audio-levels13条件26,944 frames、psg-mixed21条件の独立参照比較が成功した。専用`tests/psg-gain-cache.py --baseline build/hv-decision-source`は204framesについて、raw PSG!/BALANCE!、BALANCE-LEVEL/ATTENUATIONの直接書換え、primed cache後のPCM callback変更・RESET・THROWを変更前とPython期待PCMの両方に照合した。cache hit/miss実進入も要求する。同専用試験をmake testへ追加。性能と採否は#2284へ残す。
+
+## #2295/#2283 結合回帰
+
+7f1a54aのcoreで全make testが成功し、3設定の初期値0を維持した。主試験2,436,750、host868、wait guard123、poll guard572、render fast15,403、統合106件などが成功。H/V549確認・36ROM、video erase240条件、gain cache204framesも含む。
+
+同じcoreで `tests/wait-loops.py --baseline build/hv-decision-source --poll-engine force --poll-retry --video-erase --gain-cache --require-poll-acceleration --require-acceleration --output build/optimization-wait-all` が166条件成功。別の `tests/event-batching.py --baseline build/hv-decision-source --prototype-optimizations --output build/optimization-events` も36条件成功。変更前の固定scalarと全モデルsnapshot・callback・全送出PCMが一致し、ON時の実bulkを要求した。派生cacheや診断counterはemulated stateと区別する。これらは速度測定や物理音声の合格ではない。

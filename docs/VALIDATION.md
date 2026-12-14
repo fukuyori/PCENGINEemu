@@ -6,6 +6,8 @@
 
 同日、同じ固定coreのHV0でCPU_Test全16ページ（670frame）とfreem Pongのcold2×RESET2（各600frame）が成功。Pongの各11地点の記録は4列で完全一致した。原本のRUN相殺と、診断stubによるpause/解除成功は区別する。HV1のPongは既存座標数条件で失敗したため合格に含めない。詳細は[Pong最終検証](investigations/homebrew-final.md)。
 
+同日の7f1a54aではpoll再試行・zero/black書込み削減・PSG index cacheを任意追加し、既定OFFの全make test成功。3候補同時ONも変更前scalarに対する待機166条件・event36条件で全state/画素/PCM/callback/例外が一致した。専用video240条件とgain204framesは独立期待値・実進入を確認。[高速化契約と結果](investigations/forth-optimization.md)を参照。通常性能の採否は別工程で判定する。
+
 ## 自前のテスト
 
 `make test`:

@@ -144,6 +144,7 @@ def main():
     parser.add_argument('--candidate', type=Path, default=ROOT)
     parser.add_argument('--sigma', default='sigma')
     parser.add_argument('--output', type=Path, default=ROOT/'build/event-equivalence')
+    parser.add_argument('--prototype-optimizations', action='store_true')
     args = parser.parse_args()
     args.output = args.output.resolve(); args.output.mkdir(parents=True, exist_ok=True)
     baseline = (args.baseline or args.candidate).resolve(); candidate = args.candidate.resolve()
@@ -203,7 +204,8 @@ def main():
               'scalar_fields': variables,
               'engine_modes': {'scalar': 1, 'auto': 0, 'batch': 2},
               'hook_checks': 'process-local expected execution-token equality, callback and snapshot boundaries',
-              'arrays': ARRAYS, 'cases': [], 'scope': 'scalar model equivalence, not hardware validation'}
+              'arrays': ARRAYS, 'prototype_optimizations':args.prototype_optimizations,
+              'cases': [], 'scope': 'scalar model equivalence, not hardware validation'}
     record_size = len(variables)*8 + sum(size for _, size in ARRAYS)
     for mode_name, mode in ([('auto', 0), ('batch', 2)] if args.mode == 'all' else [(args.mode, {'auto': 0, 'batch': 2}[args.mode])]):
         for name, rom, setup, body in cases:
@@ -215,7 +217,8 @@ def main():
                     shutil.copytree(source/'emu/pce', folder/'emu/pce')
                     image = folder/'test.pce'; image.write_bytes(rom)
                     target = args.output/(name+'-'+mode_name+'-'+kind+'.bin')
-                    script = folder/'test.fs'; script.write_text(driver(image, target, variables, setup, body, 1 if kind == 'before' else mode, kind == 'after'))
+                    extra = '1 POLL-RETRY ! 1 VIDEO-ERASE ! 1 PSG-GAIN-CACHE ! 0 POLL-ENGINE ! ' if args.prototype_optimizations and kind=='after' else ''
+                    script = folder/'test.fs'; script.write_text(driver(image, target, variables, extra+setup, body, 1 if kind == 'before' else mode, kind == 'after'))
                     run = subprocess.run([args.sigma, str(script)], cwd=folder,
                                          text=True, capture_output=True, timeout=60)
                     words = run.stdout.split()
