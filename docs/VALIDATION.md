@@ -455,3 +455,7 @@ AUTO/強制BATCH各18scenario、36比較・118snapshot・93scalar fieldsと全mu
 [純decode分離](investigations/sprite-decode.md)では面wordからの色計算だけを分け、既存wrapperのVRAM読出し数・順序を保持した。96fixtureの1,879,648 bytesと読出しtraceが固定golden・旧版に一致した。両変更を含むmake testはForth973634、host音声868、PCM14793frames、全自作ROM、94integrationが成功。実機の取得窓や一般ROMの実時間動作は後続工程で確認する。
 
 両変更を含む通常buildの600frame各3回では、固定2bc6711の強制scalarとの比較で通常19.71→19.73fps、6音31.38→38.30fps。全終了state一致。旧AUTOとの直接比較や再判定単独の効果とは区別する。生値・固定hash・再現コマンドは上記AUTO調査に記録。実時間性能gateは未達のまま。
+
+## 実機確認の省略
+
+ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。実機一致は未確認と明記。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。 自動試験の成功は、実機との一致を保証するものではない。
