@@ -283,8 +283,8 @@ VARIABLE SPRITE-COUNT
  DISPLAY-FLAGS 64 AND IF 64 0 DO I line DRAW-SPRITE LOOP THEN ;
 DEFER RENDER-SPRITE-LINE
 ' LEGACY-SPRITE-LINE IS RENDER-SPRITE-LINE
-\ Opt-in composition only: sprite evaluation and pattern reads already ran.
-VARIABLE RENDER-FAST 0 RENDER-FAST !
+\ Composition only: sprite evaluation and pattern reads already ran.
+VARIABLE RENDER-FAST 1 RENDER-FAST !
 VARIABLE RENDER-FAST-ROWS
 : RENDER-LINE { row line -- }
  line 0 MAX-H WITHIN 0= IF EXIT THEN

@@ -5,6 +5,8 @@ VARIABLE CHECKS VARIABLE FAILURES
 : EQ { got expected -- }
  1 CHECKS +! got expected <> IF
   1 FAILURES +! ." render fast mismatch " got . expected . CR THEN ;
+: CHECK ( got expected name len -- ) 2DROP EQ ;
+INCLUDE tests/vce-monochrome.fs
 CREATE RF-SAVED 80 CELLS ALLOT
 CREATE RF-CURRENT 80 CELLS ALLOT
 : RF-SNAPSHOT { dest -- }
@@ -51,7 +53,7 @@ CREATE RF-CURRENT 80 CELLS ALLOT
  4 0 DO kind divisor I RF-TIMED LOOP ;
 : RF-DIVISORS { kind -- } 3 0 DO kind I RF-MODES LOOP ;
 : RF-RUN 6 0 DO I RF-DIVISORS LOOP ;
-RF-RUN DEPTH 0 EQ
+RF-RUN 1 RENDER-FAST ! TEST-VCE-MONOCHROME DEPTH 0 EQ
 CHECKS @ . ." checks, " FAILURES @ . ." failures" CR
 :NONAME FAILURES @ IF -4799 THROW THEN ; EXECUTE
 BYE
