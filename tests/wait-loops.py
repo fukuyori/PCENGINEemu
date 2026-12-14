@@ -43,13 +43,22 @@ VARIABLE WL-PCM-FD
 : WL-NEST
  WL-NOTE WL-DRAIN EB-CALLBACKS @ 1 = IF RUN-FRAME THEN EB-CHECK-HOOKS ;
 : WL-STEP WL-NOTE WL-DRAIN MACHINE-STEP EB-CHECK-HOOKS ;
+: WL-BRA-OP 1 X +! OP-80 ;
+: WL-OPS WL-NOTE WL-DRAIN ['] WL-BRA-OP OPS $80 CELLS + ! ;
+: WL-TIMES WL-NOTE WL-DRAIN 3 TIMES $80 CELLS + ! ;
+: WL-FT WL-NOTE WL-DRAIN P @ FT OR P ! 99 TRANSFER ! ;
+: WL-POINTER
+ WL-NOTE WL-DRAIN $E8 RAM C! $80 RAM 1+ C! $FD RAM 2 + C!
+ RAM READ-BANKS ! RAM WRITE-BANKS ! ;
+: WL-REBIND
+ WL-NOTE WL-DRAIN ['] EB-OBS-IO@ IS IO@ ['] EB-OBS-IO! IS IO!
+ ['] EB-BLOCK-TICK IS BLOCK-TICK ['] WL-SINK IS PCM-FULL EB-EXPECT-HOOKS ;
 : WL-REBIND-FAIL
  WL-NOTE WL-DRAIN ['] EB-OBS-IO@ IS IO@ ['] EB-OBS-IO! IS IO!
  ['] EB-BLOCK-TICK IS BLOCK-TICK ['] WL-SINK IS PCM-FULL
  EB-EXPECT-HOOKS -4783 THROW ;
 : WL-CODE-IO { port -- byte }
  EB-OBSERVE port 8191 AND CASE 0 OF $80 ENDOF 1 OF $FE ENDOF $EA SWAP ENDCASE ;
-: WL-BRA-OP 1 X +! OP-80 ;
 '''
 
 
@@ -96,10 +105,15 @@ def scenarios():
     for name, sink in [('sample-callback', 'WL-SINK'), ('callback-pc', 'WL-PC'),
                        ('callback-mpr', 'WL-MPR'), ('callback-code', 'WL-CODE'),
                        ('callback-rom-size', 'WL-MAP'), ('callback-reset', 'WL-RESET'),
+                       ('callback-ops', 'WL-OPS'), ('callback-times', 'WL-TIMES'),
+                       ('callback-ft', 'WL-FT'), ('callback-pointer', 'WL-POINTER'),
+                       ('callback-rebind', 'WL-REBIND'),
                        ('nested-frame', 'WL-NEST'), ('public-step-callback', 'WL-STEP')]:
         add('bra-'+name, base+capacity+f"' {sink} IS PCM-FULL"+
             (' 1 MPR 7 + C!' if name == 'callback-rom-size' else ''),
-            image=map_rom if name == 'callback-rom-size' else None)
+            image=map_rom if name == 'callback-rom-size' else None,
+            coverage='required' if name in {'callback-ops', 'callback-times', 'callback-ft',
+                                            'callback-pointer', 'callback-rebind'} else 'optional')
     add('bra-pcm-throw', base+capacity+"' WL-FAIL IS PCM-FULL", trap)
     add('bra-rebind-throw', base+capacity+"' WL-REBIND-FAIL IS PCM-FULL", trap)
     add('bra-foreign-io', base+"' EB-OBS-IO@ IS IO@ ' EB-OBS-IO! IS IO!", coverage='forbidden')

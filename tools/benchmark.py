@@ -27,6 +27,9 @@ def replace_once(source, old, new):
 def script(variant, rom, frames):
     video = (ROOT / 'emu/pce/video.fs').read_text()
     system = (ROOT / 'emu/pce/system.fs').read_text()
+    helpers = ''.join('INCLUDE emu/pce/' + name + '\n'
+                      for name in ('sprite-descriptor.fs', 'sprite-cache.fs', 'sprite-fetch.fs')
+                      if (ROOT/'emu/pce'/name).is_file())
     if variant in ('no-render', 'cpu-devices'):
         video = replace_once(video, 'BG-Y @ line RENDER-LINE', 'BG-Y @ line 2DROP')
     if variant in ('no-audio', 'cpu-devices'):
@@ -46,8 +49,9 @@ VOCABULARY PCE ALSO PCE DEFINITIONS
 INCLUDE emu/pce/bus.fs
 INCLUDE emu/pce/cpu.fs
 INCLUDE emu/pce/opcodes.fs
-''' + video + '\nINCLUDE emu/pce/vram.fs\nINCLUDE emu/pce/psg.fs\n' + system + (
-    '\nINCLUDE emu/pce/frame.fs\n' if (ROOT / 'emu/pce/frame.fs').is_file() else '\n') + '''
+''' + video + '\n' + helpers + '\nINCLUDE emu/pce/vram.fs\nINCLUDE emu/pce/psg.fs\n' + system + (
+    '\nINCLUDE emu/pce/frame.fs\n' if (ROOT / 'emu/pce/frame.fs').is_file() else '\n') + (
+    '\nINCLUDE emu/pce/wait.fs\n' if (ROOT / 'emu/pce/wait.fs').is_file() else '\n') + '''
 : DRAIN 0 PCM-SIZE ! ;
 S" ''' + str(rom) + '''" LOAD-ROM RESET ' DRAIN IS PCM-FULL
 : MEASURE

@@ -12,4 +12,5 @@ INCLUDE emu/pce/vram.fs
 INCLUDE emu/pce/psg.fs
 INCLUDE emu/pce/system.fs
 INCLUDE emu/pce/frame.fs
+INCLUDE emu/pce/wait.fs
 PREVIOUS DEFINITIONS BASE !

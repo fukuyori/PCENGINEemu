@@ -487,3 +487,7 @@ Forth2435111 checks、host868、生成ROMサイズ9262、隔離cache trace141688
 [契約と結果](investigations/sprite-fetch-unit.md)を参照。独立1699checks、1681case/17814snapshotの1master/固定/seeded chunk一致、各方式36768assertions。全make testはForth2436701/host868/ROMsize9262/cache1416883/fetch1699/PCM14793/106integrationと全ROM/96renderを含め成功。標準bus/VIDEOへ未接続であり、標準取得時刻を変更しない。
 
 [待機契約](investigations/wait-loop-decision.md)は38case/76比較/348snapshotと全PCM一致でfixtureを準備済み。実加速はまだなく、AUTOの実加速必須負例が失敗し、FRAME2ではWAIT2でもbulk0を保つことを確認した。
+
+## BRA selfのAUTO採用
+
+[実装・生値・再現条件](investigations/bra-acceleration.md)を参照。86独立比較/398snapshot/全PCM一致と実進入assert、60/600frame各3回の旧AUTO比較で採用。600frameのsix-waves38.23→61.22fps、demo19.90→19.95/Pong25.06→25.16は小差で範囲重複。採用後make testはForth2436701/guard123/host868/ROM9262/cache1416883/fetch1699/1681chunk case/PCM14793/106integration等が成功。3ROM実時間・通常window/音声の終了gateは未達のまま。

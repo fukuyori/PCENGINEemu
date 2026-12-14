@@ -173,7 +173,7 @@
       {
         "id": 2122,
         "title": "[P] 取得窓・競合優先・不足時の採用範囲を確定",
-        "done": false,
+        "done": true,
         "depends_on": [
           2112
         ]
@@ -343,7 +343,7 @@
       {
         "id": 2158,
         "title": "BRA self待機加速を実装・採否判定",
-        "done": false,
+        "done": true,
         "depends_on": [
           2153
         ]
@@ -970,7 +970,7 @@
       {
         "id": 2123,
         "title": "[P] 水平設定と取得窓の一次資料・固定参照を照合",
-        "done": false,
+        "done": true,
         "depends_on": [
           2112
         ]
@@ -978,15 +978,15 @@
       {
         "id": 2124,
         "title": "[P] 取得不足と評価上限を分ける観測ROMを準備",
-        "done": false,
+        "done": true,
         "depends_on": [
           2112
         ]
       },
       {
         "id": 2125,
-        "title": "取得窓と優先順の採否・未対応条件を決定",
-        "done": false,
+        "title": "[P] 取得窓と優先順の採否・未対応条件を決定",
+        "done": true,
         "depends_on": [
           2123,
           2124,
@@ -997,7 +997,7 @@
     "2126": [
       {
         "id": 2127,
-        "title": "行cache交換と最初・最後の表示行を接続",
+        "title": "[P] 行cache交換と最初・最後の表示行を接続",
         "done": false,
         "depends_on": [
           2118,
@@ -1016,7 +1016,7 @@
       },
       {
         "id": 2129,
-        "title": "[P] sprite予定と実行中のbatch期限を接続",
+        "title": "[P] sprite取得期限をbatch・待機加速へ接続",
         "done": false,
         "depends_on": [
           2128,
@@ -1130,7 +1130,7 @@
       {
         "id": 2140,
         "title": "[P] 再生中wave書込みとDDA遷移のROMを検証",
-        "done": false,
+        "done": true,
         "depends_on": []
       },
       {
@@ -1275,15 +1275,15 @@
       {
         "id": 2159,
         "title": "[P] 安全なBRA self認識とfallbackを実装",
-        "done": false,
+        "done": true,
         "depends_on": [
           2153
         ]
       },
       {
         "id": 2160,
-        "title": "BRA反復のCPU状態とclock一括進行を実装",
-        "done": false,
+        "title": "[P] BRA反復のCPU状態とclock一括進行を実装",
+        "done": true,
         "depends_on": [
           2159,
           2153
@@ -1292,7 +1292,7 @@
       {
         "id": 2161,
         "title": "[P] BRA加速の全状態・event境界を独立検証",
-        "done": false,
+        "done": true,
         "depends_on": [
           2153
         ]
@@ -1300,7 +1300,7 @@
       {
         "id": 2162,
         "title": "BRA加速の通常build性能と採否を記録",
-        "done": false,
+        "done": true,
         "depends_on": [
           2160,
           2161,
@@ -1390,8 +1390,8 @@
     "2173": [
       {
         "id": 2174,
-        "title": "native-code機能・命令coverage・制約を確認",
-        "done": false,
+        "title": "[P] native-code機能・命令coverage・制約を確認",
+        "done": true,
         "depends_on": [
           2149
         ]

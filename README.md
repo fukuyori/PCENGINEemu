@@ -154,3 +154,5 @@ MIT License。参照資料は[docs/SOURCES.md](docs/SOURCES.md)を参照して�
 CPUからのVRAM読書きは要求として予約され、周辺クロックと利用可能な枠で完了します。直接`VDC!`を使うライブラリ側で完了が必要な場合は`CPU-WAIT-ALL`で待てます。追加待ちは`CPU-WAIT-TICKS`へマスタークロック単位で記録し、`CYCLES`へCPUサイクルとして丸めて加算しません。
 
 実機のアナログ音源・混在モードとメーカー資料の照合範囲は[PSG精度調査](docs/investigations/psg-accuracy.md)に記録しています。既存PCM参照一致は、実機録音との一致を示すものではありません。
+
+BRA selfの限定加速を既定AUTOへ採用しました。通常CPU/I/O・公開STEPは旧経路を保ち、event手前だけ合成します。[比較条件と結果](docs/investigations/bra-acceleration.md)では6音coreが約61fps、通常demo/Pongは約20/25fpsで、全代表ROMの実時間達成は継続中です。

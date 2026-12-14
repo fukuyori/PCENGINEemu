@@ -302,7 +302,7 @@
     },
     {
       "key": "window_decision",
-      "title": "取得窓と優先順の採否・未対応条件を決定",
+      "title": "[P] 取得窓と優先順の採否・未対応条件を決定",
       "parent": "window",
       "owner": "メイン",
       "acceptance": "一次確定/参照選択/未確認を分け、限定採用または保留理由を明記。未測定値を推定実装しない。",
@@ -339,7 +339,7 @@
     },
     {
       "key": "timed_rows",
-      "title": "行cache交換と最初・最後の表示行を接続",
+      "title": "[P] 行cache交換と最初・最後の表示行を接続",
       "parent": "timed",
       "owner": "dma_research",
       "acceptance": "対象frame/行IDで交換し、paletteは取得wordと分離。stale cacheを出さない。",
@@ -372,10 +372,10 @@
     },
     {
       "key": "timed_batch",
-      "title": "[P] sprite予定と実行中のbatch期限を接続",
+      "title": "[P] sprite取得期限をbatch・待機加速へ接続",
       "parent": "timed",
       "owner": "homebrew_research",
-      "acceptance": "開始/終了/read/cache交換の期限、または安全なscalar fallbackを実装。",
+      "acceptance": "予定開始/終了/read/cache交換をbatchとWAITのhorizonへ接続、または安全なscalar fallback。実行中だけでなく予定段階と最終所有持越しも扱う。",
       "deps": [
         "timed_bus"
       ],
@@ -876,7 +876,7 @@
     },
     {
       "key": "bra_advance",
-      "title": "BRA反復のCPU状態とclock一括進行を実装",
+      "title": "[P] BRA反復のCPU状態とclock一括進行を実装",
       "parent": "bra",
       "owner": "homebrew_research",
       "acceptance": "全iteration分のCPU状態/last step値とmasterを保持し、次eventを跨がない。",
@@ -1111,7 +1111,7 @@
     },
     {
       "key": "native_cap",
-      "title": "native-code機能・命令coverage・制約を確認",
+      "title": "[P] native-code機能・命令coverage・制約を確認",
       "parent": "native",
       "owner": "homebrew_research",
       "acceptance": "release既定で無効のprototypeを既存Sigmaと区別。対応word/EXECUTE/locals/例外を確認。",

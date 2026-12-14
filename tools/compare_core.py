@@ -21,9 +21,12 @@ def hashes(folder):
             for p in sorted((folder/'emu/pce').glob('*.fs'))}
 
 
-def policy(source, mode):
+def policy(source, mode, wait_mode='default'):
     value = {'auto': 0, 'scalar': 1, 'batch': 2}[mode]
     setup = '[DEFINED] FRAME-ENGINE [IF] ' + str(value) + ' FRAME-ENGINE ! [THEN]\n'
+    if wait_mode != 'default':
+        wait_value = {'auto': 0, 'off': 1, 'force': 2}[wait_mode]
+        setup += '[DEFINED] WAIT-ENGINE [IF] ' + str(wait_value) + ' WAIT-ENGINE ! [THEN]\n'
     return benchmark.replace_once(source, ': DRAIN 0 PCM-SIZE ! ;', setup + ': DRAIN 0 PCM-SIZE ! ;')
 
 
@@ -37,6 +40,9 @@ def main():
     parser.add_argument('--mode', choices=['auto', 'batch', 'scalar'], default='auto')
     parser.add_argument('--baseline-mode', choices=['auto', 'batch', 'scalar'], default='scalar',
                         help='baseline frame engine (default: scalar)')
+    parser.add_argument('--wait-mode', choices=['default', 'auto', 'off', 'force'], default='default')
+    parser.add_argument('--baseline-wait-mode', choices=['default', 'auto', 'off', 'force'], default='default')
+    parser.add_argument('--pong', type=Path, help='optional local freem pong ROM as a third workload')
     parser.add_argument('--output', type=Path, default=ROOT/'build/core-comparison.json')
     args = parser.parse_args()
     if min(args.frames, args.runs) < 1:
@@ -45,6 +51,7 @@ def main():
     sigma = Path(shutil.which(args.sigma) or args.sigma).resolve()
     report = {'frames': args.frames, 'runs': args.runs, 'candidate_mode': args.mode,
               'baseline_mode': args.baseline_mode,
+              'candidate_wait_mode': args.wait_mode, 'baseline_wait_mode': args.baseline_wait_mode,
               'method': 'full core; alternating order; normal build without profile; in-loop UTIME excludes startup and output',
               'platform': platform.platform(), 'sigma_sha256': hashlib.sha256(sigma.read_bytes()).hexdigest(),
               'measurement_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -62,7 +69,10 @@ def main():
                     raise RuntimeError('sources changed while freezing ' + kind)
                 sources[kind] = target
             report['source_sha256'] = {kind: hashes(source) for kind, source in sources.items()}
-            for name, data in [('demo', benchmark.make_demo()), ('six-waves', benchmark.make_audio_demo('wave'))]:
+            workloads = [('demo', benchmark.make_demo()), ('six-waves', benchmark.make_audio_demo('wave'))]
+            if args.pong:
+                workloads.append(('freem-pong', args.pong.read_bytes()))
+            for name, data in workloads:
                 rom = folder/(name+'.pce'); rom.write_bytes(data)
                 samples = {kind: [] for kind in sources}; reference = None; orders = []
                 for run in range(args.runs):
@@ -72,7 +82,8 @@ def main():
                         benchmark.ROOT = sources[kind]
                         script = folder/(name+'-'+kind+'.fs')
                         script.write_text(policy(benchmark.script('full', rom, args.frames),
-                                                 args.baseline_mode if kind == 'before' else args.mode))
+                                                 args.baseline_mode if kind == 'before' else args.mode,
+                                                 args.baseline_wait_mode if kind == 'before' else args.wait_mode))
                         values, _ = benchmark.run(str(sigma), script)
                         state = values[1:]
                         if reference is None:

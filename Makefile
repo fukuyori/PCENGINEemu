@@ -9,6 +9,7 @@ benchmark:
 test:
 	$(SIGMA) tests/run.fs
 	$(SIGMA) tests/host-audio.fs
+	$(SIGMA) tests/wait-guard.fs
 	$(PYTHON) tests/rom-sizes.py --sigma $(SIGMA)
 	$(PYTHON) tests/sprite-cache.py --sigma $(SIGMA)
 	$(PYTHON) tests/sprite-fetch.py --sigma $(SIGMA)

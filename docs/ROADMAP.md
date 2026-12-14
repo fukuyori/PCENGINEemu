@@ -94,18 +94,18 @@ P13とP14はP12初期統合後に並行可能とし、粗いP14→P13依存を�
 - **#2124 [P] 取得不足と評価上限を分ける観測ROMを準備**（scroll_rom、依存: #2112）
   完了条件: SM/分周/blank幅と実write時刻を記録し、16枠超過と短blankを別試行にする。
 
-- **#2125 取得窓と優先順の採否・未対応条件を決定**（メイン、依存: #2123, #2124, #2112）
+- **#2125 [P] 取得窓と優先順の採否・未対応条件を決定**（メイン、依存: #2123, #2124, #2112）
   完了条件: 一次確定/参照選択/未確認を分け、限定採用または保留理由を明記。未測定値を推定実装しない。
 
 ### #2126 sprite取得をtimed描画と共有busへ統合
 
-- **#2127 行cache交換と最初・最後の表示行を接続**（dma_research、依存: #2118, #2122）
+- **#2127 [P] 行cache交換と最初・最後の表示行を接続**（dma_research、依存: #2118, #2122）
   完了条件: 対象frame/行IDで交換し、paletteは取得wordと分離。stale cacheを出さない。
 
 - **#2128 CPU待ち無し・prefix・suffixの取得進行を接続**（dma_research、依存: #2127, #2118, #2122）
   完了条件: 全bus進行経路とCPU/DMA優先を選択表どおり接続。最終read edgeの二重割当てを防ぐ。
 
-- **#2129 [P] sprite予定と実行中のbatch期限を接続**（homebrew_research、依存: #2128, #2118, #2122）
+- **#2129 [P] sprite取得期限をbatch・待機加速へ接続**（homebrew_research、依存: #2128, #2118, #2122）
   完了条件: 開始/終了/read/cache交換の期限、または安全なscalar fallbackを実装。
 
 - **#2130 timed取得のROM・chunk・公開APIを回帰検証**（scroll_rom、依存: #2128, #2129, #2118, #2122）
@@ -206,7 +206,7 @@ P13とP14はP12初期統合後に並行可能とし、粗いP14→P13依存を�
 - **#2159 [P] 安全なBRA self認識とfallbackを実装**（homebrew_research、依存: #2153）
   完了条件: fetchが副作用を持たないmapping、steady CPU状態、IRQ/期限条件を確認し、不一致は元処理。
 
-- **#2160 BRA反復のCPU状態とclock一括進行を実装**（homebrew_research、依存: #2159, #2153）
+- **#2160 [P] BRA反復のCPU状態とclock一括進行を実装**（homebrew_research、依存: #2159, #2153）
   完了条件: 全iteration分のCPU状態/last step値とmasterを保持し、次eventを跨がない。
 
 - **#2161 [P] BRA加速の全状態・event境界を独立検証**（scroll_rom、依存: #2153）
@@ -245,7 +245,7 @@ P13とP14はP12初期統合後に並行可能とし、粗いP14→P13依存を�
 
 ### #2173 [P] Sigma native-code試作の利用可否を検証
 
-- **#2174 native-code機能・命令coverage・制約を確認**（homebrew_research、依存: #2149）
+- **#2174 [P] native-code機能・命令coverage・制約を確認**（homebrew_research、依存: #2149）
   完了条件: release既定で無効のprototypeを既存Sigmaと区別。対応word/EXECUTE/locals/例外を確認。
 
 - **#2175 隔離copyで対応buildと最小試験を実行**（homebrew_research、依存: #2174, #2149）
