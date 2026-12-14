@@ -8,6 +8,8 @@
 
 同日の7f1a54aではpoll再試行・zero/black書込み削減・PSG index cacheを任意追加し、既定OFFの全make test成功。3候補同時ONも変更前scalarに対する待機166条件・event36条件で全state/画素/PCM/callback/例外が一致した。専用video240条件とgain204framesは独立期待値・実進入を確認。[高速化契約と結果](investigations/forth-optimization.md)を参照。通常性能の採否は別工程で判定する。
 
+採用判断後はPOLL AUTO/RETRY ON・VIDEO ERASE ON・PSG CACHE OFFで全make testを再実行し成功した。固定した採用coreでもCPU_Test670frame/16画像の変更前一致と、Pong cold2×RESET2の再現性を確認。性能の個別比較と範囲は同じ[採用記録](investigations/forth-optimization.md)へ記載した。全3ROMの実時間性能gateは維持する。
+
 ## 自前のテスト
 
 `make test`:

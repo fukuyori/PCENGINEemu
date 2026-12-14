@@ -33,3 +33,23 @@ PSG-GAIN-CACHE初期0で、SAMPLEのPCM-FULL処理後にmaster左右levelを取�
 7f1a54aのcoreで全make testが成功し、3設定の初期値0を維持した。主試験2,436,750、host868、wait guard123、poll guard572、render fast15,403、統合106件などが成功。H/V549確認・36ROM、video erase240条件、gain cache204framesも含む。
 
 同じcoreで `tests/wait-loops.py --baseline build/hv-decision-source --poll-engine force --poll-retry --video-erase --gain-cache --require-poll-acceleration --require-acceleration --output build/optimization-wait-all` が166条件成功。別の `tests/event-batching.py --baseline build/hv-decision-source --prototype-optimizations --output build/optimization-events` も36条件成功。変更前の固定scalarと全モデルsnapshot・callback・全送出PCMが一致し、ON時の実bulkを要求した。派生cacheや診断counterはemulated stateと区別する。これらは速度測定や物理音声の合格ではない。
+
+## #2296 通常buildの個別測定と採用
+
+通常Sigma、full headless coreで10frame warmup後の60frameを各3回、before/afterの順を交互に計測した。重い回帰試験との同時実行はしていない。`tools/compare_core.py`は新しい3設定をbefore/after別に指定でき、warmup、実進入counter、測定区間のmaster差と実時間比も記録する。counterはwarmup込みであり、区間だけの回数とはしない。
+
+| 候補 | demo fps（before→after） | six-waves fps | Pong fps |
+| --- | ---: | ---: | ---: |
+| 全3候補ON対旧core | 19.328→21.029 | 59.133→58.401 | 25.620→26.374 |
+| pollだけON対同一core/OFF | 19.058→21.183 | 58.602→58.544 | 25.788→25.815 |
+| videoだけON対同一core/OFF | 19.194→19.282 | 58.303→58.209 | 25.805→26.639 |
+| gainだけON対同一core/OFF | 19.234→19.198 | 59.021→58.847 | 25.676→25.887 |
+| 採用poll+video対旧core | 19.410→21.112 | 59.057→58.548 | 25.705→26.009 |
+
+全比較でCPU/master/sample/stack終端が一致した。demoのpollにはwarmup込み69 frame入口、62,553 bulks、573,537反復の実進入があり、#2279で検出した一時busyから通常ROMでも復帰した。video単独ではPongの3回の時間範囲がbefore2.317〜2.343秒、after2.237〜2.274秒と分離した。sixは色付きbackdropでblack erase枝に入らず、改善の対象ではなかった。
+
+pollのdemo改善とvideoのPong改善を採用し、POLL-ENGINE=0（AUTO）、POLL-RETRY=1、VIDEO-ERASE=1を既定とする。PSG-GAIN-CACHEは各ROMの時間範囲が重なり改善を確認できないため0を維持。sixの採用組合せもbefore1.005〜1.026秒、after1.010〜1.039秒で重なり、約0.9%の中央値差を確実な退行/改善と断定しない。この小差を隠して全ROM高速化とは表現しない。全3ROMの実時間達成には不足する。
+
+5比較のraw値・source/Sigma/ROM/tool SHA・終端・counterは `build/optimization-{combined,poll-only,video-only,gain-only,selected}-performance.json`。単独比較は同じ固定 `build/optimization-performance-source` を双方へ指定し、1候補だけONにした。旧core対照は `build/hv-decision-source`、新coreの実装は7f1a54aと同じで設定だけをdriverから指定した。最終採用値の長時間core/window/audioは#2297で再判定する。
+
+既定値切替え後も全make test成功。`build/optimization-adopted-source` を固定し、CPU_Test全16画像が変更前HV0と一致、Pongのcold2×RESET2・各600frame/11地点が全列で一致した。Pongは変更前の正式stock試験の全captureとも一致することを確認した。最終報告は `build/optimization-adopted-cpu/compat-report.json` と `build/optimization-adopted-pong/report.json`。PSGキャッシュは試作として残すが、既定OFFを維持する。

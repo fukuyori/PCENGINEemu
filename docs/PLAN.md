@@ -15,7 +15,7 @@ LinuxのFORTH/Sigma 0.15.2フル版を初期検証環境とし、この範囲で
 
 ## 現在の状態
 
-2026-12-14更新: H/V捕捉の任意モデルは独立549確認・36 ROM条件で成功し、既定OFFを維持。固定coreの既定設定でCPU_Test全16ページとPongのcold2×RESET2（各600frame）が成功した。全make testも成功。全代表ROMの実時間性能は未達のため、P13/P14と初期版全体は未完了。詳細は[検証記録](VALIDATION.md)。
+2026-12-14更新: H/Vは限定参照モデルとして既定OFFを維持。対象範囲の互換性検証P13を完了し、[対応表](COMPATIBILITY.md)へ範囲を記録した。性能測定でpoll再試行・zero/black書込み削減を採用し、採用設定でも全make test、CPU_Test全16ページ、Pong cold2×RESET2（各600frame）が成功。PSG cacheは効果不明で既定OFF。全代表ROMの実時間性能は未達のためP14と初期版全体は未完了。詳細は[検証記録](VALIDATION.md)。
 
 - HuC6280、HuCardバス、VDC/VCE、PSG、タイマー/IRQ、標準パッド、CLI/ウィンドウ/音声の初期実装がある。
 - オリジナルデモを生成して実行でき、背景・スクロール・スプライト・パッド応答・音声とPPM/WAV保存を確認した。

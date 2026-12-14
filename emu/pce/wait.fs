@@ -103,8 +103,8 @@ WAIT-RESET-STATE
 ' WAIT-RESET IS RESET
 
 \ Poll recognition only: no frame dispatch or execution changes.
-VARIABLE POLL-ENGINE 1 POLL-ENGINE !
-VARIABLE POLL-RETRY 0 POLL-RETRY !
+VARIABLE POLL-ENGINE 0 POLL-ENGINE !
+VARIABLE POLL-RETRY 1 POLL-RETRY !
 : POLL-BYTE= { addr expected -- flag }
  addr WAIT-ROM-BYTE IF expected = ELSE DROP FALSE THEN ;
 : POLL-STATUS-ADDRESS? { addr -- flag }
@@ -154,7 +154,7 @@ VARIABLE POLL-RETRY 0 POLL-RETRY !
 : POLL-SESSION-GUARD? ( -- flag )
  POLL-RETRY @ IF POLL-STATIC? ELSE POLL-GUARD? THEN ;
 
-\ Poll acceleration is independently opt-in until its performance decision.
+\ Adopted AUTO poll sessions retain scalar fallback at every unsafe boundary.
 VARIABLE POLL-ENTRIES VARIABLE POLL-BULKS VARIABLE POLL-ITERATIONS
 : POLL-RESET-STATE
  0 POLL-ENTRIES ! 0 POLL-BULKS ! 0 POLL-ITERATIONS ! ;

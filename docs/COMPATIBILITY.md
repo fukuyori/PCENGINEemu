@@ -13,6 +13,6 @@
 
 最終CPU_Test/Pongのcoreはbb8549f。提供8本/ZIP3本はそれぞれの記録に固定した過去coreの実行観測であり、今回のcoreで全件再実行した結果ではない。将来の性能変更も既定採用前に独立同値比較を行う。
 
-初期版の既定設定はFRAME AUTO、WAIT AUTO、POLL OFF、RENDER FAST ON、ST OFF、HV OFF。HV1は独立参照試験には成功したが、通常ROMの画像差と既存Pong試験の失敗を残すため、既定採用しない。[映像位相の採用判断](investigations/timing-decision.md)を参照。
+最終互換性試験時の設定はFRAME AUTO、WAIT AUTO、POLL OFF、RENDER FAST ON、ST OFF、HV OFF。その後の性能判断でPOLL AUTO/POLL-RETRY ONとVIDEO-ERASE ONを既定へ採用した。PSG-GAIN-CACHEはOFFを維持。[採用条件](investigations/forth-optimization.md)を参照。HV1は独立参照試験には成功したが、通常ROMの画像差と既存Pong試験の失敗を残すため、既定採用しない。[映像位相の採用判断](investigations/timing-decision.md)を参照。
 
 CD-ROM²、SuperGrafx、特殊mapper、マルチタップ、物理gamepad、ZIP直接読込み、状態保存、実機との比較、アナログ音質の一致は対象外または非対応。全ROMの実時間性能と連続音声供給は未達であり、互換性の観測完了を初期版全体の終了に読み替えない。

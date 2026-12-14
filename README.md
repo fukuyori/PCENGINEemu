@@ -160,3 +160,5 @@ H/V設定を行・フレーム境界で一括捕捉する任意モデルは、�
 実機のアナログ音源・混在モードとメーカー資料の照合範囲は[PSG精度調査](docs/investigations/psg-accuracy.md)に記録しています。既存PCM参照一致は、実機録音との一致を示すものではありません。
 
 BRA selfの限定加速を既定AUTOへ採用しました。通常CPU/I/O・公開STEPは旧経路を保ち、event手前だけ合成します。[比較条件と結果](docs/investigations/bra-acceleration.md)では6音coreが約61fps、通常demo/Pongは約20/25fpsで、全代表ROMの実時間達成は継続中です。
+
+VDC pollも一時的なSAT/CPU書込み待ちを旧命令で進めるAUTO経路を採用し、ゼロ背景・黒い非表示行の書込みを削減しました。PSG減衰index cacheは効果を確認できず既定OFFです。[個別測定と採否](docs/investigations/forth-optimization.md)を参照してください。全3ROMの実時間達成は継続中です。

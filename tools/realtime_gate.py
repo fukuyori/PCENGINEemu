@@ -16,18 +16,25 @@ def main():
     p.add_argument('--playback', type=Path, default=ROOT/'build/realtime-gate')
     p.add_argument('--output', type=Path, default=ROOT/'build/realtime-gate/report.json')
     p.add_argument('--require-pass', action='store_true')
+    p.add_argument('--variant',choices=('before','after'),default='before')
     args = p.parse_args()
     core = json.loads(args.core.read_text())
-    if core['frames'] != 600 or core['runs'] != 3 or core['baseline_mode'] != 'auto' or core['baseline_poll_mode'] != 'off':
-        raise AssertionError('expected 600-frame three-run AUTO/POLL-OFF core measurements')
-    report = {'core_report': str(args.core), 'criteria': 'all three ROMs: emulated master seconds / median wall seconds >= 1 for core, window/audio loop and original process including startup',
+    prefix='baseline_' if args.variant=='before' else 'candidate_'
+    if core['frames'] != 600 or core['runs'] != 3 or core[prefix+'mode'] != 'auto' or core.get('warmup',0)!=0:
+        raise AssertionError('expected 600-frame three-run cold AUTO core measurements')
+    if args.variant=='before' and core['baseline_poll_mode']!='off':
+        raise AssertionError('before measurements must use the recorded POLL-OFF baseline')
+    if args.variant=='after' and (core['candidate_poll_mode']!='default' or
+            any(v!='default' for v in core.get('prototype_options',{}).get('after',{}).values())):
+        raise AssertionError('after playback comparison requires source defaults, without runtime overrides')
+    report = {'core_report': str(args.core), 'core_variant':args.variant, 'criteria': 'all three ROMs: emulated master seconds / median wall seconds >= 1 for core, window/audio loop and original process including startup',
               'limits': 'private Xvfb; PCM API/device observations, not physical display/audio validation; loop probe adds instrumentation overhead',
               'roms': {}}
     for name in ROMS:
         data = json.loads((args.playback/name/'report.json').read_text())
         ref = core['workloads'][name]
         hashes = {k.removeprefix('emu/pce/'): v for k, v in data['source_sha256'].items() if k.startswith('emu/pce/')}
-        if hashes != core['source_sha256']['before'] or data['rom_sha256'] != ref['rom_sha256']:
+        if hashes != core['source_sha256'][args.variant] or data['rom_sha256'] != ref['rom_sha256']:
             raise AssertionError(name+': different core or ROM')
         runs = data['runs']; controls = data['controls']
         if len(runs) != 3 or len(controls) != 3 or data['frames_per_run'] != 600:
@@ -42,7 +49,7 @@ def main():
             if c['mode'] != 'audio' or c['audio_unavailable'] or c['state'] != {'frame': 600, 'samples': ref['state']['samples']}:
                 raise AssertionError(name+': original playback frame/sample/audio mismatch')
         emulated = ref['state']['master']/MASTER_HZ
-        times = {'core': ref['before']['seconds'],
+        times = {'core': ref[args.variant]['seconds'],
                  'window_audio_loop': [r['summary']['loop_wall_seconds'] for r in runs],
                  'original_process': [c['process_wall_seconds'] for c in controls]}
         measures = {k: {'seconds': v, 'median_seconds': statistics.median(v),

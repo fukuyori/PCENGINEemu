@@ -49,7 +49,7 @@ def main():
                           for k in range(5) for t in (0,-1) for m in (0,128))
         text = 'INCLUDE emu/pce/pce.fs\n'+render.FIXTURE+FIXTURE
         text += f'\nS" {target}" W/O BIN CREATE-FILE THROW FIX-FD !\n'
-        if label == 'after': text += '1 VIDEO-ERASE !\n'
+        text += f'[DEFINED] VIDEO-ERASE [IF] {int(label == "after")} VIDEO-ERASE ! [THEN]\n'
         # Reset clears counters; collect each case's coverage before the next reset.
         text += 'VARIABLE VE-ZEROS VARIABLE VE-ROWS\n: VE-TEST\n'
         for call in calls.splitlines():
