@@ -35,6 +35,8 @@ def main():
     parser.add_argument('--frames', type=int, default=60)
     parser.add_argument('--runs', type=int, default=3)
     parser.add_argument('--mode', choices=['auto', 'batch', 'scalar'], default='auto')
+    parser.add_argument('--baseline-mode', choices=['auto', 'batch', 'scalar'], default='scalar',
+                        help='baseline frame engine (default: scalar)')
     parser.add_argument('--output', type=Path, default=ROOT/'build/core-comparison.json')
     args = parser.parse_args()
     if min(args.frames, args.runs) < 1:
@@ -42,6 +44,7 @@ def main():
     args.output = args.output.resolve(); args.output.parent.mkdir(parents=True, exist_ok=True)
     sigma = Path(shutil.which(args.sigma) or args.sigma).resolve()
     report = {'frames': args.frames, 'runs': args.runs, 'candidate_mode': args.mode,
+              'baseline_mode': args.baseline_mode,
               'method': 'full core; alternating order; normal build without profile; in-loop UTIME excludes startup and output',
               'platform': platform.platform(), 'sigma_sha256': hashlib.sha256(sigma.read_bytes()).hexdigest(),
               'measurement_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
@@ -69,7 +72,7 @@ def main():
                         benchmark.ROOT = sources[kind]
                         script = folder/(name+'-'+kind+'.fs')
                         script.write_text(policy(benchmark.script('full', rom, args.frames),
-                                                 'scalar' if kind == 'before' else args.mode))
+                                                 args.baseline_mode if kind == 'before' else args.mode))
                         values, _ = benchmark.run(str(sigma), script)
                         state = values[1:]
                         if reference is None:

@@ -459,3 +459,7 @@ AUTO/強制BATCH各18scenario、36比較・118snapshot・93scalar fieldsと全mu
 ## 実機確認の省略
 
 ユーザー決定: PC-ENGINE本体・記録環境がないため、本体での映像/タイミング/音源比較は初期版の必須条件から除外する。PC-ENGINE本体との映像・タイミング・音源の比較は実施しない。確認待ちの作業として残さず、検証対象外とする。PC上の自動検証・実時間性能・音声供給の条件は維持し、PC上の聴感確認は本体比較と分ける。追加ROMは現時点でなし。 自動試験の成功は、実機との一致を保証するものではない。
+
+## VCE白黒表示の採用
+
+[VCE白黒表示の実装記録](investigations/vce-monochrome.md)を参照。全512色と制御履歴の独立14251checks、make testのForth987884/host868/PCM14793/94integrationが成功。96renderの固定golden・旧版との画素/state/VRAM readtrace一致。旧AUTO対新AUTOの60frame各3回では通常時間中央値約0.64%増（範囲は重なる）、6音は短縮。生値と条件を保存し、高速化とは扱わない。実機比較は実施しない。

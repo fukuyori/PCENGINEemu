@@ -74,3 +74,17 @@ bit7だけ変更した場合、dot分周・行数・palette RAM・CSELECTを変�
 ## 初期版での採用判断
 
 2026-12-14、rootは候補Aを採用する。対象はPC上のRGB画面、式は上記の299/587/114整数係数・切捨てとし、通常色の展開と黒0/白255を維持する。制御履歴は1変更1event、既存phase端点を使う決定的モデルとする。ハードウェア唯一の灰色式・composite・厳密なpipeline位相を保証しない。実装と独立検証は登録済み#2202/#2203、回帰判定は#2204で行い、本調査の完了を本体対応済みとは扱わない。
+
+## 実装・回帰の完了
+
+13:40〜13:45 JSTに#2202/#2203/#2204を実施。予約index512のcontrol eventを使い、1回の有効なbit7変更を1件として同phase書込順と既存<=端点を保持した。LINE-MONOは行初期、SCAN-MONOは再生中mode。RGB/LINE-RGBは通常色のまま保存し、通常色・event無しのpixel loopを維持した。
+
+独立試験14,251 checks（全512色、通常/白黒/復帰、切替端点、同phasepalette順、bit7副作用、raw/timed、行/frame、RESET、履歴上限）成功。全make testはForth987884、host音声868、PCM14793frames、全ROM/96render/94integrationで失敗0。96renderの1879648bytesとVRAM readtraceは固定goldenと変更前に一致。
+
+旧AUTOと新AUTOの通常build60frame各3回、順序交互測定では、通常中央値3.066314→3.086079秒（19.57→19.44fps、時間約0.64%増、実行範囲は重なる）、6音1.614272→1.575244秒（37.17→38.09fps）。通常旧の生値3.072202/3.066314/3.064474、新3.046056/3.086079/3.124977秒。6音旧1.614272/1.579055/1.631446、新1.571941/1.575244/1.612374秒。全終了CPU/master/sample/frame状態が一致しstack0。速度改善の変更とは扱わず、通常色経路保持を確認した。結果と固定source hashはbuild/mono-core-comparison.json。
+
+```sh
+python3 tools/compare_core.py --baseline /path/to/7a5bc78-checkout --baseline-mode auto --frames 60 --runs 3
+```
+
+実機比較はユーザー指定により実施しない。PC RGBの参照モデルとして対応する。

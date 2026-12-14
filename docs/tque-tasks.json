@@ -222,8 +222,13 @@
       {
         "id": 2200,
         "title": "[P] VCE白黒出力と制御変更を実装・検証",
-        "done": false,
+        "done": true,
         "depends_on": []
+      },
+      {
+        "id": 2234,
+        "title": "[P] 提供Nyanjaアーカイブの内容と実行対象を分類",
+        "done": false
       }
     ],
     "1894": [
@@ -859,7 +864,7 @@
       {
         "id": 2113,
         "title": "[P] descriptor捕捉時の行ID・SATB・SM・表示許可を定義",
-        "done": false,
+        "done": true,
         "depends_on": [
           2099
         ]
@@ -1555,7 +1560,7 @@
       {
         "id": 2202,
         "title": "[P] 白黒色変換と制御eventを実装",
-        "done": false,
+        "done": true,
         "depends_on": [
           2201
         ]
@@ -1563,7 +1568,7 @@
       {
         "id": 2203,
         "title": "[P] 白黒512色と制御切替え前後の画素を検証",
-        "done": false,
+        "done": true,
         "depends_on": [
           2201
         ]
@@ -1571,7 +1576,7 @@
       {
         "id": 2204,
         "title": "VCE変更の回帰と採用範囲を確定",
-        "done": false,
+        "done": true,
         "depends_on": [
           2202,
           2203
