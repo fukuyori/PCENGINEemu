@@ -41,3 +41,19 @@ python3 tools/realtime_gate.py --require-pass
 CLIで追加group #2278を登録した。#2279で通常ROMが待機engineへ入らない理由、#2280でCPU/PSG/描画の定常costを並行調査し、#2281で採用契約を決める。#2282実装→#2283独立state/PCM/画素/例外照合→#2284の3ROM再測定へ進む。#2194へ#2284の必須依存を追加した。
 
 RNGなどのCPU副作用、IRQ/IO/PCM callbackの端点を省略せずにForth側を改善する。既存nativeは適用根拠がなく非採用、今回の限定pollも通常ROMで効果を示さず既定OFFを維持する。再測定でも未達なら、具体的な次工程を登録して継続する。
+
+## 1874131採用後の再判定（#2297/#2298）
+
+pollの一時busyからの復帰とzero/black書込み削減を採用し、gain cacheはOFFとした。同じ固定coreで旧HV0 AUTOと各600frame×3回の交互比較、その後private Xvfbで各ROMの音声付きprobe3回・元play.fs control3回を直列実行した。重い試験との同時実行はしていない。全3ROMでbefore/after coreのCPU/master/sample/stack終端と、probeの全終端が一致し、原本controlのframe/sample数も一致した。source/ROM SHAの照合も成功した。
+
+| ROM | core秒 / 実時間比 | window+audio loop秒 / 比 | 原本process秒 / 比 |
+| --- | ---: | ---: | ---: |
+| demo | 28.587 / 0.3495 | 29.249 / 0.3416 | 29.567 / 0.3379 |
+| six-waves | 10.251 / 0.9746 | 10.569 / 0.9453 | 10.835 / 0.9221 |
+| freem-pong | 23.076 / 0.4346 | 23.800 / 0.4214 | 24.213 / 0.4142 |
+
+全て3run中央値。core fpsは20.988/58.531/26.001。以前の計測と混ぜず、今回同時に採った旧core対照は19.206/58.950/25.210fpsだった。小差をsixの改善とはしない。音声API write/wait/query errorは全件0、host handle/deviceを観測したが、empty episodesはdemo/Pongが各599、sixが155/137/132で、連続供給の合格ではない。
+
+全3ROM未達のため **#2194/#2284を未完了に維持**する。#2297の測定作業の完了と実時間性能の達成を区別する。rawは `build/optimization-adopted-600-core.json`、`build/optimization-adopted-gate/{demo,six-waves,freem-pong}/report.json`、集約は同gateのreport.json。主要結果と全core/Sigma/tool SHAは[保存した集約JSON](realtime-gate-1874131.json)へ記録した。
+
+次の具体的工程として#2299配下へ#2300契約、#2301 NZ/IRQ演算削減、#2302色付きblank copy、#2303背景2画素展開、#2304左右gain共有、#2305独立照合・採否を先行登録した。#2280の固定profileと今回の適用範囲から選んだもので、新しい採用後profileを測ったとは主張しない。[副作用保持契約](forth-optimization-next.md)に従い、CPU専有測定後に試験を開始する。

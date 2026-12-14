@@ -1,0 +1,214 @@
+{
+  "core_report": "build/optimization-adopted-600-core.json",
+  "core_variant": "after",
+  "criteria": "all three ROMs: emulated master seconds / median wall seconds >= 1 for core, window/audio loop and original process including startup",
+  "limits": "private Xvfb; PCM API/device observations, not physical display/audio validation; loop probe adds instrumentation overhead",
+  "roms": {
+    "demo": {
+      "emulated_seconds": 9.990934881388556,
+      "measurements": {
+        "core": {
+          "seconds": [
+            28.587385,
+            28.65499,
+            28.292676
+          ],
+          "median_seconds": 28.587385,
+          "realtime_ratio": 0.34948754079425437
+        },
+        "window_audio_loop": {
+          "seconds": [
+            29.249391,
+            29.236234,
+            29.279502
+          ],
+          "median_seconds": 29.249391,
+          "realtime_ratio": 0.34157753511478434
+        },
+        "original_process": {
+          "seconds": [
+            29.373068954999326,
+            29.567393824001556,
+            29.60969480700078
+          ],
+          "median_seconds": 29.567393824001556,
+          "realtime_ratio": 0.3379038051462736
+        }
+      },
+      "state": {
+        "frame": 600,
+        "master": 214578006,
+        "cycles": 71522921,
+        "pc": 57551,
+        "a": 0,
+        "x": 32,
+        "y": 0,
+        "sp": 255,
+        "p": 7,
+        "samples": 479564,
+        "stack": 0
+      },
+      "rom_sha256": "519b3f30c13ec23acc30a263e6170fdb936116fb0d64e22b4587e1d873bb1bbe",
+      "underrun_episodes": [
+        599,
+        599,
+        599
+      ],
+      "passed": false
+    },
+    "six-waves": {
+      "emulated_seconds": 9.990934881388556,
+      "measurements": {
+        "core": {
+          "seconds": [
+            10.30376,
+            10.25101,
+            10.18116
+          ],
+          "median_seconds": 10.25101,
+          "realtime_ratio": 0.9746293176368529
+        },
+        "window_audio_loop": {
+          "seconds": [
+            10.657249,
+            10.568647,
+            10.568266
+          ],
+          "median_seconds": 10.568647,
+          "realtime_ratio": 0.9453371733759823
+        },
+        "original_process": {
+          "seconds": [
+            10.835080917000596,
+            10.815710897000827,
+            10.90097232900007
+          ],
+          "median_seconds": 10.835080917000596,
+          "realtime_ratio": 0.9220913953408925
+        }
+      },
+      "state": {
+        "frame": 600,
+        "master": 214578006,
+        "cycles": 71525984,
+        "pc": 58589,
+        "a": 147,
+        "x": 255,
+        "y": 0,
+        "sp": 255,
+        "p": 132,
+        "samples": 479564,
+        "stack": 0
+      },
+      "rom_sha256": "5061c028c5dcd9a1637cbfb08594f2edbe668eb26e4bdaf12f3bbc317915f17c",
+      "underrun_episodes": [
+        155,
+        137,
+        132
+      ],
+      "passed": false
+    },
+    "freem-pong": {
+      "emulated_seconds": 10.029068219564218,
+      "measurements": {
+        "core": {
+          "seconds": [
+            23.076354,
+            23.127785,
+            23.04196
+          ],
+          "median_seconds": 23.076354,
+          "realtime_ratio": 0.43460367350770485
+        },
+        "window_audio_loop": {
+          "seconds": [
+            23.690281,
+            24.002806,
+            23.8003
+          ],
+          "median_seconds": 23.8003,
+          "realtime_ratio": 0.42138410942568866
+        },
+        "original_process": {
+          "seconds": [
+            24.40244016199904,
+            24.213276208000025,
+            23.912793855999553
+          ],
+          "median_seconds": 24.213276208000025,
+          "realtime_ratio": 0.41419707657118415
+        }
+      },
+      "state": {
+        "frame": 600,
+        "master": 215397006,
+        "cycles": 70988164,
+        "pc": 59019,
+        "a": 0,
+        "x": 1,
+        "y": 7,
+        "sp": 253,
+        "p": 3,
+        "samples": 481395,
+        "stack": 0
+      },
+      "rom_sha256": "ee6d33951770a79eb042e7039e11cadf1bff5c0f1a2b58403a466baea65b89d3",
+      "underrun_episodes": [
+        599,
+        599,
+        599
+      ],
+      "passed": false
+    }
+  },
+  "passed": false,
+  "core_revision": "1874131",
+  "core_source_sha256": {
+    "before": {
+      "bus.fs": "e78c74241d4576e6dc6143a022aba464cbd372063dbb3a7c8351779c8073c296",
+      "cpu.fs": "3245b7d0e6b983744a2d615ebb447f6d9b8e04f79dfa3592d280b1112c5485bc",
+      "frame.fs": "e9ee9da4f1b4cfc657982325fc102e9574e7dc0405ef9ffba27241f9dddd44dc",
+      "opcodes.fs": "018d337166d36a6eb0770081d41fb4bcc9c6f8e7bbe8f40ff4be121354600731",
+      "pce.fs": "ba1f859e518ffe6861c274d620f6e90270a650afbe6a06d996bb3b2aa11c4738",
+      "peripheral-body.fs": "a62e67ad968b3277d1c0c6e177af04c166c818b33693b4ffb6ce5ea36411579b",
+      "play.fs": "d4f91fc6642080c435d2a14d89726567157e84e8f50b08251ac8967211c0b8b4",
+      "psg.fs": "b32e5cc4a1c848842f013304265488b1ba44bdb609cb69327c5628dceeeb871f",
+      "sprite-cache.fs": "1ccdcaa4de13d84129debf0fc2a51ab776e71a2487d635f3ac6fc484154a36be",
+      "sprite-descriptor.fs": "e2fcee8616b57323b0dcd30151ed1995bf00efbf45d3a259284b08aa8f20c570",
+      "sprite-fetch.fs": "b787e20f25a8cea6f1f8a9a9ffc9342bf4f6540032ee035f2370ac88645541a7",
+      "sprite-timed.fs": "504a58b6a9c32759a8141cac00eb77e291ad84e7fd0771af9d2aae3e56728287",
+      "system.fs": "8b0d1daeb0879aa43b5bb6106a276a8bd1c259e5f736cf25ab9b966dd3dc15d7",
+      "video.fs": "75341a69fab14c4e9fa56e64b06801c2b1febed03b90a6d8c3a8819fe29624ae",
+      "vram.fs": "e95bda427a1070acbf787ff2532f85b484ad23a23c5596a61dec8fc3f71b9c21",
+      "wait.fs": "c06503a491395b33309925dd7780328ba415541b170bf6ec847f9f142cbfd373"
+    },
+    "after": {
+      "bus.fs": "e78c74241d4576e6dc6143a022aba464cbd372063dbb3a7c8351779c8073c296",
+      "cpu.fs": "3245b7d0e6b983744a2d615ebb447f6d9b8e04f79dfa3592d280b1112c5485bc",
+      "frame.fs": "e9ee9da4f1b4cfc657982325fc102e9574e7dc0405ef9ffba27241f9dddd44dc",
+      "opcodes.fs": "018d337166d36a6eb0770081d41fb4bcc9c6f8e7bbe8f40ff4be121354600731",
+      "pce.fs": "ba1f859e518ffe6861c274d620f6e90270a650afbe6a06d996bb3b2aa11c4738",
+      "peripheral-body.fs": "a62e67ad968b3277d1c0c6e177af04c166c818b33693b4ffb6ce5ea36411579b",
+      "play.fs": "d4f91fc6642080c435d2a14d89726567157e84e8f50b08251ac8967211c0b8b4",
+      "psg.fs": "8840124e92e7a362e0ee4656c11474ccf53fb2eed6c44ee6c34b30609d605799",
+      "sprite-cache.fs": "1ccdcaa4de13d84129debf0fc2a51ab776e71a2487d635f3ac6fc484154a36be",
+      "sprite-descriptor.fs": "e2fcee8616b57323b0dcd30151ed1995bf00efbf45d3a259284b08aa8f20c570",
+      "sprite-fetch.fs": "b787e20f25a8cea6f1f8a9a9ffc9342bf4f6540032ee035f2370ac88645541a7",
+      "sprite-timed.fs": "504a58b6a9c32759a8141cac00eb77e291ad84e7fd0771af9d2aae3e56728287",
+      "system.fs": "8b0d1daeb0879aa43b5bb6106a276a8bd1c259e5f736cf25ab9b966dd3dc15d7",
+      "video.fs": "cc9b5ddd6e9e28b572fd01d5648ea90a109a145503ebf6d6f605e8115da0b5f2",
+      "vram.fs": "e95bda427a1070acbf787ff2532f85b484ad23a23c5596a61dec8fc3f71b9c21",
+      "wait.fs": "89b622f68ec4f5cf56185e02ce738c0b76664446c90e5e3fc3bb4fba9f273d4e"
+    }
+  },
+  "sigma_sha256": "7c60d811d1fb7eb5de04801ec93ebe2c81f2eb3b4f7f07d66eb97b43a75c59ad",
+  "core_tool_sha256": {
+    "compare_core.py": "a8499c377eda58e54b8186ac2231c1b1d59dc88e0172385f10df993d2ec846ac",
+    "benchmark.py": "6da2ca3cd28450a09ed8f95af280336b05b3118d2a816b2c2b3edf359f943604"
+  },
+  "playback_tool_sha256": {
+    "demo": "7bd08fb8364fa3035fc7af23802521fa969d07b5dbb9f598df0e465a219b93cd",
+    "six-waves": "7bd08fb8364fa3035fc7af23802521fa969d07b5dbb9f598df0e465a219b93cd",
+    "freem-pong": "7bd08fb8364fa3035fc7af23802521fa969d07b5dbb9f598df0e465a219b93cd"
+  }
+}
