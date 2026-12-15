@@ -122,7 +122,7 @@ def main():
     hashes=eb.source_hashes(args.source.resolve());shutil.copytree(args.source.resolve()/'emu/pce',source/'emu/pce')
     if hashes!=eb.source_hashes(source) or hashes!=eb.source_hashes(args.source.resolve()):
         raise RuntimeError('source changed while freezing')
-    names=[n for n in eb.scalars(source) if not n.startswith(('WAIT-','POLL-'))]+eb.EXTRA+OBS
+    names=[n for n in eb.scalars(source) if not n.startswith(('WAIT-','POLL-','SPIN-'))]+eb.EXTRA+OBS
     eb.ARRAYS=eb.ARRAYS+EXTRA_ARRAYS
     size=len(names)*8+sum(n for _,n in eb.ARRAYS)
     report={'scope':'current shared-bus scalar equivalence, not old pixel-read timing or hardware validation',

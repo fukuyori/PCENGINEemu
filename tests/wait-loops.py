@@ -243,7 +243,7 @@ def main():
     if expected != eb.source_hashes(candidate) or expected != eb.source_hashes(args.candidate.resolve()):
         raise RuntimeError('candidate changed while freezing')
     eb.ARRAYS = eb.ARRAYS + EXTRA
-    variables = [n for n in eb.scalars(baseline) if not n.startswith(('WAIT-', 'POLL-'))] + eb.EXTRA + OBSERVATIONS
+    variables = [n for n in eb.scalars(baseline) if not n.startswith(('WAIT-', 'POLL-', 'SPIN-'))] + eb.EXTRA + OBSERVATIONS
     record_size = len(variables)*8+sum(size for _, size in eb.ARRAYS)
     report = {'baseline_revision': REVISION if not args.baseline else None,
               'source_sha256': {'scalar': eb.source_hashes(baseline), 'candidate': expected},
@@ -274,6 +274,7 @@ def main():
                 prepare = (f'S" {pcm}" W/O BIN CREATE-FILE THROW WL-PCM-FD ! '
                            f'[DEFINED] WAIT-ENGINE [IF] {wait_mode} WAIT-ENGINE ! [THEN] '
                            f'[DEFINED] POLL-ENGINE [IF] {poll_mode} POLL-ENGINE ! [THEN] '
+                           f'[DEFINED] SPIN-ENGINE [IF] {0 if label == "candidate" else 1} SPIN-ENGINE ! [THEN] '
                            f'[DEFINED] POLL-RETRY [IF] {int(args.poll_retry and label == "candidate")} POLL-RETRY ! [THEN] '
                            f'[DEFINED] VIDEO-ERASE [IF] {int(args.video_erase and label == "candidate")} VIDEO-ERASE ! [THEN] '
                            f'[DEFINED] PSG-GAIN-CACHE [IF] {int(args.gain_cache and label == "candidate")} PSG-GAIN-CACHE ! [THEN] '

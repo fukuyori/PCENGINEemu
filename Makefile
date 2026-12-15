@@ -11,6 +11,7 @@ test:
 	$(SIGMA) tests/host-audio.fs
 	$(SIGMA) tests/wait-guard.fs
 	$(SIGMA) tests/poll-guard.fs
+	$(SIGMA) tests/spin-loop.fs
 	$(SIGMA) tests/render-fast.fs
 	$(SIGMA) tests/render-overlay.fs
 	$(SIGMA) tests/gamepad-map.fs

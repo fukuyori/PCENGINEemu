@@ -104,7 +104,7 @@ def scalars(source):
         code = '\n'.join(line.split('\\', 1)[0] for line in path.read_text().splitlines())
         for name in re.findall(r'\bVARIABLE\s+(\S+)', code):
             # Engine configuration/counters are not emulated CPU/device state.
-            if name not in result and name not in PRIVATE and not name.startswith(('BATCH-', 'FRAME-', 'WAIT-', 'POLL-', 'PSG-GAIN-')):
+            if name not in result and name not in PRIVATE and not name.startswith(('BATCH-', 'FRAME-', 'WAIT-', 'POLL-', 'SPIN-', 'PSG-GAIN-')):
                 result.append(name)
     return result
 
