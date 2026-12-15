@@ -62,6 +62,8 @@ python3 tests/auto-reprobe.py --baseline /path/to/2bc6711-checkout
 python3 tests/event-batching.py --baseline /path/to/2bc6711-checkout --mode all
 ```
 
+2026-12-15（#2189）: 1874131でPOLLを既定ONにして以降、IO-heavy区間はPOLLがAUTOより先にframeを処理するため、AUTOの分類経路を通らず、`tests/auto-reprobe.py`の観測条件だけが失敗していた（状態はscalar固定版と一致）。テストをPOLL ON/OFFの2 runに分け、両方の全frame状態一致と、POLL OFFでの分類・再probe（frame3 heavy→batch復帰）を確認する形にした。
+
 これは現在のデジタルモデルを保持した分類変更の検証であり、実機の正しさや速度向上を証明するものではない。この担当では重い性能測定を実行していない。長時間の通常ROMで再probeの費用を含めた性能比較は別途確認する。
 
 ## 通常buildの600frame測定

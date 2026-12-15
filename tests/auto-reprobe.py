@@ -72,7 +72,12 @@ def main():
     report = {'scope': 'digital model equivalence, not hardware validation',
               'frames': args.frames, 'rom_sha256': hashlib.sha256(rom).hexdigest(),
               'scalar_fields': variables, 'arrays': eb.ARRAYS, 'runs': {}}
-    for label, source, mode in [('scalar', baseline, 1), ('auto', candidate, 0)]:
+    # Since 1874131 the adopted POLL engine takes the IO-heavy frames ahead of AUTO's dispatch,
+    # so the classification path is observed in a second AUTO run with POLL off; both runs
+    # must match the frozen scalar state.
+    runs = [('scalar', baseline, 1, ''), ('auto', candidate, 0, ''),
+            ('auto-nopoll', candidate, 0, '[DEFINED] POLL-ENGINE [IF] 1 POLL-ENGINE ! [THEN]')]
+    for label, source, mode, setup in runs:
         frozen = out/label
         if frozen.exists():
             shutil.rmtree(frozen)
@@ -86,7 +91,7 @@ def main():
         body = (f'{args.frames} 0 DO RUN-FRAME EB-SAVE EB-DRAIN '
                 '." RP " FRAME# @ . RAM C@ . '+diagnostic+' CR LOOP')
         script = frozen/'test.fs'
-        script.write_text(eb.driver(image, target, variables, '', body, mode, label == 'auto'))
+        script.write_text(eb.driver(image, target, variables, setup, body, mode, label != 'scalar'))
         run = subprocess.run([args.sigma, str(script)], cwd=frozen,
                              capture_output=True, text=True, timeout=180)
         (out/(label+'.stdout')).write_text(run.stdout+run.stderr)
@@ -100,15 +105,17 @@ def main():
                                 'observations_fields': ['frame', 'rom_stage', 'engine', 'policy', 'reprobe_left', 'reprobe_entries'],
                                 'observations': observations}
     hashes = []
-    with (out/'scalar.bin').open('rb') as before, (out/'auto.bin').open('rb') as after:
-        for frame in range(args.frames):
-            a, b = before.read(record_size), after.read(record_size)
-            if a != b:
-                at = next(i for i, (x, y) in enumerate(zip(a, b)) if x != y)
-                field = variables[at//8] if at < len(variables)*8 else 'device memory'
-                raise AssertionError(f'frame {frame+1}: {field}, byte {at} differs')
-            hashes.append(hashlib.sha256(a).hexdigest())
-    observations = report['runs']['auto']['observations']
+    for label in ('auto', 'auto-nopoll'):
+        with (out/'scalar.bin').open('rb') as before, (out/(label+'.bin')).open('rb') as after:
+            for frame in range(args.frames):
+                a, b = before.read(record_size), after.read(record_size)
+                if a != b:
+                    at = next(i for i, (x, y) in enumerate(zip(a, b)) if x != y)
+                    field = variables[at//8] if at < len(variables)*8 else 'device memory'
+                    raise AssertionError(f'{label} frame {frame+1}: {field}, byte {at} differs')
+                if label == 'auto':
+                    hashes.append(hashlib.sha256(a).hexdigest())
+    observations = report['runs']['auto-nopoll']['observations']
     if not any(stage == 1 and policy == 1 for _, stage, _, policy, _, _ in observations):
         raise AssertionError('initial IO-heavy classification not observed')
     if not any(stage == 2 and engine == 2 and count >= 1
@@ -117,7 +124,8 @@ def main():
     report['snapshot_sha256'] = hashes
     report['snapshot_bytes'] = record_size
     (out/'report.json').write_text(json.dumps(report, indent=2)+'\n')
-    print(args.frames, 'complete per-frame snapshots matched; IO-heavy initialization recovered to batch')
+    print(args.frames, 'complete per-frame snapshots matched with POLL on and off; '
+          'IO-heavy initialization recovered to batch (POLL off)')
 
 
 if __name__ == '__main__':
