@@ -1,0 +1,371 @@
+{
+  "core_report": "build/m5-gate/core.json",
+  "core_variant": "after",
+  "criteria": "all three ROMs: emulated master seconds / median wall seconds >= 1 for core, steady_frames; other measurements are recorded, not gated",
+  "gated_measurements": [
+    "core",
+    "steady_frames"
+  ],
+  "limits": "PCM API/device observations, not physical display/audio validation; loop probe adds instrumentation overhead",
+  "platforms": {
+    "demo": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "display": "native",
+      "core_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+    },
+    "six-waves": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "display": "native",
+      "core_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+    },
+    "freem-pong": {
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "display": "native",
+      "core_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
+    }
+  },
+  "steady_start_frame": 10,
+  "aggregation_tool_sha256": "06bd3d8a0e691ecbfb4f0d3512d43c7180424b5908b57104b52fd42653858324",
+  "roms": {
+    "demo": {
+      "emulated_seconds": 9.990934881388556,
+      "measurements": {
+        "core": {
+          "seconds": [
+            6.582762,
+            6.570797,
+            6.596829
+          ],
+          "median_seconds": 6.582762,
+          "realtime_ratio": 1.5177420786880274
+        },
+        "window_audio_loop": {
+          "seconds": [
+            10.211043,
+            9.991518,
+            9.991646
+          ],
+          "median_seconds": 9.991646,
+          "realtime_ratio": 0.9999288286823369
+        },
+        "original_process": {
+          "seconds": [
+            10.07971974999964,
+            10.089232041998912,
+            10.067493667000235
+          ],
+          "median_seconds": 10.07971974999964,
+          "realtime_ratio": 0.9911917324277704
+        }
+      },
+      "loop_intervals": [
+        {
+          "initial_frames": {
+            "start_frame": 0,
+            "end_frame": 10,
+            "wall_seconds": 0.504548,
+            "master_ticks": 3576300,
+            "emulated_seconds": 0.1665155767003907,
+            "realtime_ratio": 0.33002920772729394
+          },
+          "steady_frames": {
+            "start_frame": 10,
+            "end_frame": 600,
+            "wall_seconds": 9.706495,
+            "master_ticks": 211001706,
+            "emulated_seconds": 9.824419304688165,
+            "realtime_ratio": 1.012149009986423
+          }
+        },
+        {
+          "initial_frames": {
+            "start_frame": 0,
+            "end_frame": 10,
+            "wall_seconds": 0.27829,
+            "master_ticks": 3576300,
+            "emulated_seconds": 0.1665155767003907,
+            "realtime_ratio": 0.5983527137173118
+          },
+          "steady_frames": {
+            "start_frame": 10,
+            "end_frame": 600,
+            "wall_seconds": 9.713228,
+            "master_ticks": 211001706,
+            "emulated_seconds": 9.824419304688165,
+            "realtime_ratio": 1.0114474101388502
+          }
+        },
+        {
+          "initial_frames": {
+            "start_frame": 0,
+            "end_frame": 10,
+            "wall_seconds": 0.270655,
+            "master_ticks": 3576300,
+            "emulated_seconds": 0.1665155767003907,
+            "realtime_ratio": 0.6152318512511895
+          },
+          "steady_frames": {
+            "start_frame": 10,
+            "end_frame": 600,
+            "wall_seconds": 9.720991,
+            "master_ticks": 211001706,
+            "emulated_seconds": 9.824419304688165,
+            "realtime_ratio": 1.010639687320785
+          }
+        }
+      ],
+      "steady_frames_median_ratio": 1.0114474101388502,
+      "gated_ratios": {
+        "core": 1.5177420786880274,
+        "steady_frames": 1.0114474101388502
+      },
+      "state": {
+        "frame": 600,
+        "master": 214578006,
+        "cycles": 71522921,
+        "pc": 57551,
+        "a": 0,
+        "x": 32,
+        "y": 0,
+        "sp": 255,
+        "p": 7,
+        "samples": 479564,
+        "stack": 0
+      },
+      "rom_sha256": "519b3f30c13ec23acc30a263e6170fdb936116fb0d64e22b4587e1d873bb1bbe",
+      "underrun_episodes": [
+        2,
+        2,
+        3
+      ],
+      "passed": true
+    },
+    "six-waves": {
+      "emulated_seconds": 9.990934881388556,
+      "measurements": {
+        "core": {
+          "seconds": [
+            2.925385,
+            2.82788,
+            2.838834
+          ],
+          "median_seconds": 2.838834,
+          "realtime_ratio": 3.519379745835282
+        },
+        "window_audio_loop": {
+          "seconds": [
+            9.992324,
+            9.994417,
+            9.993224
+          ],
+          "median_seconds": 9.993224,
+          "realtime_ratio": 0.9997709329230042
+        },
+        "original_process": {
+          "seconds": [
+            10.077868042000773,
+            10.068237209001381,
+            10.090619124999648
+          ],
+          "median_seconds": 10.077868042000773,
+          "realtime_ratio": 0.9913738540483055
+        }
+      },
+      "loop_intervals": [
+        {
+          "initial_frames": {
+            "start_frame": 0,
+            "end_frame": 10,
+            "wall_seconds": 0.212057,
+            "master_ticks": 3576306,
+            "emulated_seconds": 0.16651585606550554,
+            "realtime_ratio": 0.7852410251277041
+          },
+          "steady_frames": {
+            "start_frame": 10,
+            "end_frame": 600,
+            "wall_seconds": 9.780267,
+            "master_ticks": 211001700,
+            "emulated_seconds": 9.824419025323051,
+            "realtime_ratio": 1.0045143987708158
+          }
+        },
+        {
+          "initial_frames": {
+            "start_frame": 0,
+            "end_frame": 10,
+            "wall_seconds": 0.218935,
+            "master_ticks": 3576306,
+            "emulated_seconds": 0.16651585606550554,
+            "realtime_ratio": 0.7605721153105056
+          },
+          "steady_frames": {
+            "start_frame": 10,
+            "end_frame": 600,
+            "wall_seconds": 9.775482,
+            "master_ticks": 211001700,
+            "emulated_seconds": 9.824419025323051,
+            "realtime_ratio": 1.005006098453565
+          }
+        },
+        {
+          "initial_frames": {
+            "start_frame": 0,
+            "end_frame": 10,
+            "wall_seconds": 0.211089,
+            "master_ticks": 3576306,
+            "emulated_seconds": 0.16651585606550554,
+            "realtime_ratio": 0.7888419390186392
+          },
+          "steady_frames": {
+            "start_frame": 10,
+            "end_frame": 600,
+            "wall_seconds": 9.782135,
+            "master_ticks": 211001700,
+            "emulated_seconds": 9.824419025323051,
+            "realtime_ratio": 1.0043225763417751
+          }
+        }
+      ],
+      "steady_frames_median_ratio": 1.0045143987708158,
+      "gated_ratios": {
+        "core": 3.519379745835282,
+        "steady_frames": 1.0045143987708158
+      },
+      "state": {
+        "frame": 600,
+        "master": 214578006,
+        "cycles": 71525984,
+        "pc": 58589,
+        "a": 147,
+        "x": 255,
+        "y": 0,
+        "sp": 255,
+        "p": 132,
+        "samples": 479564,
+        "stack": 0
+      },
+      "rom_sha256": "5061c028c5dcd9a1637cbfb08594f2edbe668eb26e4bdaf12f3bbc317915f17c",
+      "underrun_episodes": [
+        2,
+        3,
+        1
+      ],
+      "passed": true
+    },
+    "freem-pong": {
+      "emulated_seconds": 10.029068219564218,
+      "measurements": {
+        "core": {
+          "seconds": [
+            8.942894,
+            8.936226,
+            8.96541
+          ],
+          "median_seconds": 8.942894,
+          "realtime_ratio": 1.1214566805291684
+        },
+        "window_audio_loop": {
+          "seconds": [
+            10.041392,
+            10.038218,
+            10.034249
+          ],
+          "median_seconds": 10.038218,
+          "realtime_ratio": 0.9990885055060786
+        },
+        "original_process": {
+          "seconds": [
+            10.129982083002687,
+            10.122816041002807,
+            10.132810458999302
+          ],
+          "median_seconds": 10.129982083002687,
+          "realtime_ratio": 0.9900381005009086
+        }
+      },
+      "loop_intervals": [
+        {
+          "initial_frames": {
+            "start_frame": 0,
+            "end_frame": 10,
+            "wall_seconds": 0.311464,
+            "master_ticks": 3589953,
+            "emulated_seconds": 0.16715127201920915,
+            "realtime_ratio": 0.5366632163563337
+          },
+          "steady_frames": {
+            "start_frame": 10,
+            "end_frame": 600,
+            "wall_seconds": 9.729928,
+            "master_ticks": 211807053,
+            "emulated_seconds": 9.861916947545009,
+            "realtime_ratio": 1.0135652542901663
+          }
+        },
+        {
+          "initial_frames": {
+            "start_frame": 0,
+            "end_frame": 10,
+            "wall_seconds": 0.306874,
+            "master_ticks": 3589953,
+            "emulated_seconds": 0.16715127201920915,
+            "realtime_ratio": 0.5446902377497251
+          },
+          "steady_frames": {
+            "start_frame": 10,
+            "end_frame": 600,
+            "wall_seconds": 9.731344,
+            "master_ticks": 211807053,
+            "emulated_seconds": 9.861916947545009,
+            "realtime_ratio": 1.0134177712292372
+          }
+        },
+        {
+          "initial_frames": {
+            "start_frame": 0,
+            "end_frame": 10,
+            "wall_seconds": 0.309069,
+            "master_ticks": 3589953,
+            "emulated_seconds": 0.16715127201920915,
+            "realtime_ratio": 0.5408218618470606
+          },
+          "steady_frames": {
+            "start_frame": 10,
+            "end_frame": 600,
+            "wall_seconds": 9.72518,
+            "master_ticks": 211807053,
+            "emulated_seconds": 9.861916947545009,
+            "realtime_ratio": 1.0140600942650941
+          }
+        }
+      ],
+      "steady_frames_median_ratio": 1.0135652542901663,
+      "gated_ratios": {
+        "core": 1.1214566805291684,
+        "steady_frames": 1.0135652542901663
+      },
+      "state": {
+        "frame": 600,
+        "master": 215397006,
+        "cycles": 70988164,
+        "pc": 59019,
+        "a": 0,
+        "x": 1,
+        "y": 7,
+        "sp": 253,
+        "p": 3,
+        "samples": 481395,
+        "stack": 0
+      },
+      "rom_sha256": "ee6d33951770a79eb042e7039e11cadf1bff5c0f1a2b58403a466baea65b89d3",
+      "underrun_episodes": [
+        2,
+        3,
+        3
+      ],
+      "passed": true
+    }
+  },
+  "passed": true
+}

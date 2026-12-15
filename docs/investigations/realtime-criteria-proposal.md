@@ -7,3 +7,5 @@
 **2026-12-15 ユーザー承認により適用済み。** `tools/realtime_gate.py` の既定判定は、core・window+audio loop・frame11〜600定常区間の3run中央値がすべて1.0以上であることとした。起動/終了込みの原本process比は全run値と中央値を記録するが合否に含めない。旧基準は `--include-process` で再現できる。
 
 71c73d6の保存済みrawを新基準で再集約した結果はsix-waves PASS、demo/Pong FAIL（定常比0.3412/0.4230）。全3ROM達成条件は変わらないため総合はFAILのままで、demo/Pongの高速化が引き続き必要。音声供給の連続性（empty episode等）は#2180の既登録条件で別に判定する。
+
+**2026-12-15 追記（ユーザー承認）。** 判定機をApple M5とし、window+audio loop全体の比も記録のみとした。既定の合否はcoreと定常区間の2つ。M5では3本ともPASS（[realtime-gate-m5.md](realtime-gate-m5.md)）。

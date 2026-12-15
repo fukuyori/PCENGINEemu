@@ -1,5 +1,7 @@
 # 代表3ROMの実時間判定
 
+> 2026-12-15以降の判定はApple M5で行う（[realtime-gate-m5.md](realtime-gate-m5.md)）。以下はLinux機での記録。
+
 2026-12-14、#2178/#2179。3本すべて未達であり、必須gate #2194は未完了を維持する。frame skipや音声prerollで達成扱いにしない。
 
 ## 条件
