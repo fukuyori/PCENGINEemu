@@ -53,7 +53,9 @@
  0 $1403 MACHINE-IO!
  VSTATUS @ 63 AND bit S" timer IRQ ACK is not VDC status ACK" CHECK
  VIRQ @ 0<> -1 EQ
- 0 $1402 MACHINE-IO! IRQ-VECTOR $FFF8 S" unmasking CPU IRQ1 exposes the retained VDC request" CHECK
+ 0 $1402 MACHINE-IO! IRQ-VECTOR 0 S" unmasking CPU IRQ1 waits for the next instruction" CHECK
+ IRQ-LIVE? -1 S" unmasked VDC request is live for the wait fast path" CHECK
+ 0 IRQ-MASK-BEFORE ! IRQ-VECTOR $FFF8 S" unmasking CPU IRQ1 exposes the retained VDC request" CHECK
  FI P ! IRQ-VECTOR 0 EQ VIRQ @ 0<> -1 EQ
  0 P ! 0 VDC@ 63 AND bit EQ VIRQ @ 0 EQ IRQ-VECTOR 0 EQ ;
 : TEST-STATUS-COMBINED
@@ -135,6 +137,21 @@
  VISIBLE-START HEIGHT @ + SCANLINE ! VIDEO-LINE
  SAT-RUNNING @ 0<> -1 EQ FINISH-SAT-DMA
  SATB @ $5678 EQ VSTATUS @ 32 AND 0 EQ VSTATUS @ 8 AND 8 EQ ;
+: MASK-DELAY-SCENE ( -- ) \ timer IRQ pending but masked; STZ $1402 at $E000
+ STATUS-SCENE CLEAN 255 MPR C! 0 $1FFA CODE $E2 $1FFB CODE
+ $9C 0 CODE 2 1 CODE $14 2 CODE
+ 4 IRQ-MASK ! 4 TIMER-IRQ ! 0 P ! ;
+: TEST-IRQ-MASK-DELAY
+ \ Unmask, then ACK in the very next instruction: the IRQ is never taken.
+ MASK-DELAY-SCENE $9C 3 CODE 3 4 CODE $14 5 CODE $EA 6 CODE
+ MACHINE-STEP PC @ $E003 S" timer IRQ unmasked by STZ $1402 waits one instruction" CHECK
+ MACHINE-STEP PC @ $E006 S" ACK right after unmask leaves no timer IRQ" CHECK
+ MACHINE-STEP PC @ $E007 EQ SP @ 255 EQ
+ \ Unmask, then an unrelated instruction: the IRQ is taken after it.
+ MASK-DELAY-SCENE $EA 3 CODE
+ MACHINE-STEP PC @ $E003 EQ
+ MACHINE-STEP PC @ $E004 S" unmasked timer IRQ is still pending after one instruction" CHECK
+ MACHINE-STEP PC @ $E200 S" unmasked timer IRQ vectors after the next instruction" CHECK ;
 : TEST-VDC-STATUS
  6 0 DO I CHECK-STATUS-DISABLED I CHECK-STATUS-HELD I CHECK-STATUS-CPU-MASKS LOOP
- TEST-STATUS-COMBINED TEST-STATUS-NONACK-ACCESS TEST-STATUS-BUSY TEST-STATUS-DMA-INDEPENDENCE ;
+ TEST-STATUS-COMBINED TEST-STATUS-NONACK-ACCESS TEST-STATUS-BUSY TEST-STATUS-DMA-INDEPENDENCE TEST-IRQ-MASK-DELAY ;
