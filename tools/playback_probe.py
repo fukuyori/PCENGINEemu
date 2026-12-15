@@ -156,8 +156,9 @@ def main():
                         help='open the real window on the current display (e.g. macOS) instead of private Xvfb')
     parser.add_argument('--inside-xvfb', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if not 1 <= args.frames <= 10000 or not 1 <= args.runs <= 20 or not 1 <= args.control_runs <= 20:
-        parser.error('frames must be 1..10000, runs 1..20')
+    if not 1 <= args.frames <= 40000 or not 1 <= args.runs <= 20 or not 1 <= args.control_runs <= 20:
+        parser.error('frames must be 1..40000 (about 11 minutes), runs 1..20')
+    timeout = 180 + args.frames // 20
     args.source = args.source.resolve(); args.output = args.output.resolve()
     if not args.inside_xvfb and not args.native_display:
         if not shutil.which('xvfb-run'):
@@ -203,7 +204,7 @@ def main():
         for index in range(args.runs):
             before = time.monotonic()
             result = subprocess.run([str(sigma_path), str(script), *options], cwd=frozen,
-                                    text=True, capture_output=True, timeout=180)
+                                    text=True, capture_output=True, timeout=timeout)
             process_wall = time.monotonic()-before
             log = args.output/f'{mode}-{index+1}.log'; log.write_text(result.stdout+result.stderr)
             record = parse_result(result, args.frames); record.update({'mode': mode, 'index': index+1, 'process_wall_seconds': process_wall})
@@ -219,7 +220,7 @@ def main():
         for index in range(args.control_runs):
             before = time.monotonic()
             result = subprocess.run([str(sigma_path), 'emu/pce/play.fs', *options], cwd=frozen,
-                                    text=True, capture_output=True, timeout=180)
+                                    text=True, capture_output=True, timeout=timeout)
             wall = time.monotonic()-before
             filename = f'{mode}-control.log' if index == 0 else f'{mode}-control-{index+1}.log'
             (args.output/filename).write_text(result.stdout+result.stderr)

@@ -1,0 +1,41 @@
+# 連続音声の合格基準と測定範囲（#2181）
+
+2026-12-15。判定機はApple M5（[realtime-gate-m5.md](realtime-gate-m5.md)）。測定は`tools/playback_probe.py --native-display --mode audio`、判定は`tools/audio_gate.py`（ROMを実行せず、probeのreport.jsonだけを読む）。
+
+## 測定範囲
+
+- 起動区間: 最初の60 frame（約1秒）。underrun episodeは記録するが合否に含めない。
+- 定常区間: 61 frame目から最後まで。合否はここで判定する。
+- 終了処理（drain・close）はprobeの測定外。
+- 長さ: #2183・#2184では1本10分（36000 frame）。probeの上限は40000 frameへ広げた。
+
+## 合格条件（定常区間、全runで満たす）
+
+| 項目 | 条件 | 理由 |
+| --- | --- | --- |
+| underrun episode | 増加0 | 供給が途切れていない |
+| queue量 | 最小でも800 sample frame（1 video frame分）以上 | 途切れの直前まで減っていない |
+| 遅れのずれ | 開始時との差が±100 ms以内 | 音声と壁時計が同期し続けている。device queue（8192 frame、約170 ms）より小さく取る |
+| PCM API | write/wait/queryエラー0、wait timeout 0 | |
+| 音声device | 開けて実際に書き込んでいる | 無音化して合格にしない |
+
+## 判定に含めないもの（記録のみ）
+
+- 起動区間のunderrun。#2182で減らすが、合否には使わない。
+- 物理device側のxrun。APIからは見えない。
+- 聴感。ユーザーの確認結果は#2185で別に記録する。PC-ENGINE本体との比較は行わない（ユーザー決定）。
+- 実時間比。#2194（core・定常frame）で判定済み。
+
+## 既存データへの適用
+
+M5の既存測定（10〜30秒）は全run PASS。起動区間のunderrunは各run 1〜3回（stun_pongは13回）。
+
+| ROM | 定常秒 | 起動episode | 定常episode | 最小queue | ずれ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| demo ×3 | 9.0 | 2/2/3 | 0 | 6478〜7262 | 0.4〜4.2 ms |
+| six-waves ×3 | 9.0 | 2/3/1 | 0 | 5188〜5774 | −0.6〜2.1 ms |
+| freem-pong ×3 | 9.0 | 2/3/3 | 0 | 5384〜5707 | −37.3〜−19.8 ms |
+| KEX | 29.1 | 2 | 0 | 7235 | 3.9 ms |
+| stun_pong | 29.1 | 13 | 0 | 7236 | −4.5 ms |
+
+freem-pongのずれは9秒で約−20〜−37 msあり、10分で一方向に増え続けるかを#2183・#2184で確認する。
