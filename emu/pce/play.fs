@@ -1,8 +1,8 @@
-\ sigma emu/pce/play.fs [--headless] [--frames N] [--ppm FILE] [--wav FILE] game.pce
+\ sigma emu/pce/play.fs [--headless] [--frames N] [--ppm FILE] [--wav FILE] game.pce|game.zip
 [UNDEFINED] PCE [IF] INCLUDE emu/pce/pce.fs [THEN]
-REQUIRE-GRAPHICS REQUIRE-AUDIO
+REQUIRE-GRAPHICS REQUIRE-AUDIO REQUIRE-EXTENSION
 BASE @ DECIMAL
-ALSO GRAPHICS ALSO AUDIO ALSO PCE DEFINITIONS
+ALSO GRAPHICS ALSO AUDIO ALSO EXTENSION ALSO PCE DEFINITIONS
 VARIABLE HEADLESS VARIABLE MUTED VARIABLE LIMIT VARIABLE SCALE VARIABLE STOPPED
 VARIABLE AUDIO-HANDLE VARIABLE WAV-FD VARIABLE WAV-BYTES VARIABLE OPENED
 VARIABLE HOST-W VARIABLE HOST-H VARIABLE START-TIME VARIABLE START-MASTER
@@ -99,16 +99,48 @@ CREATE WAV-HEADER 44 ALLOT CREATE ROW-BYTES MAX-W 3 * ALLOT
   STOPPED @ 0= IF RUN-FRAME SEND-SOUND
    HEADLESS @ 0= IF HOST-DRAW HOST-PACE THEN THEN
  REPEAT CAPTURE-PPM ;
+\ A .zip game: the one entry whose name ends in .pce, read into memory.
+: LOWER ( c -- c ) DUP [CHAR] A [CHAR] Z 1+ WITHIN IF 32 OR THEN ;
+: SUFFIX? { addr len saddr slen -- flag }
+ len slen < IF FALSE EXIT THEN
+ slen 0 ?DO
+  addr len slen - + I + C@ LOWER saddr I + C@ <> IF UNLOOP FALSE EXIT THEN
+ LOOP TRUE ;
+VARIABLE ZIP-HANDLE VARIABLE ZIP-BUFFER
+: ZIP-ROM-ENTRY ( zip -- i )
+ \ -4708: no .pce entry; -4709: more than one.
+ -1 { zip found }
+ zip ZIP-COUNT 0 ?DO
+  I zip ZIP-NAME S" .pce" SUFFIX? IF
+   found 0< 0= IF -4709 THROW THEN I TO found
+  THEN
+ LOOP found 0< IF -4708 THROW THEN found ;
+: LOAD-ZIP-OPEN
+ ZIP-HANDLE @ ZIP-ROM-ENTRY { i }
+ i ZIP-HANDLE @ ZIP-SIZE { size }
+ size ROM-MAX 512 + > size 8192 < OR IF -4701 THROW THEN
+ size ALLOCATE THROW ZIP-BUFFER !
+ ZIP-BUFFER @ size i ZIP-HANDLE @ ZIP-READ THROW { got }
+ ZIP-BUFFER @ got LOAD-ROM-IMAGE ;
+: LOAD-ZIP ( addr len -- )
+ 0 ZIP-HANDLE ! 0 ZIP-BUFFER !
+ ZIP-OPEN THROW ZIP-HANDLE !
+ ['] LOAD-ZIP-OPEN CATCH { error }
+ ZIP-BUFFER @ ?DUP IF FREE DROP THEN
+ ZIP-HANDLE @ ZIP-CLOSE DROP
+ error THROW ;
+: LOAD-GAME ( addr len -- )
+ 2DUP S" .zip" SUFFIX? IF LOAD-ZIP ELSE LOAD-ROM THEN ;
 : PCE-PLAY
  AUDIO-HANDLE @ WAV-FD @ OR OPENED @ OR IF -4707 THROW THEN
  0 STOPPED ! 0 WAV-BYTES !
- ROM-NAME ROM-LEN @ LOAD-ROM RESET
+ ROM-NAME ROM-LEN @ LOAD-GAME RESET
  ['] PLAY-LOOP CATCH { error }
  ['] HOST-CLOSE CATCH { host-error } ['] CLOSE-WAVE CATCH { close-error }
  error THROW host-error THROW close-error THROW
  ." Frames: " FRAME# @ . ."  samples: " SAMPLE-COUNT @ . CR ;
 : USAGE
- ." Usage: sigma emu/pce/play.fs [options] game.pce" CR
+ ." Usage: sigma emu/pce/play.fs [options] game.pce|game.zip" CR
  ." --headless    no window or sound device (default: 60 frames)" CR
  ." --frames N    stop after N frames" CR
  ." --mute        disable sound device" CR
@@ -138,7 +170,16 @@ CREATE WAV-HEADER 44 ALLOT CREATE ROW-BYTES MAX-W 3 * ALLOT
  REPEAT 2DROP
  ROM-LEN @ 0= IF -4703 THROW THEN
  HEADLESS @ LIMIT @ 0= AND IF 60 LIMIT ! THEN PCE-PLAY ;
+: ERROR-HINT ( n -- )
+ CASE
+  -4701 OF ." Not a HuCard image (8 KiB multiple, optional 512-byte header)." CR ENDOF
+  -4708 OF ." The ZIP has no .pce file." CR ENDOF
+  -4709 OF ." The ZIP has more than one .pce file; extract the one to play." CR ENDOF
+  -320 OF ." Not a ZIP file, or its directory is damaged." CR ENDOF
+  -321 OF ." Unsupported ZIP (ZIP64, split, encrypted, or not stored/deflated)." CR ENDOF
+  -322 OF ." The ZIP data is damaged (size or CRC-32 mismatch)." CR ENDOF
+ ENDCASE ;
 : MAIN
- ['] COMMAND CATCH ?DUP IF ." PC Engine error: " . CR USAGE -4700 THROW THEN ;
-PREVIOUS PREVIOUS PREVIOUS DEFINITIONS BASE !
+ ['] COMMAND CATCH ?DUP IF ." PC Engine error: " DUP . CR ERROR-HINT USAGE -4700 THROW THEN ;
+PREVIOUS PREVIOUS PREVIOUS PREVIOUS DEFINITIONS BASE !
 [UNDEFINED] NO-PLAY-START [IF] ALSO PCE MAIN PREVIOUS BYE [THEN]

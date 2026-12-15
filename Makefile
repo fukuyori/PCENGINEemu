@@ -39,6 +39,7 @@ test:
 	$(PYTHON) tests/satb.py --sigma $(SIGMA)
 	$(PYTHON) tests/dma-windows.py --sigma $(SIGMA)
 	$(PYTHON) tests/vram-access.py --sigma $(SIGMA)
+	$(PYTHON) tests/zip-load.py --sigma $(SIGMA)
 	SIGMA=$(SIGMA) $(PYTHON) tests/smoke.py
 
 smoke:

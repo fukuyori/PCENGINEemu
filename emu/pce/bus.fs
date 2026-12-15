@@ -33,4 +33,10 @@ CREATE OPEN-BUS 8192 ALLOT OPEN-BUS 8192 255 FILL
  size 8192 MOD IF fd CLOSE-FILE DROP -4701 THROW THEN
  ROM size fd READ-FILE { got err } fd CLOSE-FILE { close-err }
  err THROW close-err THROW got size <> IF -4701 THROW THEN size ROM-SIZE ! MAP-CART ;
+: LOAD-ROM-IMAGE { addr size -- }
+ \ Same size and 512-byte header rules as LOAD-ROM, for a ROM already in memory.
+ size ROM-MAX 512 + > size 8192 < OR IF -4701 THROW THEN
+ size 8192 MOD 512 = IF addr 512 + TO addr size 512 - TO size THEN
+ size 8192 MOD IF -4701 THROW THEN
+ addr ROM size MOVE size ROM-SIZE ! MAP-CART ;
 MAP-CART
