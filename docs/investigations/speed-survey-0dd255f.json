@@ -1,0 +1,149 @@
+{
+  "method": "headless full core, source defaults, one run; UTIME around the measured frames only; ratio assumes the standard frame length and is approximate; correctness is not checked",
+  "warmup_frames": 120,
+  "frames": 120,
+  "assumed_emulated_seconds": 1.9981869762777114,
+  "revision": "0dd255f1db6c9f91abd9b24a390d38424d222651",
+  "core_sha256": {
+    "bus.fs": "e78c74241d4576e6dc6143a022aba464cbd372063dbb3a7c8351779c8073c296",
+    "cpu.fs": "3245b7d0e6b983744a2d615ebb447f6d9b8e04f79dfa3592d280b1112c5485bc",
+    "frame.fs": "e9ee9da4f1b4cfc657982325fc102e9574e7dc0405ef9ffba27241f9dddd44dc",
+    "opcodes.fs": "018d337166d36a6eb0770081d41fb4bcc9c6f8e7bbe8f40ff4be121354600731",
+    "pce.fs": "ba1f859e518ffe6861c274d620f6e90270a650afbe6a06d996bb3b2aa11c4738",
+    "peripheral-body.fs": "a62e67ad968b3277d1c0c6e177af04c166c818b33693b4ffb6ce5ea36411579b",
+    "play.fs": "d4f91fc6642080c435d2a14d89726567157e84e8f50b08251ac8967211c0b8b4",
+    "psg.fs": "ad4a05467e1aad7a998616f225f045482c2a7a72babe25c4b769d47f97e240d0",
+    "sprite-cache.fs": "1ccdcaa4de13d84129debf0fc2a51ab776e71a2487d635f3ac6fc484154a36be",
+    "sprite-descriptor.fs": "e2fcee8616b57323b0dcd30151ed1995bf00efbf45d3a259284b08aa8f20c570",
+    "sprite-fetch.fs": "b787e20f25a8cea6f1f8a9a9ffc9342bf4f6540032ee035f2370ac88645541a7",
+    "sprite-timed.fs": "504a58b6a9c32759a8141cac00eb77e291ad84e7fd0771af9d2aae3e56728287",
+    "system.fs": "8b0d1daeb0879aa43b5bb6106a276a8bd1c259e5f736cf25ab9b966dd3dc15d7",
+    "video.fs": "259700f3f47b95280fe3fee2ade0410815f691ce79716d1eeecaa07b1841f226",
+    "vram.fs": "e95bda427a1070acbf787ff2532f85b484ad23a23c5596a61dec8fc3f71b9c21",
+    "wait.fs": "1d2c7d7a4e33ee7cdfbefb4641ddede048ea4f503092212bad95e710f6c3f3a2"
+  },
+  "sigma_sha256": "7c60d811d1fb7eb5de04801ec93ebe2c81f2eb3b4f7f07d66eb97b43a75c59ad",
+  "tool_sha256": "0dd41c2d1a5511d7dbb4e93493c950961fc0d4505709924430c8ca9710e6df2e",
+  "roms": {
+    "audio-dda.pce": {
+      "path": "build/audio-dda.pce",
+      "sha256": "61feb48797bcb152e8052e7be10aab310e17d2833e6c4afb36eaab766cb17a95",
+      "seconds": 3.565497,
+      "approximate_realtime_ratio": 0.5604231265031807
+    },
+    "audio-lfo.pce": {
+      "path": "build/audio-lfo.pce",
+      "sha256": "e1423d1c6910d39f6f842066e959d12326d1620c33573246966366a34d3712d7",
+      "seconds": 1.410825,
+      "approximate_realtime_ratio": 1.4163251829799666
+    },
+    "audio-noise.pce": {
+      "path": "build/audio-noise.pce",
+      "sha256": "e64e832b366f13ae0743a581e85afccb8cdd4a03055f42d4c5f7f2551374520f",
+      "seconds": 1.38653,
+      "approximate_realtime_ratio": 1.4411422589325231
+    },
+    "audio-wave.pce": {
+      "path": "build/audio-wave.pce",
+      "sha256": "5061c028c5dcd9a1637cbfb08594f2edbe668eb26e4bdaf12f3bbc317915f17c",
+      "seconds": 1.637048,
+      "approximate_realtime_ratio": 1.220603779655643
+    },
+    "demo.pce": {
+      "path": "build/demo.pce",
+      "sha256": "648804a714a0f16dae5e7db4cdefcd232e907c5217d36bf565559b961aed8165",
+      "seconds": 3.541323,
+      "approximate_realtime_ratio": 0.5642487218132068
+    },
+    "psg-init-demo.pce": {
+      "path": "build/psg-init-demo.pce",
+      "sha256": "648804a714a0f16dae5e7db4cdefcd232e907c5217d36bf565559b961aed8165",
+      "seconds": 3.544499,
+      "approximate_realtime_ratio": 0.5637431344395107
+    },
+    "raster.pce": {
+      "path": "build/raster.pce",
+      "sha256": "b6864d3ac33059b5d067fb8f85a58f620c25e95321eb09b059f44420ed4e7af4",
+      "seconds": 2.99712,
+      "approximate_realtime_ratio": 0.6667023596912074
+    },
+    "sprites-16.pce": {
+      "path": "build/sprites-16.pce",
+      "sha256": "e1e353580133f2c01b7464d4c932b323362430b82710677a315dc45f06c6b874",
+      "seconds": 2.10217,
+      "approximate_realtime_ratio": 0.9505353878505122
+    },
+    "sprites-32.pce": {
+      "path": "build/sprites-32.pce",
+      "sha256": "9025b187e3120f2c8a576d329ff13bd149eebc979d30246041a2b1216f3bec6f",
+      "seconds": 2.395288,
+      "approximate_realtime_ratio": 0.8342157503722774
+    },
+    "KEX_v1.01.pce": {
+      "path": "roms/KEX_v1.01.pce",
+      "sha256": "dd0800dc5e38ed320293b59910d0b2a1f02990744e8eaca75ffd596378f343b8",
+      "seconds": 4.810706,
+      "approximate_realtime_ratio": 0.41536252189963624
+    },
+    "TalesOfTheUnemployed_PartyVersion.pce": {
+      "path": "roms/TalesOfTheUnemployed_PartyVersion.pce",
+      "sha256": "1d9fc02f1c0a1f6738d37fec63deca62d4b8a4009ae0c0cc4cd5aeee57e4167b",
+      "seconds": 4.194609,
+      "approximate_realtime_ratio": 0.4763702591296856
+    },
+    "alice_event.pce": {
+      "path": "roms/alice_event.pce",
+      "sha256": "d8f96c9cba549e9cec612b30acc654e08068fc56324677633a4f12725fa63ae4",
+      "seconds": 4.428283,
+      "approximate_realtime_ratio": 0.45123289913443004
+    },
+    "fumobinning.pce": {
+      "path": "roms/fumobinning.pce",
+      "sha256": "6825285b9fd83cb106d610bcc44e9f3dcacf77f6ee762c709d6c99a8bffa9698",
+      "seconds": 6.024972,
+      "approximate_realtime_ratio": 0.3316508319503744
+    },
+    "jurl.pce": {
+      "path": "roms/jurl.pce",
+      "sha256": "59cac8a608eb62ca05151892baf1299e119148794b428b91caf6627f0cfc1db6",
+      "seconds": 3.90969,
+      "approximate_realtime_ratio": 0.511085783342851
+    },
+    "stun_pong.pce": {
+      "path": "roms/stun_pong.pce",
+      "sha256": "20aea0151312d7d766359388ea37b318ac4d11d665708983a2ca37018927fac0",
+      "seconds": 4.100817,
+      "approximate_realtime_ratio": 0.4872655805605837
+    },
+    "timefend.pce": {
+      "path": "roms/timefend.pce",
+      "sha256": "5dbf8d9c7966ccac64fe8eeef93119521a8921c80dda2f4fc2b1dad9a7fe20b4",
+      "seconds": 4.180771,
+      "approximate_realtime_ratio": 0.4779470045782731
+    },
+    "1943-kai.pce": {
+      "path": "build/provided-zip-inputs/1943-kai.pce",
+      "sha256": "a733390f431744b9bf7f9ad06e849b67b909ffb19067624fd6c22bcf7408044f",
+      "seconds": 6.403186,
+      "approximate_realtime_ratio": 0.3120613669941356
+    },
+    "bomberman.pce": {
+      "path": "build/provided-zip-inputs/bomberman.pce",
+      "sha256": "43898012a25d837a94ea988e254edfbaa77a82465575d7a52c5ba1dba920362d",
+      "seconds": 5.767594,
+      "approximate_realtime_ratio": 0.3464506995946163
+    },
+    "reflectron.pce": {
+      "path": "build/provided-zip-inputs/reflectron.pce",
+      "sha256": "ca418662637bacab78fa05dea0f346a876994ecc58b636d4121a4409c2979e48",
+      "seconds": 3.746045,
+      "approximate_realtime_ratio": 0.5334124326530277
+    },
+    "freempong.pce": {
+      "path": "build/homebrew-research/freem_pong/bin/freempong.pce",
+      "sha256": "ee6d33951770a79eb042e7039e11cadf1bff5c0f1a2b58403a466baea65b89d3",
+      "seconds": 4.535501,
+      "approximate_realtime_ratio": 0.4405658771275128
+    }
+  }
+}
