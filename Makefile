@@ -12,6 +12,7 @@ test:
 	$(SIGMA) tests/wait-guard.fs
 	$(SIGMA) tests/poll-guard.fs
 	$(SIGMA) tests/render-fast.fs
+	$(SIGMA) tests/render-overlay.fs
 	$(PYTHON) tests/cpu-algebra.py --sigma $(SIGMA)
 	$(PYTHON) tests/rom-sizes.py --sigma $(SIGMA)
 	$(PYTHON) tests/sprite-cache.py --sigma $(SIGMA)

@@ -78,3 +78,13 @@ c5c5510との比較（10+60frame、交互5回、AUTO）。全ROMで終端state�
 | freemPong | 2.222（2.211〜2.254） | 2.199（2.188〜2.217） |
 
 途中段階の結果は `build/exp-sample-gain.json`（2だけ）、`build/exp-sample-wave.json`（2と4）。sixは範囲が分かれて約11%短縮した。demoは約4%、Pongは約1%で、範囲が一部重なる。
+
+## 採用した変更: 走査線にかからないspriteを呼び出し前に除く
+
+`emu/pce/video.fs`。`LEGACY-SPRITE-LINE`は1行ごとに64個すべてのspriteで`DRAW-SPRITE`を呼んでいた（demo/Pongとも153,600 calls/10frame）。DRAW-SPRITEは最初に縦範囲を判定し、範囲外なら副作用なしで戻る。この判定と同じ式の`SPRITE-ROW?`（SATのY・高さbitだけを読む）を呼出し前に置いた。
+
+検証: 新しい `tests/render-overlay.fs`（`make test`に追加）で、SPRITE-ROW?をDRAW-SPRITEの入口条件と、Y 0〜1023×高さ4種×line 0〜262（一部は37刻み）で比較した。1を足す誤りを入れると288件で失敗する。同じtestで、非zero背景とpriority混在のsprite行について、RENDER-FAST 1と画素ごとのloopの出力（index/RGB、mono有無、幅8〜512）も比較している。`make test`は全件成功（log: `build/sprite-row-maketest.log`）。
+
+a4d376aとの比較（10+60frame、交互5回、`build/exp-sprite-row.json`）: demo 1.916→1.867秒、Pong 2.189→2.131秒（いずれも範囲が分かれて約2.6%短縮）、sixは差なし。全ROMで終端stateは一致した。
+
+試して採らなかった変更: sprite行で背景を全画素に書いてからspriteが勝つ画素だけ上書きする合成は、上記に対して差が出なかった（`build/exp-sprite-overlay.json`）ため戻した。

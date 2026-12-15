@@ -331,9 +331,16 @@ VARIABLE SPRITE-COUNT
 : MONO-LINE { rendered -- }
  WIDTH @ 0 DO rendered I 4 * + DUP L@ MONO-RGB SWAP L! LOOP ;
 \ Serial SP producer only; RGB/palette composition remains in RENDER-LINE.
+\ DRAW-SPRITE's own first test: it exits without effects when this is false.
+: SPRITE-ROW? ( sprite line -- flag )
+ SWAP 4 * CELLS SATB + DUP 3 CELLS + @ 12 RSHIFT 3 AND
+ DUP 2 >= IF DROP 64 ELSE 1 SWAP LSHIFT 16 * THEN { sh }
+ @ 1023 AND 64 - - sh U< ;
 : LEGACY-SPRITE-LINE { line -- }
  SP-LINE MAX-W CELLS ERASE 0 SPRITE-COUNT !
- DISPLAY-FLAGS 64 AND IF 64 0 DO I line DRAW-SPRITE LOOP THEN ;
+ DISPLAY-FLAGS 64 AND IF
+  64 0 DO I line SPRITE-ROW? IF I line DRAW-SPRITE THEN LOOP
+ THEN ;
 DEFER RENDER-SPRITE-LINE
 ' LEGACY-SPRITE-LINE IS RENDER-SPRITE-LINE
 \ Composition only: sprite evaluation and pattern reads already ran.
