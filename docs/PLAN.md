@@ -15,6 +15,8 @@ LinuxのFORTH/Sigma 0.15.2フル版を初期検証環境とし、この範囲で
 
 ## 現在の状態
 
+2026-12-15更新: 実時間判定をApple M5で行うことをユーザーが決定し、代表3ROMのcore比・定常frame比≥1.0で合格（#2194・#2177）。連続音声供給も合格基準を固定して合格（#2180、[音声基準](investigations/audio-criteria.md)）。最終統合#2187に入り、検証対象を[CANDIDATE](CANDIDATE.md)に固定、全回帰成功（#2189）。Linux x86_64は実時間未達のまま記録する。
+
 2026-12-14更新: H/Vは限定参照モデルとして既定OFFを維持。対象範囲の互換性検証P13を完了し、[対応表](COMPATIBILITY.md)へ範囲を記録した。性能測定でpoll再試行・zero/black書込み削減を採用し、採用設定でも全make test、CPU_Test全16ページ、Pong cold2×RESET2（各600frame）が成功。PSG cacheは効果不明で既定OFF。全代表ROMの実時間性能は未達のためP14と初期版全体は未完了。詳細は[検証記録](VALIDATION.md)。
 
 - HuC6280、HuCardバス、VDC/VCE、PSG、タイマー/IRQ、標準パッド、CLI/ウィンドウ/音声の初期実装がある。
