@@ -237,7 +237,7 @@ VARIABLE POLL-ENTRIES VARIABLE POLL-BULKS VARIABLE POLL-ITERATIONS
 ' POLL-RESET IS RESET
 POLL-RESET-STATE
 
-\ Mid-frame RAM-flag spin inside AUTO's scalar frames: LDA zp or CMP zp, then
+\ Mid-frame RAM-flag spin inside AUTO's scalar frames: LDA/CMP zp or abs, then
 \ BNE/BEQ back to it ("wait until the IRQ handler changes a flag"). Only RAM
 \ the CPU itself writes is read, so nothing changes before the next possible
 \ IRQ; the loop is skipped up to WAIT-HORIZON once one more iteration is
@@ -256,39 +256,91 @@ VARIABLE SPIN-ENTRIES VARIABLE SPIN-BULKS VARIABLE SPIN-ITERATIONS
  ['] BLOCK-TICK DEFER@ ['] ADVANCE-CPU <> IF FALSE EXIT THEN
  P @ FT AND TRANSFER @ OR IF FALSE EXIT THEN
  PC @ 0 65536 WITHIN ;
-: SPIN-OPS? { op branch -- flag }
- op $A5 = IF OPS $A5 CELLS + @ ['] OP-A5 <> IF FALSE EXIT THEN
- ELSE op $C5 <> IF FALSE EXIT THEN
-  OPS $C5 CELLS + @ ['] OP-C5 <> IF FALSE EXIT THEN THEN
- TIMES op CELLS + @ 4 <> IF FALSE EXIT THEN
- branch $D0 = IF OPS $D0 CELLS + @ ['] OP-D0 <> IF FALSE EXIT THEN
- ELSE branch $F0 <> IF FALSE EXIT THEN
-  OPS $F0 CELLS + @ ['] OP-F0 <> IF FALSE EXIT THEN THEN
- TIMES branch CELLS + @ 2 = ;
-: SPIN-FIXED? ( -- flag )
- \ PC is the loop head and the branch back was just taken.
- PC @ { base }
- base 8191 AND 8188 > IF FALSE EXIT THEN
- base WAIT-ROM-ADDR 0= IF DROP FALSE EXIT THEN { h }
- h 3 + C@ $FC <> IF FALSE EXIT THEN
- h 2 + C@ OPCODE @ <> IF FALSE EXIT THEN
- h C@ OPCODE @ SPIN-OPS? 0= IF FALSE EXIT THEN
- MPR 1+ C@ CELLS { bank }
- READ-BANKS bank + @ RAM <> WRITE-BANKS bank + @ RAM <> OR IF FALSE EXIT THEN
+: SPIN-OP-WORD ( op -- xt iter | 0 0 )
+ CASE
+  $A5 OF ['] OP-A5 4 ENDOF $C5 OF ['] OP-C5 4 ENDOF
+  $AD OF ['] OP-AD 5 ENDOF $CD OF ['] OP-CD 5 ENDOF
+  0 0 ROT
+ ENDCASE ;
+: SPIN-OPS? { op branch -- iter|0 }
+ \ Head iter when op and branch still run the stock code and timing.
+ op SPIN-OP-WORD { xt iter } iter 0= IF 0 EXIT THEN
+ OPS op CELLS + @ xt <> IF 0 EXIT THEN
+ TIMES op CELLS + @ iter <> IF 0 EXIT THEN
+ branch $D0 = IF OPS $D0 CELLS + @ ['] OP-D0 <> IF 0 EXIT THEN
+ ELSE branch $F0 <> IF 0 EXIT THEN
+  OPS $F0 CELLS + @ ['] OP-F0 <> IF 0 EXIT THEN THEN
+ TIMES branch CELLS + @ 2 <> IF 0 EXIT THEN iter ;
+: SPIN-RAM ( logical -- host|0 ) \ plain CPU RAM only
+ DUP BANK CELLS { slot }
+ READ-BANKS slot + @ RAM <> WRITE-BANKS slot + @ RAM <> OR IF DROP 0 EXIT THEN
+ 8191 AND RAM + ;
+VARIABLE SPIN-COUNTER VARIABLE SPIN-ROOM
+: SPIN-PREFIX ( h -- prefix incs ) \ optional 16-bit counter bump before the head
+ \ INC abs / BNE +3 / INC abs+1  or  INC zp / BNE +2 / INC zp+1
+ 0 SPIN-COUNTER ! { h }
+ h C@ $EE = IF
+  h 3 + C@ $D0 <> h 4 + C@ 3 <> OR h 5 + C@ $EE <> OR IF 0 0 EXIT THEN
+  h 1+ C@ h 2 + C@ 8 LSHIFT OR { lo }
+  h 6 + C@ h 7 + C@ 8 LSHIFT OR lo 1+ 65535 AND <> IF 0 0 EXIT THEN
+  lo SPIN-RAM lo 1+ 65535 AND SPIN-RAM 0= OVER 0= OR IF DROP 0 0 EXIT THEN
+  SPIN-COUNTER ! 8 7 EXIT
+ THEN
+ h C@ $E6 = IF
+  h 2 + C@ $D0 <> h 3 + C@ 2 <> OR h 4 + C@ $E6 <> OR IF 0 0 EXIT THEN
+  h 1+ C@ { zlo } zlo 255 = h 5 + C@ zlo 1+ <> OR IF 0 0 EXIT THEN
+  zlo 8192 OR SPIN-RAM ?DUP 0= IF 0 0 EXIT THEN
+  SPIN-COUNTER ! 6 6 EXIT
+ THEN 0 0 ;
+: SPIN-INC-OPS? { prefix incs -- flag }
+ incs 0= IF TRUE EXIT THEN
+ prefix 8 = IF $EE ['] OP-EE ELSE $E6 ['] OP-E6 THEN { inc xt }
+ OPS inc CELLS + @ xt <> IF FALSE EXIT THEN
+ TIMES inc CELLS + @ incs <> IF FALSE EXIT THEN
+ OPS $D0 CELLS + @ ['] OP-D0 = TIMES $D0 CELLS + @ 2 = AND ;
+: SPIN-HI ( h prefix -- host ) \ host address of the counter's high byte
+ 8 = IF DUP 1+ C@ SWAP 2 + C@ 8 LSHIFT OR 1+ 65535 AND
+ ELSE 1+ C@ 1+ 8192 OR THEN SPIN-RAM ;
+: SPIN-FIXED? ( -- iter|0 )
+ \ PC is the loop head and the branch back was just taken. Body: optional
+ \ counter prefix, then LDA/CMP zp (2 bytes) or abs (3 bytes), then
+ \ BNE/BEQ back to PC. Sets SPIN-COUNTER (0: none) and SPIN-ROOM.
+ PC @ { start }
+ start 8191 AND 8178 > IF 0 EXIT THEN
+ start WAIT-ROM-ADDR 0= IF DROP 0 EXIT THEN { h }
+ h SPIN-PREFIX { prefix incs }
+ h prefix + { hh }
+ hh C@ 8 AND IF 3 ELSE 2 THEN { len }
+ hh len + 1+ C@ prefix len + 2 + NEGATE 255 AND <> IF 0 EXIT THEN
+ hh len + C@ OPCODE @ <> IF 0 EXIT THEN
+ hh C@ OPCODE @ SPIN-OPS? { head } head 0= IF 0 EXIT THEN
+ prefix incs SPIN-INC-OPS? 0= IF 0 EXIT THEN
+ len 2 = IF hh 1+ C@ 8192 OR ELSE hh 1+ C@ hh 2 + C@ 8 LSHIFT OR THEN
+ SPIN-RAM { flag } flag 0= IF 0 EXIT THEN
+ \ A skip never carries into the counter's high byte, so the BNE above is
+ \ always taken; the compared byte must not be one of the counter's.
+ $7FFFFFFF SPIN-ROOM !
+ SPIN-COUNTER @ IF
+  flag SPIN-COUNTER @ = IF 0 EXIT THEN
+  h prefix SPIN-HI flag = IF 0 EXIT THEN
+  255 SPIN-COUNTER @ C@ - SPIN-ROOM !
+ THEN
  \ Flags as LDA/CMP would set them (C=1 Z=2 N=128), computed without
  \ touching CPU state.
- RAM h 1+ C@ + C@ { v } A @ { acc }
- h C@ $A5 = IF
-  P @ 130 INVERT AND v 0= 2 AND OR v 128 AND OR P @ = v acc = AND EXIT
- THEN
- acc v - { d }
- P @ 131 INVERT AND d 0>= 1 AND OR d 255 AND 0= 2 AND OR d 128 AND OR P @ = ;
-: SPIN-BULK { count -- }
+ flag C@ { v } A @ { acc } acc v - { d }
+ hh C@ $20 AND IF
+  P @ 130 INVERT AND v 0= 2 AND OR v 128 AND OR P @ = v acc = AND
+ ELSE
+  P @ 131 INVERT AND d 0>= 1 AND OR d 255 AND 0= 2 AND OR d 128 AND OR P @ =
+ THEN 0= IF 0 EXIT THEN
+ incs IF incs 4 + ELSE 0 THEN head + 4 + ;
+: SPIN-BULK { count iter -- }
  FAST @ IF 3 ELSE 12 THEN { divisor }
- CYCLES @ count 8 * + DUP CYCLES ! 4 - STEP-START !
+ SPIN-COUNTER @ ?DUP IF DUP C@ count + SWAP C! THEN
+ CYCLES @ count iter * + DUP CYCLES ! 4 - STEP-START !
  divisor STEP-DIVISOR ! 0 CLOCKED-CYCLES ! 0 CPU-ACTIVE !
  1 SPIN-BULKS +! count SPIN-ITERATIONS +!
- count 8 * divisor * DEVICE-TICK ;
+ count iter * divisor * DEVICE-TICK ;
 : SPIN-HORIZON ( -- master-clocks|0 )
  \ WAIT-HORIZON, except that samples are crossed while PCM-FULL cannot run:
  \ a sample reads only PSG state, which the spinning CPU does not write.
@@ -308,14 +360,16 @@ VARIABLE SPIN-ENTRIES VARIABLE SPIN-BULKS VARIABLE SPIN-ITERATIONS
  TIMER-ON @ IF 3072 TIMER-CLOCK @ - limit MIN TO limit THEN
  limit ;
 : SPIN-TRY
+ OPCODE @ DUP $D0 <> SWAP $F0 <> AND IF EXIT THEN
+ SPIN-FIXED? { iter } iter 0= IF EXIT THEN
  SPIN-HOST? 0= IF EXIT THEN
- SPIN-FIXED? 0= IF EXIT THEN
- SPIN-HORIZON DUP IF 1- FAST @ IF 24 ELSE 96 THEN / THEN
- DUP 1 >= IF SPIN-BULK ELSE DROP THEN ;
+ SPIN-HORIZON DUP IF 1- iter FAST @ IF 3 ELSE 12 THEN * / THEN
+ SPIN-ROOM @ MIN
+ DUP 1 >= IF iter SPIN-BULK ELSE DROP THEN ;
 : SPIN-FRAME-BODY
  FRAME# @ 1+
  BEGIN DUP FRAME# @ > WHILE
-  PC @ MACHINE-STEP-BODY 2 - 65535 AND PC @ = IF
+  PC @ MACHINE-STEP-BODY PC @ - 65535 AND 2 - 10 U< IF
    DUP FRAME# @ > IF SPIN-TRY THEN \ never past the frame's end
   THEN
  REPEAT DROP ;
