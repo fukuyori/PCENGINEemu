@@ -57,3 +57,24 @@ demoは約30%短縮したが、実時間には届いていない。window/audio�
 1. **demo**: 判定の残りcost（POLL-STATIC-PRE?の約20項目の検査）と、busy中に1命令ずつscalar実行する区間。変更後coreのprofileを取り直してから決める。
 2. **six-waves**: AUDIO-TICK/GAINの経路。cacheなしgain共有は前回、測定範囲が重なり見送った。現在sixはcore 1.07で余裕が小さいため、優先度は下げる。
 3. **Pong**: 31,000命令/frameの一般的な解釈cost。1命令あたりの語の連鎖（BATCH-MACHINE-STEP-BODY→STEP-OR-IRQ→IRQ-VECTOR→STEP→FETCH→BUS@→BANK、FRAME-TAIL→FRAME-SPRITE-ACTIVE?）を短くする必要がある。実時間には約2.3倍が必要で、小さな改善の積み重ねだけで届くかは未確定。
+
+## 採用した変更: PSGの1sampleを1回のregister行参照で作る
+
+`emu/pce/psg.fs`。意味は変えていない。
+
+1. `SAMPLE`で、PCM-FULLと容量の再確認の**後**にmaster balance（BALANCE）の左右levelを1回だけ求める。以前は`PSG-GAIN-CACHE`有効時だけこうしていた。SAMPLEの途中でBALANCEは変わらない。
+2. 既定（cache無効）の経路で、channelごとのGAINを左右2回呼ぶ代わりに、同じ式 `(31−master)+(31−channel)+(31−AL)`（31で頭打ち）を同じlive表（BALANCE-LEVEL/ATTENUATION）で直接計算する。val0の短絡、`val×gain/32`、左→右の加算順は同じ。公開語GAINは残した。
+3. CHANNEL-SAMPLE相当の値を、そのchannelのregister行アドレスから求める（公開語CHANNEL-SAMPLEは残した）。
+4. `ADVANCE-WAVE`のWAVE-ON?判定を、register行アドレスからの `R4&192=128`（ch4/5はR7のnoise bit=0）に置き換えた。WAVE-ON?自体は残した。
+
+検証: 独立参照モデルとのaudio 12,746 frames、audio-tick 2,047、mixed 21条件、levels 26,944 frames、gain cache/raw表/callback変更/RESET/THROWの204 frames、CPU駆動の遷移9条件がすべて一致した。`make test`も全件成功し、smokeのPCM SHAは変更前と同じ（log: `build/psg-row-maketest.log`）。
+
+c5c5510との比較（10+60frame、交互5回、AUTO）。全ROMで終端stateは一致した。rawは `build/exp-sample-channel.json`。
+
+| ROM | c5c5510 秒（中央値・範囲） | 変更後 秒 |
+| --- | --- | --- |
+| demo | 2.016（1.971〜2.040） | 1.938（1.900〜1.962） |
+| six-waves | 0.921（0.917〜0.936） | **0.823**（0.819〜0.827） |
+| freemPong | 2.222（2.211〜2.254） | 2.199（2.188〜2.217） |
+
+途中段階の結果は `build/exp-sample-gain.json`（2だけ）、`build/exp-sample-wave.json`（2と4）。sixは範囲が分かれて約11%短縮した。demoは約4%、Pongは約1%で、範囲が一部重なる。

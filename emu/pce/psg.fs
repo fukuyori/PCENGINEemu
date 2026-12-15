@@ -40,7 +40,11 @@ CREATE BALANCE-LEVEL 0 , 3 , 5 , 7 , 9 , 11 , 13 , 15 , 16 , 19 , 21 , 23 , 25 ,
  ch 4 PSG@ DUP 128 AND 0<> SWAP 64 AND 0= AND
  ch 4 >= IF ch 7 PSG@ 128 AND 0= AND THEN ;
 : ADVANCE-WAVE { ch clocks -- }
- ch WAVE-ON? 0= IF EXIT THEN
+ \ WAVE-ON? from one register-row address: needs ON(128) and not DDA(64),
+ \ and for channels 4/5 noise(128 of reg 7) off.
+ ch 8 * CELLS PSG-REGS + { regs }
+ regs 4 CELLS + @ 192 AND 128 <> IF EXIT THEN
+ ch 4 >= IF regs 7 CELLS + @ 128 AND IF EXIT THEN THEN
  ch WTIMER CH-FIELD { timer } timer @ { remaining }
  clocks remaining < IF remaining clocks - timer ! EXIT THEN
  clocks remaining - { extra } ch PERIOD { period }
@@ -134,18 +138,27 @@ CREATE PSG-GAIN-KEYS 6 5 * CELLS ALLOT
  PCM-SIZE @ PCM-CAPACITY 4 - > IF PCM-FULL THEN
  PCM-SIZE @ PCM-CAPACITY 4 - > IF -4706 THROW THEN
  0 { left } 0 { right }
- PSG-GAIN-CACHE @ IF
-  BALANCE @ DUP 4 RSHIFT 15 AND CELLS BALANCE-LEVEL + @
-  SWAP 15 AND CELLS BALANCE-LEVEL + @
- ELSE 0 0 THEN { master-left master-right }
- 6 0 DO I CHANNEL-SAMPLE { val }
+ BALANCE @ DUP 4 RSHIFT 15 AND CELLS BALANCE-LEVEL + @
+ SWAP 15 AND CELLS BALANCE-LEVEL + @ { master-left master-right }
+ 6 0 DO
+  \ CHANNEL-SAMPLE and both GAINs from one register-row address.
+  I 8 * CELLS PSG-REGS + { regs } regs 4 CELLS + @ { control }
+  control 128 AND IF
+   I 4 >= regs 7 CELLS + @ 128 AND 0<> AND IF I NOUT CH-FIELD @ ELSE
+    control 64 AND IF regs 6 CELLS + @ ELSE I WAVE@ THEN
+   THEN 16 -
+  ELSE 0 THEN { val }
   val IF
    PSG-GAIN-CACHE @ IF
     I master-left master-right PSG-CACHED-GAINS { lg rg }
     val lg * 32 / left + TO left val rg * 32 / right + TO right
    ELSE
-   val I 1 GAIN * 32 / left + TO left
-   val I 0 GAIN * 32 / right + TO right
+   \ GAIN for both sides with the live tables: (31-master)+(31-channel)+(31-AL).
+   control 31 AND { volume } regs 5 CELLS + @ { cb }
+   93 master-left - cb 4 RSHIFT 15 AND CELLS BALANCE-LEVEL + @ - volume - 31 MIN
+   CELLS ATTENUATION + @ val * 32 / left + TO left
+   93 master-right - cb 15 AND CELLS BALANCE-LEVEL + @ - volume - 31 MIN
+   CELLS ATTENUATION + @ val * 32 / right + TO right
    THEN
   THEN
  LOOP left S16, right S16, 1 SAMPLE-COUNT +! ;
