@@ -9,7 +9,7 @@
 | commit | `a863c1970414de00e3950fff07c8800bb7bbbbcd` |
 | `emu/` tree | `0515c9db4ae988c3da829612647bc1a207e1638a` |
 | `tools/` tree | `428118d89eca7b9dc607b9151b1a8f68a661c6a9` |
-| `tests/` tree | `c1681d17187ac46d788cb055e72ccfb3f73cb048` |
+| `tests/` tree | `fbbe95743e80ea3706ad61551528d8e17d70ebdb`（f0883d0でauto-reprobeテストを修正。emu・toolsは不変） |
 | `Makefile` blob | `6c867e98b5de6c7e2616063cb16dc1111cee4be1` |
 
 `emu/`・`tools/`・`tests/`・`Makefile`は2e8265c（起動時音切れ対策）以降変更なし。M5の音声計測（2e8265c・e98499e・9c13f6c）と同じコードである。#2189以降の文書だけのcommitは対象を変えない（上のtree値で確認する）。

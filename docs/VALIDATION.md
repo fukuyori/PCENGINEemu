@@ -12,6 +12,8 @@
 
 続く隔離比較では色付き非表示行のcopy fillだけを採用した。採用後も全make、CPU_Test全16画像、Pong cold2×RESET2/既存全capture一致が成功。CPU NZ/IRQ・背景展開table・cacheなしgainの他候補は本体へ適用していない。[比較と採用後回帰](investigations/forth-optimization-next.md)を参照。
 
+2026-12-15、最終回帰（#2189、[検証対象](CANDIDATE.md)のcode a863c19／tests f0883d0）: 全`make test`成功（主試験2,436,769 checks、host audio 956、wait guard 123、poll guard 15,484、spin loop 1,203、render 15,403、overlay 296,589、統合106件などで失敗0）。任意試験も成功：音声エラー88、入力・close 39、PSG遷移9、sprite fetch ROM 7観測、待機ループ166比較、CPU_Test（compat）、freem Pong cold2×RESET2（各600frame、再現一致）、外部CPU 627,508 cases失敗0（2500件/opcode上限、12,492件のブロック転送除外は従来どおり）、AUTO再probe（POLL ON/OFFとも固定scalarと全frame一致）。AUTO再probeテストは1874131以降、観測条件だけが失敗していたためf0883d0で修正した（[auto-reprobe.md](investigations/auto-reprobe.md)）。
+
 ## 自前のテスト
 
 `make test`:
