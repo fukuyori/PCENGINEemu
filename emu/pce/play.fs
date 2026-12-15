@@ -53,6 +53,41 @@ CREATE WAV-HEADER 44 ALLOT CREATE ROW-BYTES MAX-W 3 * ALLOT
   WIDTH @ SCALE @ * HEIGHT @ SCALE @ * WINDOW-SIZE THEN
  FRAME-RGB WIDTH @ HEIGHT @ MAX-W 4 * 0 0 -1 GFX-RGB SHOW ;
 : HELD ( key -- flag ) DUP KEY-HELD? SWAP DUP 97 123 WITHIN IF 32 - KEY-HELD? OR ELSE DROP THEN ;
+\ Gamepads. BUTTONS bits: I 1, II 2, SELECT 4, RUN 8, up 16, right 32, down 64, left 128.
+16384 CONSTANT STICK-DEAD-ZONE
+: PAD-DIRECTIONS { hat x y -- mask }
+ \ Hat mask: up 1, right 2, down 4, left 8. Stick Y is positive downward.
+ hat 1 AND y STICK-DEAD-ZONE NEGATE < OR IF 16 ELSE 0 THEN
+ hat 2 AND x STICK-DEAD-ZONE > OR IF 32 OR THEN
+ hat 4 AND y STICK-DEAD-ZONE > OR IF 64 OR THEN
+ hat 8 AND x STICK-DEAD-ZONE NEGATE < OR IF 128 OR THEN ;
+: MAPPED-PAD-BITS { b -- mask }
+ \ SDL standard layout: east -> I, south -> II, back -> SELECT, start -> RUN,
+ \ dpad up/down/left/right (bits 11..14) -> directions.
+ b 2 AND IF 1 ELSE 0 THEN
+ b 1 AND IF 2 OR THEN
+ b 16 AND IF 4 OR THEN
+ b 64 AND IF 8 OR THEN
+ b 2048 AND IF 16 OR THEN
+ b 4096 AND IF 64 OR THEN
+ b 8192 AND IF 128 OR THEN
+ b 16384 AND IF 32 OR THEN ;
+: RAW-PAD-BITS { b -- mask }
+ \ Unmapped devices: raw buttons 0 -> I, 1 -> II, 8 -> SELECT, 9 -> RUN.
+ b 1 AND IF 1 ELSE 0 THEN
+ b 2 AND IF 2 OR THEN
+ b 256 AND IF 4 OR THEN
+ b 512 AND IF 8 OR THEN ;
+: PAD-BITS { pad -- mask }
+ pad GAMEPAD? 0= IF 0 EXIT THEN
+ pad GAMEPAD-BUTTONS pad GAMEPAD-MAPPED? IF MAPPED-PAD-BITS ELSE RAW-PAD-BITS THEN
+ pad GAMEPAD-HATS IF 0 pad GAMEPAD-HAT ELSE 0 THEN
+ pad GAMEPAD-AXES 2 >= IF 0 pad GAMEPAD-AXIS 1 pad GAMEPAD-AXIS ELSE 0 0 THEN
+ PAD-DIRECTIONS OR ;
+: GAMEPAD-INPUT ( -- mask )
+ \ All connected pads act as pad 1; no device or no backend gives 0.
+ GAMEPAD-POLL 0 > 0= IF 0 EXIT THEN
+ 0 8 0 DO I PAD-BITS OR LOOP ;
 : HOST-INPUT
  0 BUTTONS !
  WINDOW-CLOSES DUP HOST-CLOSE-SEEN @ > SWAP HOST-CLOSE-SEEN ! IF -1 STOPPED ! EXIT THEN
@@ -60,7 +95,7 @@ CREATE WAV-HEADER 44 ALLOT CREATE ROW-BYTES MAX-W 3 * ALLOT
  [CHAR] x HELD 1 AND [CHAR] z HELD 2 AND OR
  9 KEY-HELD? 4 AND OR 13 KEY-HELD? 8 AND OR
  K-UP KEY-HELD? 16 AND OR K-RIGHT KEY-HELD? 32 AND OR
- K-DOWN KEY-HELD? 64 AND OR K-LEFT KEY-HELD? 128 AND OR BUTTONS !
+ K-DOWN KEY-HELD? 64 AND OR K-LEFT KEY-HELD? 128 AND OR GAMEPAD-INPUT OR BUTTONS !
  27 KEY-HELD? INKEY 27 = OR IF -1 STOPPED ! THEN ;
 : SEND-SOUND
  WAV-FD @ IF PCM-DATA PCM-SIZE @ WAV-FD @ WRITE-FILE THROW PCM-SIZE @ WAV-BYTES +! THEN
@@ -147,7 +182,8 @@ VARIABLE ZIP-HANDLE VARIABLE ZIP-BUFFER
  ." --scale N     window scale 1..6 (default: 2)" CR
  ." --ppm FILE    save the last screen as binary PPM" CR
  ." --wav FILE    record 48 kHz stereo PCM WAV" CR
- ." Arrows: directions; X: I; Z: II; Tab: SELECT; Enter: RUN; Esc: quit." CR ;
+ ." Arrows: directions; X: I; Z: II; Tab: SELECT; Enter: RUN; Esc: quit." CR
+ ." Gamepad: d-pad/left stick; right button: I; bottom button: II; Back: SELECT; Start: RUN." CR ;
 : TAKE-NAME { addr len dest -- } len 1 1024 WITHIN 0= IF -4703 THROW THEN addr dest len MOVE ;
 : ARG-NUMBER
  NEXT-ARG DUP 0= IF 2DROP -4703 THROW THEN { addr len } 0 { n }
