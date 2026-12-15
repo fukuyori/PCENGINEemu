@@ -56,3 +56,7 @@ M5で起動直後に1〜13回のunderrunがあった。原因は2つ。
 | 2e8265c | 音声を開く前にウィンドウを1回表示 | demo・stun_pong・KEX全9 run 0 |
 
 2e8265cでは起動区間を含めても全run PASS（最小queue 3835 frame以上、ずれ±23 ms以内）。定常の遅延は変わらない（final lag 16〜44 ms）。
+
+## 10分連続再生（#2183、波形ROM）
+
+M5、HEAD e98499e、`build/audio-wave.pce`（six-waves）、36000 frame×1。599.5秒、60.05 fps、underrun 0、wait 52834回、final lag 45.1 ms。既定判定（定常598.5秒）PASS：最小queue 7233、ずれ6.3 ms。起動区間を含めてもPASS（ずれ25.6 ms）。APIエラー・timeoutなし。
