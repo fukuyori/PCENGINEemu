@@ -19,22 +19,26 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--source',type=Path,default=ROOT/'build/poll-performance-source')
+    p.add_argument('--revision',default=REVISION,help='commit whose emu/pce must match --source; with --from-git, copied from git')
+    p.add_argument('--from-git',action='store_true',help='take emu/pce bytes from --revision instead of --source')
+    p.add_argument('--poll-engine',type=int,choices=(0,1),default=1,help='POLL-ENGINE value (0 is the source default/adopted, 1 is the recorded OFF baseline)')
     p.add_argument('--pong',type=Path,default=ROOT/'build/homebrew-research/freem_pong/bin/freempong.pce')
     p.add_argument('--sigma',default='sigma')
     p.add_argument('--output',type=Path,default=ROOT/'build/steady-components')
     p.add_argument('--frames',type=int,default=60)
     p.add_argument('--runs',type=int,default=3)
     p.add_argument('--warmup',type=int,default=10)
+    p.add_argument('--profile-frames',type=int,default=1,help='frames counted after warmup in the profile delta')
     p.add_argument('--profile-only',action='store_true')
     p.add_argument('--timing-only',action='store_true')
     args=p.parse_args()
     if min(args.frames,args.runs)<1 or args.warmup<0: p.error('invalid counts')
     out=args.output.resolve(); out.mkdir(parents=True,exist_ok=True)
     source=out/'source'; core=args.source.resolve()/'emu/pce'
-    originals={x.name:x.read_bytes() for x in core.glob('*.fs')}
-    names=subprocess.check_output(['git','ls-tree','-r','--name-only',REVISION,'emu/pce'],cwd=ROOT,text=True).splitlines()
-    expected={Path(n).name:subprocess.check_output(['git','show',REVISION+':'+n],cwd=ROOT) for n in names}
-    if originals!=expected: raise AssertionError('fixed source is not '+REVISION)
+    names=subprocess.check_output(['git','ls-tree','-r','--name-only',args.revision,'emu/pce'],cwd=ROOT,text=True).splitlines()
+    expected={Path(n).name:subprocess.check_output(['git','show',args.revision+':'+n],cwd=ROOT) for n in names}
+    originals=expected if args.from_git else {x.name:x.read_bytes() for x in core.glob('*.fs')}
+    if originals!=expected: raise AssertionError('fixed source is not '+args.revision)
     for name,data in originals.items():
         target=source/'emu/pce'/name; target.parent.mkdir(parents=True,exist_ok=True)
         if target.exists() and target.read_bytes()!=data: raise AssertionError('output source changed')
@@ -45,17 +49,18 @@ def main():
     sigma=Path(shutil.which(args.sigma) or args.sigma).resolve()
     path=out/'report.json'
     report=json.loads(path.read_text()) if path.exists() else {
-        'source_root':str(args.source.resolve()),'source_revision':REVISION,
+        'source_root':'git:'+args.revision if args.from_git else str(args.source.resolve()),'source_revision':args.revision,
         'source_sha256':{name:sha(data) for name,data in originals.items()},
         'sigma_path':str(sigma),'sigma_sha256':sha(sigma.read_bytes()),'platform':platform.platform(),
         'frames':args.frames,'runs':args.runs,'warmup':args.warmup,
-        'runtime_modes':{'FRAME-ENGINE':0,'WAIT-ENGINE':0,'POLL-ENGINE':1,'RENDER-FAST':1,'ST-ENABLED':0},
+        'runtime_modes':{'FRAME-ENGINE':0,'WAIT-ENGINE':0,'POLL-ENGINE':args.poll_engine,'RENDER-FAST':1,'ST-ENABLED':0},
         'timing_scope':'normal inline-enabled headless core; each diagnostic variant warms up with itself; no window/host audio',
-        'profile_scope':'separate --profile, inline disabled; warmup+1 minus warmup-only operation/call deltas, not timing',
+        'profile_frames':args.profile_frames,
+        'profile_scope':'separate --profile, inline disabled; warmup+profile_frames minus warmup-only operation/call deltas, not timing',
         'workloads':{}}
     def script(variant,rom,frames):
         text=bench.script(variant,rom,frames)
-        text=text.replace("RESET ' DRAIN IS PCM-FULL", "RESET ' DRAIN IS PCM-FULL 0 FRAME-ENGINE ! 0 WAIT-ENGINE ! 1 POLL-ENGINE ! 1 RENDER-FAST ! 0 ST-ENABLED !",1)
+        text=text.replace("RESET ' DRAIN IS PCM-FULL", f"RESET ' DRAIN IS PCM-FULL 0 FRAME-ENGINE ! 0 WAIT-ENGINE ! {args.poll_engine} POLL-ENGINE ! 1 RENDER-FAST ! 0 ST-ENABLED !",1)
         text=text.replace(': MEASURE\n',f': WARM {args.warmup} 0 ?DO RUN-FRAME DRAIN LOOP ; WARM\n: MEASURE\n',1)
         return text.replace(f' {frames} 0 DO RUN-FRAME DRAIN LOOP',f' {frames} 0 ?DO RUN-FRAME DRAIN LOOP',1)
     def invoke(folder,label,text,profile=False):
@@ -95,8 +100,8 @@ def main():
                 path.write_text(json.dumps(report,indent=2)+'\n')
         if not args.timing_only:
             base,before=invoke(folder,'profile-warmup',script('full',rom,0),True)
-            end,after=invoke(folder,'profile-one-more',script('full',rom,1),True)
-            control,_=invoke(folder,'profile-state-control',script('full',rom,1))
+            end,after=invoke(folder,'profile-one-more',script('full',rom,args.profile_frames),True)
+            control,_=invoke(folder,'profile-state-control',script('full',rom,args.profile_frames))
             if end[1:]!=control[1:]:raise AssertionError('profile changed emulated end state')
             delta=[]
             for word in set(before)|set(after):

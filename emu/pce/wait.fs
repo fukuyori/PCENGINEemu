@@ -20,6 +20,18 @@ VARIABLE WAIT-ACTIVE VARIABLE WAIT-SESSION
  offset 8191 AND IF 0 FALSE EXIT THEN
  offset ROM-SIZE @ 8192 - > IF 0 FALSE EXIT THEN
  page logical 8191 AND + C@ TRUE ;
+: WAIT-ROM-ADDR { addr -- host-addr flag }
+ \ Same acceptance as WAIT-ROM-BYTE, returning the host byte address.
+ WAIT-ROM-SIZE? 0= IF 0 FALSE EXIT THEN
+ addr 65535 AND { logical }
+ logical 13 RSHIFT MPR + C@ { bank }
+ WRITE-BANKS bank CELLS + @ IF 0 FALSE EXIT THEN
+ READ-BANKS bank CELLS + @ { page }
+ page ROM < IF 0 FALSE EXIT THEN
+ page ROM - { offset }
+ offset 8191 AND IF 0 FALSE EXIT THEN
+ offset ROM-SIZE @ 8192 - > IF 0 FALSE EXIT THEN
+ page logical 8191 AND + TRUE ;
 : WAIT-BRA-CODE? { addr -- flag }
  addr 65535 AND TO addr
  addr WAIT-ROM-BYTE 0= IF DROP FALSE EXIT THEN
@@ -121,12 +133,23 @@ VARIABLE POLL-RETRY 1 POLL-RETRY !
  base 2 + WAIT-ROM-BYTE 0= IF DROP 0 FALSE EXIT THEN
  8 LSHIFT low OR POLL-STATUS-ADDRESS? 0= IF 0 FALSE EXIT THEN
  base 4 + WAIT-ROM-BYTE ;
+: POLL-CODE-AT? { base -- mask flag }
+ \ POLL-CODE? result; one translation when all seven bytes share a page.
+ base 65535 AND TO base
+ base 8191 AND 8185 > IF base POLL-CODE? EXIT THEN
+ base WAIT-ROM-ADDR 0= IF DROP 0 FALSE EXIT THEN { h }
+ h C@ $AD <> IF 0 FALSE EXIT THEN
+ h 3 + C@ $29 <> IF 0 FALSE EXIT THEN
+ h 5 + C@ $F0 <> IF 0 FALSE EXIT THEN
+ h 6 + C@ $F9 <> IF 0 FALSE EXIT THEN
+ h 2 + C@ 8 LSHIFT h 1+ C@ OR POLL-STATUS-ADDRESS? 0= IF 0 FALSE EXIT THEN
+ h 4 + C@ TRUE ;
 : POLL-LOCATE ( -- base offset mask flag )
  PC @ POLL-CODE? IF PC @ 0 ROT TRUE EXIT THEN DROP
  PC @ 3 - 65535 AND DUP POLL-CODE? IF SWAP 3 ROT TRUE EXIT THEN 2DROP
  PC @ 5 - 65535 AND DUP POLL-CODE? IF SWAP 5 ROT TRUE EXIT THEN 2DROP
  0 0 0 FALSE ;
-: POLL-STATIC? ( -- flag )
+: POLL-STATIC-PRE? ( -- flag )
  FRAME-SPRITE-ACTIVE? IF FALSE EXIT THEN
  POLL-ENGINE @ DUP 0= SWAP 2 = OR 0= IF FALSE EXIT THEN
  WAIT-ENGINE @ DUP 0= SWAP 2 = OR 0= IF FALSE EXIT THEN
@@ -147,7 +170,9 @@ VARIABLE POLL-RETRY 1 POLL-RETRY !
  TIMES $AD CELLS + @ 5 <> IF FALSE EXIT THEN
  TIMES $29 CELLS + @ 2 <> IF FALSE EXIT THEN
  TIMES $F0 CELLS + @ 2 <> IF FALSE EXIT THEN
- POLL-LOCATE >R DROP 2DROP R> ;
+ TRUE ;
+: POLL-STATIC? ( -- flag )
+ POLL-STATIC-PRE? IF POLL-LOCATE >R DROP 2DROP R> ELSE FALSE THEN ;
 : POLL-QUIET? ( -- flag ) VSTATUS @ VIRQ @ OR CPU-VRAM-BUSY OR 0= ;
 : POLL-GUARD? ( -- flag )
  POLL-STATIC? IF POLL-QUIET? ELSE FALSE THEN ;
@@ -167,13 +192,23 @@ VARIABLE POLL-ENTRIES VARIABLE POLL-BULKS VARIABLE POLL-ITERATIONS
  0 A ! P @ FN FZ OR INVERT AND FZ OR P ! $F0 OPCODE !
  1 POLL-BULKS +! count POLL-ITERATIONS +!
  count 12 * divisor * DEVICE-TICK ;
+: POLL-RETRY-OFFSET { base -- offset flag }
+ \ Equivalent to POLL-STATIC? plus POLL-LOCATE returning base: only
+ \ PC=base+0/3/5 can locate base, and a valid code at base excludes the
+ \ earlier PC/PC-3 probes ($29/$F0 are not $AD; base+2 would need $29 at base+5).
+ POLL-STATIC-PRE? 0= IF 0 FALSE EXIT THEN
+ PC @ base - 65535 AND { offset }
+ offset 0= offset 3 = OR offset 5 = OR 0= IF 0 FALSE EXIT THEN
+ offset base POLL-CODE-AT? NIP ;
+: POLL-SESSION-OFFSET { base -- offset flag }
+ POLL-RETRY @ IF base POLL-RETRY-OFFSET EXIT THEN
+ POLL-GUARD? 0= IF 0 FALSE EXIT THEN
+ POLL-LOCATE 2DROP SWAP base = ;
 : POLL-FRAME-BODY
  POLL-LOCATE DROP 2DROP { base }
  FRAME# @ 1+
  BEGIN DUP FRAME# @ > WHILE
-  POLL-SESSION-GUARD? 0= IF FRAME-SCALAR-UNTIL EXIT THEN
-  POLL-LOCATE DROP DROP { candidate offset }
-  candidate base <> IF FRAME-SCALAR-UNTIL EXIT THEN
+  base POLL-SESSION-OFFSET 0= IF DROP FRAME-SCALAR-UNTIL EXIT THEN { offset }
   offset POLL-QUIET? 0= OR IF
    \ At AND/BEQ prefixes the scalar instruction owns flags and ACK history.
    MACHINE-STEP-BODY
