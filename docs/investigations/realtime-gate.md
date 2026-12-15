@@ -32,6 +32,8 @@ emulated時間はdemo/six-wavesが9.990935秒、Pongが10.029068秒。host loop�
 python3 tools/realtime_gate.py
 # 合格を要求する場合は、今回は意図どおりexit 1となる
 python3 tools/realtime_gate.py --require-pass
+# 2026-12-15以降の既定はprocess比を合否から外し、定常区間比を必須とする。旧基準:
+python3 tools/realtime_gate.py --include-process
 ```
 
 集約toolはsource/ROM hash、600frames×3run、全model state、実audio device、API error、原本frame/sample数を照合する。比だけを違うROMやsourceから混ぜて合格にしない。
@@ -75,3 +77,7 @@ core fpsは21.084/64.071/26.031。sixは生成能力と通常paced loopで実時
 PCM empty episodesはdemo/Pongが各599、sixが1/5/6。API成功やこのcounterだけで定常供給・聴感を合格にしない。probeと原本controlを引き算して純起動時間とは呼ばない。source/Sigma/tool SHA・全3回の生値・初期/定常区間は[集約JSON](realtime-gate-71c73d6.json)へ保存。rawは `build/solid-adopted-600-core.json` と `build/solid-adopted-gate/`。
 
 CPU処理能力が引き続き不足するdemo/Pongは追加改善が必要。速度判定に起動/終了込みのprocess比も必須とするかは[基準の確認案](realtime-criteria-proposal.md)を用意し、ユーザー判断前に合格条件を緩めない。
+
+## 判定基準の変更（2026-12-15）
+
+ユーザー承認により[確認案](realtime-criteria-proposal.md)を適用した。合否はcore・window+audio loop・frame11〜600定常区間の比（各3run中央値）がすべて1.0以上。起動/終了込み原本process比は記録のみ。71c73d6のrawを再集約するとsix-waves PASS（1.0669/1.000014/1.0012、process 0.9819は記録）、demo FAIL、Pong FAILで、総合gate #2194は未完了のまま。

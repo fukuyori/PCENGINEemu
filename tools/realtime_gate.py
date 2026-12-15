@@ -32,6 +32,8 @@ def main():
     p.add_argument('--require-pass', action='store_true')
     p.add_argument('--variant',choices=('before','after'),default='before')
     p.add_argument('--steady-start-frame',type=int,default=10)
+    p.add_argument('--include-process',action='store_true',
+                   help='legacy gate: also require original process ratio (startup/exit included) >= 1')
     args = p.parse_args()
     if not 1<=args.steady_start_frame<600:p.error('steady start frame must be 1..599')
     core = json.loads(args.core.read_text())
@@ -43,7 +45,10 @@ def main():
     if args.variant=='after' and (core['candidate_poll_mode']!='default' or
             any(v!='default' for v in core.get('prototype_options',{}).get('after',{}).values())):
         raise AssertionError('after playback comparison requires source defaults, without runtime overrides')
-    report = {'core_report': str(args.core), 'core_variant':args.variant, 'criteria': 'all three ROMs: emulated master seconds / median wall seconds >= 1 for core, window/audio loop and original process including startup',
+    report = {'core_report': str(args.core), 'core_variant':args.variant, 'criteria': ('all three ROMs: emulated master seconds / median wall seconds >= 1 for core, window/audio loop'
+                           +(' and original process including startup' if args.include_process else
+                             ', and median steady-frame loop interval; original process including startup/exit is recorded, not gated')),
+              'gated_measurements':['core','window_audio_loop']+(['original_process'] if args.include_process else ['steady_frames']),
               'limits': 'private Xvfb; PCM API/device observations, not physical display/audio validation; loop probe adds instrumentation overhead',
               'steady_start_frame':args.steady_start_frame,
               'aggregation_tool_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -72,14 +77,21 @@ def main():
                  'original_process': [c['process_wall_seconds'] for c in controls]}
         measures = {k: {'seconds': v, 'median_seconds': statistics.median(v),
                          'realtime_ratio': emulated/statistics.median(v)} for k, v in times.items()}
-        passed = all(m['realtime_ratio'] >= 1 for m in measures.values())
+        intervals=[loop_intervals(r,args.steady_start_frame) for r in runs]
+        steady=statistics.median(i['steady_frames']['realtime_ratio'] for i in intervals)
+        gated={k:measures[k]['realtime_ratio'] for k in ('core','window_audio_loop')}
+        if args.include_process: gated['original_process']=measures['original_process']['realtime_ratio']
+        else: gated['steady_frames']=steady
+        passed = all(v >= 1 for v in gated.values())
         report['roms'][name] = {'emulated_seconds': emulated, 'measurements': measures,
-                               'loop_intervals':[loop_intervals(r,args.steady_start_frame) for r in runs],
+                               'loop_intervals':intervals,'steady_frames_median_ratio':steady,
+                               'gated_ratios':gated,
                                'state': ref['state'], 'rom_sha256': ref['rom_sha256'],
                                'underrun_episodes': [r['summary']['underrun_episodes'] for r in runs],
                                'passed': passed}
         print(name, 'PASS' if passed else 'FAIL',
-              ' '.join(f'{k}={v["realtime_ratio"]:.4f}' for k,v in measures.items()))
+              ' '.join(f'{k}={v["realtime_ratio"]:.4f}' for k,v in measures.items()),
+              f'steady_frames={steady:.4f}')
     report['passed'] = all(r['passed'] for r in report['roms'].values())
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2)+'\n')
