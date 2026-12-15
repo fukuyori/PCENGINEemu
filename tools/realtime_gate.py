@@ -49,7 +49,8 @@ def main():
                            +(' and original process including startup' if args.include_process else
                              ', and median steady-frame loop interval; original process including startup/exit is recorded, not gated')),
               'gated_measurements':['core','window_audio_loop']+(['original_process'] if args.include_process else ['steady_frames']),
-              'limits': 'private Xvfb; PCM API/device observations, not physical display/audio validation; loop probe adds instrumentation overhead',
+              'limits': 'PCM API/device observations, not physical display/audio validation; loop probe adds instrumentation overhead',
+              'platforms': {},
               'steady_start_frame':args.steady_start_frame,
               'aggregation_tool_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'roms': {}}
@@ -60,6 +61,7 @@ def main():
         if hashes != core['source_sha256'][args.variant] or data['rom_sha256'] != ref['rom_sha256']:
             raise AssertionError(name+': different core or ROM')
         runs = data['runs']; controls = data['controls']
+        report['platforms'][name] = {'platform': data.get('platform'), 'display': data.get('display'), 'core_platform': core.get('platform')}
         if len(runs) != 3 or len(controls) != 3 or data['frames_per_run'] != 600:
             raise AssertionError(name+': expected three loop and three original control runs')
         for r in runs:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional private-Xvfb playback timing/PCM probe, using frozen source copies."""
+"""Optional playback timing/PCM probe, using frozen source copies (private Xvfb, or the native display)."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -152,12 +152,14 @@ def main():
     parser.add_argument('--mode', choices=('audio', 'mute'), action='append', help='repeatable; default both')
     parser.add_argument('--control-runs', type=int, default=1)
     parser.add_argument('--output', type=Path, default=ROOT / 'build/playback-probe')
+    parser.add_argument('--native-display', action='store_true',
+                        help='open the real window on the current display (e.g. macOS) instead of private Xvfb')
     parser.add_argument('--inside-xvfb', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     if not 1 <= args.frames <= 10000 or not 1 <= args.runs <= 20 or not 1 <= args.control_runs <= 20:
         parser.error('frames must be 1..10000, runs 1..20')
     args.source = args.source.resolve(); args.output = args.output.resolve()
-    if not args.inside_xvfb:
+    if not args.inside_xvfb and not args.native_display:
         if not shutil.which('xvfb-run'):
             parser.error('this optional tool requires xvfb-run')
         result = subprocess.run(['xvfb-run', '-a', sys.executable, str(Path(__file__).resolve()),
@@ -191,7 +193,8 @@ def main():
               'instrumented_sha256': sha(script.read_bytes()), 'rom_sha256': sha(rom.read_bytes()),
               'probe_tool_sha256': sha(Path(__file__).read_bytes()),
               'rom_name': args.rom.name if args.rom else 'generated-demo',
-              'display': os.environ.get('DISPLAY'), 'method': 'private Xvfb; original PCM API; frozen source; no timing/rate/frame logic changes',
+              'display': 'native' if args.native_display else os.environ.get('DISPLAY'),
+              'method': ('native display' if args.native_display else 'private Xvfb')+'; original PCM API; frozen source; no timing/rate/frame logic changes',
               'limits': 'PCM queue and empty-episode counts are engine observations, not physical device or audible latency; instrumentation adds overhead',
               'runs': [], 'controls': []}
     reference = None
