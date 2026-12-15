@@ -60,3 +60,29 @@ M5で起動直後に1〜13回のunderrunがあった。原因は2つ。
 ## 10分連続再生（#2183、波形ROM）
 
 M5、HEAD e98499e、`build/audio-wave.pce`（six-waves）、36000 frame×1。599.5秒、60.05 fps、underrun 0、wait 52834回、final lag 45.1 ms。既定判定（定常598.5秒）PASS：最小queue 7233、ずれ6.3 ms。起動区間を含めてもPASS（ずれ25.6 ms）。APIエラー・timeoutなし。
+
+## DDA・noise・LFOの連続再生（#2184）
+
+M5、HEAD 9c13f6c、`make audio-demo`で生成した各ROMを12000 frame（約200秒）×1。合計約10分。
+
+| ROM | 秒 | fps | underrun | 最小queue | ずれ（既定 / 起動含む） | final lag |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| audio-dda | 199.9 | 60.04 | 0 | 7233 | 3.9 / 34.8 ms | 44.7 ms |
+| audio-noise | 199.8 | 60.05 | 0 | 7233 | 5.0 / 17.4 ms | 22.6 ms |
+| audio-lfo | 199.8 | 60.05 | 0 | 7233 | 13.0 / 20.6 ms | 28.9 ms |
+
+全run PASS、APIエラー・timeoutなし。混在modeの長時間計測は行っていない（KEX・stun_pongは30秒・10秒でPASS）。物理出力の途切れは観測対象外。
+
+## PC上の聴感確認（#2185）
+
+2026-12-15、ユーザーがM5（macOS、内蔵出力）で確認。PC-ENGINE本体との比較は行わない（ユーザー決定）。
+
+| ROM | 結果 | 扱い |
+| --- | --- | --- |
+| demo・six-waves | 問題なし | |
+| fumobinning | 動き・音とも問題なし | |
+| After Burner II（En） | 約49秒プレイで停止なし。音が少し割れる | M5でも実時間比0.82のため供給不足。性能課題として残す |
+| freem pong | 無音 | 原本の効果音処理が`RTS`のみ（[homebrew.md](homebrew.md)）。不具合ではない |
+| KEX | 動きは良いが音が時々止まる | 同条件のM5計測（30秒・10秒×3）で起動後のunderrun 0。生成PCMに曲の休符と見られる無音区間が多い。休符か音源再現の差かは未確定 |
+
+聴感確認はcc906a1より前（起動時の音切れ対策前）に行った。
