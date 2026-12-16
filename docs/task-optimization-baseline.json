@@ -15,7 +15,7 @@
     "proposed_rom": "After Burner II (Japan) (En)",
     "objective": "実時間到達",
     "required_core_speedup": "max(1.10,1/r)、rは同一固定版で測定",
-    "status": "環境・ROM・目的は確定。現行版の基準速度rは次工程で測定",
+    "status": "Windows基準測定済み。PSG分離は目標へ届く根拠不足で見送り",
     "prior_ratio": 0.82,
     "prior_ratio_role": "旧M5記録。Windowsの見込み・必要速度比には使わない",
     "selected_platform": "Windows",
@@ -111,6 +111,14 @@
     "python": "3.11.9",
     "input": "押下なし",
     "core_mode": "source既定AUTO",
-    "pending_baseline": true
+    "pending_baseline": false
+  },
+  "baseline_result": {
+    "report": "docs/measurements/task-optimization-windows-afterburner.json",
+    "full_realtime_ratio": 0.5713212756174448,
+    "required_speedup": 1.7503286551323836,
+    "no_audio_diagnostic_ratio": 0.6254745170410313,
+    "psg_decision": "実装へ進まない。除外差を厳密な上限とはしないが、目標達成の根拠を得られなかった",
+    "measured_interval": "warmup120後の120frame、押下なし、各3回"
   }
 }

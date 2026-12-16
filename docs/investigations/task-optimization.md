@@ -6,7 +6,7 @@
 
 主対象は **WindowsのAfter Burner II、目的は実時間到達**。対象ROM・目的を選択した後、レモンがM5を使用せずWindowsで進めることを指定した。M5の実行手段・使用Sigmaの確認待ちは解消し、今回の測定条件から外した。
 
-#2867は08:18 JST開始、08:23 JSTに終了予定を08:40 JSTへ更新した。今回の作業は対象と基準の固定までで、ここに記載した時点では性能測定・PSG実装は未実施。タスクの完了操作と測定結果の追記はメイン担当が行う。
+#2867は08:18 JST開始、08:27 JSTまでにWindowsの対象と基準条件を固定して完了した。#2868で下記の基準測定を実施し、PSG分離は目標へ届く根拠不足で見送った。PSG実装は行っていない。タスクの完了操作と測定結果の記録はメイン担当が行う。
 
 | 項目 | 固定条件 |
 | --- | --- |
@@ -17,7 +17,7 @@
 | 初回の測定対象 | window・音声デバイスを使わない通常core、押下なし |
 | 必要速度比 | 同一固定版のWindows実測値rから `max(1.10, 1/r)` |
 | 最終実時間比 | 1.0以上 |
-| 後続へ進む条件 | 固定費とworker倍率を含む評価で目標に届く根拠があること。効果なし・判断不能なら実装しない |
+| 後続へ進む条件 | 早期診断で削減余地があり、さらに固定費とworker倍率を含む評価で目標に届く根拠があること。効果なし・判断不能なら実装しない |
 
 ## 確認済みの資料とデータ
 
@@ -32,16 +32,37 @@
 並行担当は測定ツールのソース確認を行った。以下は新たな実行検証の結果ではない。
 
 - `compare_core.py` は初回の通常core基準の候補。同じ現行AUTOのA/A対照は `--baseline-mode auto --mode auto` を明示する。baseline-modeの既定はscalar、warmupの既定は0。source/Sigma/ROM/toolのhashを記録するが、一時sourceとdriverは終了時に削除されるため、固定データの保存を別途確保する。
-- 120 frameのwarmup、120 frameの測定、交互3回を初回条件とする。主対象に加えて同ツールが生成するdemo・six-wavesも対照になる。最終600 frameや長時間音声試験を初回測定へ混ぜない。
+- 実際の初回測定は主対象1本に限定する `tools/task_core_probe.py` を使用した。既存 `benchmark.py` のdriver生成を再利用し、固定sourceを保存する。120 frameのwarmup、120 frameの測定、交互3回とし、最終600 frameや長時間音声試験は混ぜない。
 - Windowsでの既存coreツールの動作は短い確認から始める。Sigma・source・ROMのhashとAUTO設定を固定し、異常時はstdout/stderrを取得して原因を確認する。
 - `steady_components.py` の既定revisionは旧版、poll既定はOFF。3 ROM×4条件を実行するため、主対象の最小判定へそのまま使わない。
 - `playback_probe.py` にはWindowsのパス区切りと `os.getloadavg()` の問題がソース上にある。Windowsで実行して再現した結果ではない。現段階で修正せず、coreとタスク管理費用の評価で候補に価値が認められた場合だけ後続のwindow/audio測定準備を行う。最終採用時の音声・遅延条件は維持する。
 
-## 未検証と次の作業
+## #2868 Windowsの基準速度とPSGの削減余地
 
-- Windowsの現行条件でのAfter Burner IIの実時間比rとPSG負荷は未測定。必要速度比の数値はr取得後に確定する。
-- #2867の対象固定を確認した後、#2868で短いcore実行確認と基準測定、削減余地判定へ進む。PSG書換えより先に効果を見極める。
-- 各タスク完了時の検証・commit/push・remote確認とtque記録は最新指示により許可済み。サブ担当はtque/Git操作を行わない。タグ・リリースは含めない。
+08:27 JST開始、終了予定08:45 JST。Windows x64 / Ryzen 7 7700、指定Sigma 0.15.2。短い1 frameのfull/no-audio実行確認後、押下なしでwarmup120 frame、続く120 frameを各3回、full→no-audio、no-audio→full、full→no-audioの順に測った。通常AUTOで、window・ホスト音声・ファイル送出を計測区間へ含めない。
+
+| 条件 | 秒（各run） | 秒の中央値 | 実時間比の中央値 |
+| --- | --- | ---: | ---: |
+| full | 3.518876 / 3.510833 / 3.486607 | 3.510833 | 0.571321 |
+| no-audio（診断） | 3.284693 / 3.189640 / 3.206867 | 3.206867 | 0.625475 |
+
+各測定区間は43,079,400 master clocks、約2.006秒分。実時間到達には速度比 `1/0.571321 = 1.750329`、処理時間で約42.9%削減が必要となる。音声除外の中央値差は0.303966秒、約8.66%の時間削減、速度比約1.09479だった。
+
+全6実行のCPU/master終端が一致しstack 0。fullのwarmup込み生成量は各192,640 sample frames、no-audioは0。除外条件の音声が欠けていることを明示し、意味保存やゲーム互換性の成功とは扱わない。押下なしのframe121〜240という観測区間であり、長時間・操作中の全負荷を代表する結果ではない。
+
+**判定: この条件でPSG分離を実装へ進める根拠は得られなかったため、候補を見送る。** no-audio差はPSG単独時間でも厳密な並列化上限でもない。PSG分離が数学的に不可能と証明したわけではないが、約1.75倍を必要とする対象でこの診断結果から書換えを始めない。「根拠不足でも実装して効果を探す」ことはしない。#2869以降のPSG費用測定・設計・実装・統合には着手しない。
+
+このためworkerの倍率k、毎タスク固定費、PSG共通計算核、最終window/audioは未測定・未実装のまま。実施していない工程を成功・完了として記録しない。映像側は#2889で別計画の価値を判断する範囲に限り、PSG見送りから自動的に実装へ移らない。
+
+生値・hashと全終端stateは [測定JSON](../measurements/task-optimization-windows-afterburner.json)。固定source、生成driver、stdout/stderr、実行したtoolのコピーは `build/task-optimization/windows-afterburner-baseline/` に保存した。測定終了後にもbinary・全source・toolのhashが変わっていないことを確認した。ROM・build成果物はGitへ登録していない。
+
+再現コマンド（出力先は新しいディレクトリを指定する）:
+
+```powershell
+python3 tools/task_core_probe.py --sigma 'D:\home\source\zig\forthz\zig-out\bin\sigma.exe' --rom 'roms/After Burner II (Japan) (En).zip' --output build/task-optimization/windows-afterburner-baseline --warmup 120 --frames 120 --runs 3 --variants full no-audio
+```
+
+各タスク完了時の検証・commit/push・remote確認とtque記録は最新指示により許可済み。サブ担当はtoolの読取りレビューだけを行い、重大な比率計算ミスは確認されなかった。tque/Git操作と測定はメインだけが行った。タグ・リリースは含めない。
 
 ## 過去のM5資料の位置付け
 
