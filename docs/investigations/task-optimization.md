@@ -4,7 +4,7 @@
 
 ## #2867 T01 対象環境・ROM・必要速度比と現行版の固定
 
-08:18 JST開始、終了予定08:35 JST。現時点では対象の利用者判断待ちで未完了。性能測定・PSG実装は行っていない。参照元・ROM・共有先は利用者が指定した許可範囲だけを調査した。
+08:18 JST開始。08:23 JSTに終了予定を08:40 JSTへ更新。利用者の回答「1」により、主対象をM5のAfter Burner II、目的を実時間到達に確定した。今回M5で測定する実行手段と使用Sigmaの確認待ちで未完了。性能測定・PSG実装は行っていない。参照元・ROM・共有先は利用者が指定した許可範囲だけを調査した。
 
 確認済み:
 
@@ -18,9 +18,9 @@
 
 - 今回のM5測定を実行できる接続・担当と、M5側の現行Sigma binary/hash。
 - 現行条件でのAfter Burner IIの実時間比とPSGの負荷。既存記録の0.82は参考値であり、新しい測定値ではない。
-- 利用者が優先する主対象と目的。推奨はM5のAfter Burner IIで実時間到達。参考0.82が再現するなら必要速度比は約1.22だが、実測前に固定値として採用しない。
+- 必要な実速度比。主対象・目的は利用者の回答「1」でM5のAfter Burner IIの実時間到達に確定済み。参考0.82が再現するなら必要速度比は約1.22だが、現行実測前に固定値として採用しない。
 
-対象の選択肢:
+対象判断時の選択肢（利用者は1を選択済み）:
 
 1. M5のAfter Burner IIで実時間到達を目標にする（推奨）。既存の音声供給不足に直結する改善を判定する。基準速度rを取り、必要速度比をmax(1.10,1/r)、実時間比1.0以上とする。M5での測定手段が必要。
 2. M5のsix-wavesでcore生成能力を1.10倍以上にする。音声負荷のある条件で余裕を増やすが、既に実時間で動くROMの改善となる。M5での測定手段が必要。
@@ -37,4 +37,28 @@
 
 ## 次の着手条件
 
-#2867は、主対象・目的とM5での実行方法が確定してから完了する。対象が未確定の間は#2868以降の測定やPSGの書換えを開始しない。最新の指示により、各タスク完了時の検証・commit/push・remote確認とtque記録は許可されている。タグ・リリースは含めない。
+#2867は、残るM5での実行方法と使用Sigmaを確認してから完了する。Windows値でM5の基準を代用せず、#2868以降の性能測定とPSG書換えは待つ。最新の指示により、各タスク完了時の検証・commit/push・remote確認とtque記録は許可されている。タグ・リリースは含めない。
+
+## M5側での基準測定の準備手順（未実行）
+
+M5側の同リポジトリで実行する。Sigmaは既存検証と同じ0.15.2を指定し、使用binaryのversion/hashを再確認する。ソースのemu/toolsツリーが基準manifestと一致すること、ROMの内容hashが `53416fb12207212b5206d359b951a41566725c9bd8b9151e08c0e74bc0e36c2f` であることを測定前に照合する。変更・不一致があれば測定せず条件を見直す。
+
+以下は既存ツールで通常AUTOのA/A対照を取る手順。主対象に加え自作demo・six-wavesも同じrunで計測される。新規ツールやエミュレーター変更は不要。120 frameのwarmupと120 frameの測定を交互3回行い、CPU/clock/sample終端と範囲を照合する。最終の600 frame・連続音声試験はこの初回測定へ混ぜない。
+
+```sh
+sigma --version
+shasum -a 256 "$(command -v sigma)"
+mkdir -p build/task-optimization/m5-baseline
+git archive --format=tar --output=build/task-optimization/m5-baseline/source.tar HEAD emu tools
+python3 -m zipfile -e 'roms/After Burner II (Japan) (En).zip' build/task-optimization/private
+shasum -a 256 'build/task-optimization/private/After Burner II (Japan) (En).pce'
+python3 tools/compare_core.py --sigma "$(command -v sigma)" \
+  --baseline . --candidate . --baseline-mode auto --mode auto \
+  --warmup 120 --frames 120 --runs 3 \
+  --rom 'build/task-optimization/private/After Burner II (Japan) (En).pce' \
+  --output build/task-optimization/m5-baseline/core.json
+```
+
+`core.json`は実際の測定区間のmaster clock差から実時間比rを求めるために使う。入力は押下なしで固定。開始/終了画面や操作によって別負荷になる場合は同じ条件として扱わない。必要速度比は `max(1.10, 1/r)`、最終実時間比は1.0以上とする。
+
+ROM本体・展開データ・source.tarはGitへ追加しない。私有の測定資料を渡す場合は双方の `Dropbox/.agent/PCENGINEemu/` を使う。結果の受渡し対象は原則core.jsonとログとし、実行手段が確定してから共有先へ準備する。

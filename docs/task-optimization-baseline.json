@@ -15,9 +15,12 @@
     "proposed_rom": "After Burner II (Japan) (En)",
     "objective": "実時間到達",
     "required_core_speedup": "max(1.10,1/r)、rは同一固定版で測定",
-    "status": "利用者判断・M5実行環境の確認待ち",
+    "status": "主対象・目的は確定。M5での実行手段と測定用Sigmaの確認待ち",
     "prior_ratio": 0.82,
-    "prior_ratio_role": "旧記録。現行測定値ではない"
+    "prior_ratio_role": "旧記録。現行測定値ではない",
+    "selected_platform": "Apple M5",
+    "selected_rom": "After Burner II (Japan) (En)",
+    "selected_by": "レモン、2026-12-17の回答1"
   },
   "rom_archive": [
     {

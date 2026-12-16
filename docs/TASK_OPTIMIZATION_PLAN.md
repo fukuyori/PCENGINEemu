@@ -116,7 +116,7 @@
 
 主な判定環境は既存方針のApple M5。Windowsでは機構確認、Linuxでは同OS内の比較を行い、結果を混ぜない。利用できない環境の測定は未実施として残す。
 
-測定前に対象ごとの目的を表へ記入する。実時間未達ROMを対象にする場合は、現在の実時間比rから必要速度比を `max(1.10, 1/r)` とする。すでに実時間に達するROMはcore生成余裕の向上を目的とし1.10以上を要求する。M5のAfter Burner IIは提供済みデータが利用可能なら実時間到達の候補、six-wavesは音声負荷の比較候補とする。どのROMを主対象にするかをT01で明記し、不合格後に目標を下げたり別ROMの改善で置き換えたりしない。
+2026-12-17、利用者の回答「1」により主対象はM5のAfter Burner II、目的は実時間到達に確定した。現行実測の実時間比rから必要速度比を `max(1.10, 1/r)` とし、最終実時間比1.0以上を要求する。six-wavesは音声負荷の比較対象とする。不合格後に目標を下げたり別ROMの改善で置き換えたりしない。対象・hashと未確認範囲は [基準manifest](task-optimization-baseline.json) と [実施記録](investigations/task-optimization.md) を参照。
 
 対象ROMはdemo、six-waves、freem pongの3本に、DDA・noise・LFOを加える。PSG負荷の大きい実ソフトは、提供済みROMから診断後に選ぶ。After Burner IIは提供データが利用可能なら性能課題の代表として含める。ROMの追加取得は本計画では行わない。
 
