@@ -1,0 +1,102 @@
+{
+  "recorded_at": "2026-12-17T08:18:26+09:00",
+  "source_head": "37bccf464413c52306219864b2acf81da91acf8a",
+  "emu_tree": "0515c9db4ae988c3da829612647bc1a207e1638a",
+  "tools_tree": "428118d89eca7b9dc607b9151b1a8f68a661c6a9",
+  "reference_sigma": {
+    "path": "D:/home/source/zig/forthz/zig-out/bin/sigma.exe",
+    "version": "0.15.2",
+    "sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
+    "platform": "Windows",
+    "role": "機構確認用。M5の測定用binaryではない"
+  },
+  "main_target": {
+    "proposed_platform": "Apple M5",
+    "proposed_rom": "After Burner II (Japan) (En)",
+    "objective": "実時間到達",
+    "required_core_speedup": "max(1.10,1/r)、rは同一固定版で測定",
+    "status": "利用者判断・M5実行環境の確認待ち",
+    "prior_ratio": 0.82,
+    "prior_ratio_role": "旧記録。現行測定値ではない"
+  },
+  "rom_archive": [
+    {
+      "path": "roms/After Burner II (Japan) (En).zip",
+      "bytes": 236352,
+      "sha256": "ddffd9bd93df90bc4b115d402e13de7de23f9034b8ded51a70f29580388ac072"
+    }
+  ],
+  "rom_payload": {
+    "entry": "After Burner II (Japan) (En).pce",
+    "bytes": 524288,
+    "sha256": "53416fb12207212b5206d359b951a41566725c9bd8b9151e08c0e74bc0e36c2f"
+  },
+  "source_files": [
+    {
+      "path": "emu/pce/bus.fs",
+      "sha256": "99882b668b9e27f086d9c81f4e234b1dabaa274174fe9a19199a0c0ee5766099"
+    },
+    {
+      "path": "emu/pce/cpu.fs",
+      "sha256": "82b00f5c359d1d1e0d1bdbe65a38f4d2f11193ce59dbfe01b2fa76e1f415098b"
+    },
+    {
+      "path": "emu/pce/frame.fs",
+      "sha256": "69d41bd920bb31acbf91f5856fcd7baf9cccb7ecdb6f14a03fa329ecfa4d4b24"
+    },
+    {
+      "path": "emu/pce/opcodes.fs",
+      "sha256": "81088c8273c95978b42ddfd167fc06094278d50c3e324a05b491bae1ba9839fd"
+    },
+    {
+      "path": "emu/pce/pce.fs",
+      "sha256": "86dccee084a135bf4c341396d438fe6cf01ce3a6b450ea8ac2b6834a05ed5369"
+    },
+    {
+      "path": "emu/pce/peripheral-body.fs",
+      "sha256": "3365152c39abc26d3088376a9aed11c0a894a22aef87561e4a30d08fad70c3c5"
+    },
+    {
+      "path": "emu/pce/play.fs",
+      "sha256": "2d9f7f66132795b0eca2849dd92ce02c7be7d976d8347186d001ffcf50800926"
+    },
+    {
+      "path": "emu/pce/psg.fs",
+      "sha256": "702469354532dd6d7beca8d40aa7266a7bfe2c04d48785e7f9cb4f9ee3592506"
+    },
+    {
+      "path": "emu/pce/sprite-cache.fs",
+      "sha256": "e49c8efd2c88c715e365549db04db9dca6ae1334fb1254bb2380f91020d8e19f"
+    },
+    {
+      "path": "emu/pce/sprite-descriptor.fs",
+      "sha256": "0b997b57058d419408cb830fda7b0135715c83ff4a135973ee1179b06b318801"
+    },
+    {
+      "path": "emu/pce/sprite-fetch.fs",
+      "sha256": "0e816fa73bcb127105eb2414f078d52e5e265a20e27d974509b88bb76460786b"
+    },
+    {
+      "path": "emu/pce/sprite-timed.fs",
+      "sha256": "b8a028f1fe1bdd8661aac686772f9cb71bf44267924572c308df23551f329450"
+    },
+    {
+      "path": "emu/pce/system.fs",
+      "sha256": "e6dcf93d6f986b36cffb0bb7ebc12b5e0d1aaa7642283ad8e05f03bc99bca13a"
+    },
+    {
+      "path": "emu/pce/video.fs",
+      "sha256": "0a9ca7e80511e76ec21c238155ebf79d25c0dd59ca336320e90acf7d267307c3"
+    },
+    {
+      "path": "emu/pce/vram.fs",
+      "sha256": "2a7bdefd127c2e8d8c10aeca7d07ab6dcd59d89a93b844c70b4b61cd7eb2f512"
+    },
+    {
+      "path": "emu/pce/wait.fs",
+      "sha256": "5c96c84ee9e714bb81201abb53a985e89a59bea069bce775b3cdebccfc49df09"
+    }
+  ],
+  "data_policy": "ROM本体・展開データは保存せず、名称とhashのみ記録",
+  "measured_performance": false
+}

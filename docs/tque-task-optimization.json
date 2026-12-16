@@ -1,0 +1,278 @@
+{
+  "registered_date": "2026-12-17",
+  "parent": 1867,
+  "root": 2865,
+  "plan": "docs/TASK_OPTIMIZATION_PLAN.md",
+  "policy": "依存完了は合格を意味しない。各工程の合格条件を確認し、効果なし・判断不能なら後続実装へ進まない。",
+  "tasks": [
+    {
+      "key": "root",
+      "id": 2865,
+      "parent": 1867,
+      "title": "Sigmaタスク機能による性能改善の効果判定と条件付き実装",
+      "depends_on": [],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T01",
+      "id": 2866,
+      "parent": 2865,
+      "title": "T01 改善対象・目標・削減余地を固定する",
+      "depends_on": [],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T01-1",
+      "id": 2867,
+      "parent": 2866,
+      "title": "T01 対象環境・ROM・必要速度比と現行版を固定する",
+      "depends_on": [],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T01-2",
+      "id": 2868,
+      "parent": 2866,
+      "title": "T01 現行負荷を診断しPSG分離の削減余地を判定する",
+      "depends_on": [
+        2867
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T02",
+      "id": 2869,
+      "parent": 2865,
+      "title": "T02 固定費とworker倍率を先に測り実装可否を判定する",
+      "depends_on": [
+        2866
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T02-1",
+      "id": 2870,
+      "parent": 2869,
+      "title": "T02 VM準備・検査・転送・回収の固定費を測る",
+      "depends_on": [
+        2866
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T02-2",
+      "id": 2871,
+      "parent": 2869,
+      "title": "T02 同じ小計算のメインとworkerの時間比kを測る",
+      "depends_on": [
+        2870
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T02-3",
+      "id": 2872,
+      "parent": 2869,
+      "title": "T02 管理費用とkを含めてPSG実装の合否を決める",
+      "depends_on": [
+        2871
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T03",
+      "id": 2873,
+      "parent": 2865,
+      "title": "T03 PSG境界と転送形式を設計する",
+      "depends_on": [
+        2869
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T03-1",
+      "id": 2874,
+      "parent": 2873,
+      "title": "T03 PSGの時刻・継続状態・公開API境界を定義する",
+      "depends_on": [
+        2869
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T03-2",
+      "id": 2875,
+      "parent": 2873,
+      "title": "T03 I1とG2のバイト形式・区間長・逆圧を比較する",
+      "depends_on": [
+        2874
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T04",
+      "id": 2876,
+      "parent": 2865,
+      "title": "T04 共通計算核の同期再生を試作し継続可否を判定する",
+      "depends_on": [
+        2873
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T04-1",
+      "id": 2877,
+      "parent": 2876,
+      "title": "T04 worker対応の共通PSG計算核を同期実行する",
+      "depends_on": [
+        2873
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T04-2",
+      "id": 2878,
+      "parent": 2876,
+      "title": "T04 同期版の全PCM・状態一致と費用を判定する",
+      "depends_on": [
+        2877
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T05",
+      "id": 2879,
+      "parent": 2865,
+      "title": "T05 同じ計算核をworkerへ移して並列化効果を判定する",
+      "depends_on": [
+        2876
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T05-1",
+      "id": 2880,
+      "parent": 2879,
+      "title": "T05 共通計算核のworker許可・結果一致を確認する",
+      "depends_on": [
+        2876
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T05-2",
+      "id": 2881,
+      "parent": 2879,
+      "title": "T05 逐次と並列の全処理時間を比較して統合可否を判定する",
+      "depends_on": [
+        2880
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T06",
+      "id": 2882,
+      "parent": 2865,
+      "title": "T06 再生ループと後始末を結合する",
+      "depends_on": [
+        2879
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T06-1",
+      "id": 2883,
+      "parent": 2882,
+      "title": "T06 入力・PCM送出・描画・回収を再生ループへ結合する",
+      "depends_on": [
+        2879
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T06-2",
+      "id": 2884,
+      "parent": 2882,
+      "title": "T06 RESET・失敗・取消し・終了と再実行を検証する",
+      "depends_on": [
+        2883
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T07",
+      "id": 2885,
+      "parent": 2865,
+      "title": "T07 回帰・速度・連続音声の合格ラインで採否を決める",
+      "depends_on": [
+        2882
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T07-1",
+      "id": 2886,
+      "parent": 2885,
+      "title": "T07 全PCM・機械状態・画像と既存回帰を照合する",
+      "depends_on": [
+        2882
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T07-2",
+      "id": 2887,
+      "parent": 2885,
+      "title": "T07 従来・共通同期・共通非同期の通常速度と遅延を比較する",
+      "depends_on": [
+        2886
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T07-3",
+      "id": 2888,
+      "parent": 2885,
+      "title": "T07 連続音声と全判定結果から採否を記録する",
+      "depends_on": [
+        2887
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    },
+    {
+      "key": "T08",
+      "id": 2889,
+      "parent": 2865,
+      "title": "T08 映像側の別計画を作る価値を判断する",
+      "depends_on": [
+        2866
+      ],
+      "status_at_registration": "todo",
+      "progress_mode": "auto"
+    }
+  ]
+}

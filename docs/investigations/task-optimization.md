@@ -1,0 +1,40 @@
+# タスク機能による改善検討の実施記録
+
+2026-12-17、ロク。計画は [TASK_OPTIMIZATION_PLAN](../TASK_OPTIMIZATION_PLAN.md)。
+
+## #2867 T01 対象環境・ROM・必要速度比と現行版の固定
+
+08:18 JST開始、終了予定08:35 JST。現時点では対象の利用者判断待ちで未完了。性能測定・PSG実装は行っていない。参照元・ROM・共有先は利用者が指定した許可範囲だけを調査した。
+
+確認済み:
+
+- ローカルHEADとGitHub mainはともに `37bccf464413c52306219864b2acf81da91acf8a`。初回照会はsandboxのproxy接続失敗、許可済みの昇格照会で取得した。
+- emu tree `0515c9db4ae988c3da829612647bc1a207e1638a`、tools tree `428118d89eca7b9dc607b9151b1a8f68a661c6a9` は [CANDIDATE](../CANDIDATE.md) の既存M5検証対象と一致する。今回M5で実行したという意味ではない。
+- `roms/After Burner II (Japan) (En).zip` が手元にあり、内部の.pceは1件、524,288 bytes。展開保存はせず、ZIPと内容のSHA-256を [基準manifest](../task-optimization-baseline.json) へ記録した。
+- 指定参照リポジトリのWindows用Sigmaは表示0.15.2。binary SHA-256はmanifestに記録した。これは機構確認用であり、M5で測定する実行ファイルとして固定したものではない。
+- `roms/` はGit除外。Git管理対象にROM・ZIPはない。
+
+未確認:
+
+- 今回のM5測定を実行できる接続・担当と、M5側の現行Sigma binary/hash。
+- 現行条件でのAfter Burner IIの実時間比とPSGの負荷。既存記録の0.82は参考値であり、新しい測定値ではない。
+- 利用者が優先する主対象と目的。推奨はM5のAfter Burner IIで実時間到達。参考0.82が再現するなら必要速度比は約1.22だが、実測前に固定値として採用しない。
+
+対象の選択肢:
+
+1. M5のAfter Burner IIで実時間到達を目標にする（推奨）。既存の音声供給不足に直結する改善を判定する。基準速度rを取り、必要速度比をmax(1.10,1/r)、実時間比1.0以上とする。M5での測定手段が必要。
+2. M5のsix-wavesでcore生成能力を1.10倍以上にする。音声負荷のある条件で余裕を増やすが、既に実時間で動くROMの改善となる。M5での測定手段が必要。
+3. Windowsでの性能改善を独立した目標にする。手元環境を使えるが、M5の目標とは別であり、Windowsでの動作基準から確認する。主対象と目標を変更する利用者判断が必要。
+
+## 並行調査の結果
+
+サブ担当は測定ツールの読取りのみを担当し、変更・測定・tque操作は行っていない。以下はソース確認であり、新たな実行検証ではない。
+
+- `compare_core.py` は早期core基準の候補。同じ現行AUTOを比較するには `--baseline-mode auto --mode auto` を指定する。baseline-modeの既定はscalar、warmupの既定は0。source/Sigma/ROM/toolのhashを記録するが、一時sourceとdriverは終了時に削除されるため、固定データの保存を別途確保する。
+- `steady_components.py` の既定revisionは旧版、poll既定はOFF。3 ROM×4条件を実行するため、主対象1本の最小判定へそのまま使わない。
+- `playback_probe.py` はM5で `--native-display` を指定する。既定ではxvfb-runを要求する。
+- 同probeにはWindowsのパス区切りと `os.getloadavg()` の問題がソース上にある。Windowsで実行して再現した結果ではない。現段階で修正には着手しない。
+
+## 次の着手条件
+
+#2867は、主対象・目的とM5での実行方法が確定してから完了する。対象が未確定の間は#2868以降の測定やPSGの書換えを開始しない。最新の指示により、各タスク完了時の検証・commit/push・remote確認とtque記録は許可されている。タグ・リリースは含めない。
