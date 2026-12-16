@@ -1,0 +1,43 @@
+{
+  "cases": 96,
+  "fast": "default",
+  "video_erase": false,
+  "baseline_comparison": true,
+  "method": "deterministic render fixture with a fixed pre-optimization golden; optional before/after uses identical frozen common modules",
+  "covered": "12 widths including partial tiles, 4 BG/SP combinations, timed palette/no-event branches, three dot clocks, scroll, modes, sprites and invalid VRAM",
+  "common_source_sha256": {
+    "bus.fs": "99882b668b9e27f086d9c81f4e234b1dabaa274174fe9a19199a0c0ee5766099",
+    "cpu.fs": "82b00f5c359d1d1e0d1bdbe65a38f4d2f11193ce59dbfe01b2fa76e1f415098b",
+    "frame.fs": "69d41bd920bb31acbf91f5856fcd7baf9cccb7ecdb6f14a03fa329ecfa4d4b24",
+    "opcodes.fs": "81088c8273c95978b42ddfd167fc06094278d50c3e324a05b491bae1ba9839fd",
+    "pce.fs": "86dccee084a135bf4c341396d438fe6cf01ce3a6b450ea8ac2b6834a05ed5369",
+    "peripheral-body.fs": "3365152c39abc26d3088376a9aed11c0a894a22aef87561e4a30d08fad70c3c5",
+    "play.fs": "2d9f7f66132795b0eca2849dd92ce02c7be7d976d8347186d001ffcf50800926",
+    "psg.fs": "702469354532dd6d7beca8d40aa7266a7bfe2c04d48785e7f9cb4f9ee3592506",
+    "sprite-cache.fs": "e49c8efd2c88c715e365549db04db9dca6ae1334fb1254bb2380f91020d8e19f",
+    "sprite-descriptor.fs": "0b997b57058d419408cb830fda7b0135715c83ff4a135973ee1179b06b318801",
+    "sprite-fetch.fs": "0e816fa73bcb127105eb2414f078d52e5e265a20e27d974509b88bb76460786b",
+    "sprite-timed.fs": "b8a028f1fe1bdd8661aac686772f9cb71bf44267924572c308df23551f329450",
+    "system.fs": "e6dcf93d6f986b36cffb0bb7ebc12b5e0d1aaa7642283ad8e05f03bc99bca13a",
+    "vram.fs": "2a7bdefd127c2e8d8c10aeca7d07ab6dcd59d89a93b844c70b4b61cd7eb2f512",
+    "wait.fs": "5c96c84ee9e714bb81201abb53a985e89a59bea069bce775b3cdebccfc49df09"
+  },
+  "golden_video_sha256": "e619e84c64cac377fec44d6fd2c268e277cd5b89c1c1932600bff73e849d8b01",
+  "golden_result_sha256": "d9b866fc2012c66cc0e9d02bad20d7587662b79e72ee2ac84a2a313f00646b0d",
+  "variants": {
+    "before": {
+      "video_sha256": "0a9ca7e80511e76ec21c238155ebf79d25c0dd59ca336320e90acf7d267307c3",
+      "result_sha256": "d9b866fc2012c66cc0e9d02bad20d7587662b79e72ee2ac84a2a313f00646b0d",
+      "bytes": 1879648,
+      "fast_rows": 46
+    },
+    "after": {
+      "video_sha256": "9a4a5d2e43ecd6fd8d493151846b96ac02b5dd39694fee84a97be19e53e0cc77",
+      "result_sha256": "d9b866fc2012c66cc0e9d02bad20d7587662b79e72ee2ac84a2a313f00646b0d",
+      "bytes": 1879648,
+      "fast_rows": 46
+    }
+  },
+  "golden_match": true,
+  "identical": true
+}

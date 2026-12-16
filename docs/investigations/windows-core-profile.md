@@ -45,7 +45,7 @@ python3 tools/task_profile_probe.py --sigma 'D:\home\source\zig\forthz\zig-out\b
 | spriteの16画素片ごとにアドレス計算を外へ出す | 背景展開表やSCによる取得回数削減ではなく、同じVR@列のままループ不変計算を移動する | crop外readを増やさず、wide片側残存、flip/pair、collision/overflow。renderのexact read列、sprites/sprite-decode、render-fast/overlay | 呼出し密度21,882回で候補になる。ただしVR@とdecodeは残るためSPRITE-PIXELのTOTALを全削減量とみなさない。全体1.10倍以上の根拠は未取得 |
 | BLOCK-MOVEの種別判定をbyte loop外へ出す | FETCH/NZ/IRQとは異なる、5転送種別のloop分離 | 17cycles、各byteのBUS順と6cycles、wrap/overlap、stack、転送後IRQ。timingのtransfer/lifecycle、vram-access | SELF152,044演算に対しTOTALの大半はbus/周辺処理。TOTALを種別判定の削減量として扱わない。最初の実装対象には選ばない |
 
-## #2893 実装前に必要な判断
+## #2893 候補の選定と合格ライン
 
 読出し回数・順序を保つ上記3案について、現時点で全体速度比1.10以上を裏付ける通常測定はない。大きなTOTALや演算数だけを理由に本体へ適用しない。実時間到達には約1.75倍が必要であり、小差を積み上げれば届くと推定しない。
 
@@ -53,4 +53,38 @@ spriteは1画素ごとに同じplaneを読み直すため、16画素片の面wor
 
 現在の既定はST0で、通常rendererの読出し回数・順序を [render.py](../../tests/render.py) のexact traceが検証している。静的cacheは読出し回数とVRAM-OPENの履歴を変え、timed取得はCPU待ちや途中writeの扱いも変える。[既存cache設計](sprite-fetch-cache.md) と [統合判断](sprite-integration.md) にもその違いが明記されている。単なる処理の書換えとして既定ONにしない。
 
-今後の選択肢は、既存の取得モデルとread traceを維持して局所的な削減を計測するか、取得モデル変更を含む評価へ対象を広げるかである。後者では適用条件、VRAM-OPEN、途中write、CPU待ち、IRQ、fallbackを先に決める必要がある。どちらも現時点で速度改善を実証したものではない。判断までは本体変更と既定設定の切替を行わない。
+既存の取得モデルとread traceを維持する候補として、spriteの行base計算の移動を#2894へ切り出して隔離比較した。通常coreの速度比1.10以上、before/afterの時間範囲分離、他の代表ROMの時間中央値増加2%以内・明確な退行なし、画素・状態・exact read列一致を採用条件として測定前に固定した。実時間到達の約1.75倍という全体目標は変更していない。
+
+## #2894 sprite行base計算の隔離比較
+
+08:39 JST開始、終了予定08:55 JST。本体の `emu/pce` は変更せず、`tools/sprite_row_candidate.py` で固定coreからbuild配下へコピーした。DRAW-SPRITEで縦flipとサイズによるpattern調整後にrow baseを計算し、各画素はcol由来の部分offsetだけを加える。VR@の2回/4回の読出し順、crop、横flip、wide片側残存、pair、collision/overflowと、公開SPRITE-PIXEL/TWOは維持した。
+
+先に `tests/render.py` を同じSigmaで実行し、96ケースの1,879,648 golden bytes（画素、状態、exact VRAM read列）が一致、stack 0を確認した。読取りレビューでも到達範囲のアドレス式と制御が同値であることを照合した。全画素crop外のspriteでも新base算術が一度行われる点は性能測定で扱った。
+
+次に通常Sigma、AUTO/AUTO、warmup120後120 frame、3回ずつ順序交互で比較した。profileは付けていない。
+
+| ROM | before中央値秒 | after中央値秒 | 速度比 |
+| --- | ---: | ---: | ---: |
+| demo | 1.907305 | 1.914900 | 0.9960 |
+| six-waves | 0.727571 | 0.722773 | 1.0066 |
+| After Burner II | 3.487706 | 3.479259 | 1.0024 |
+
+全18実行のROM別CPU/master/sample/stack終端と最適化counterが一致した。After Burner IIの時間範囲はbefore3.474901〜3.568684秒、after3.460507〜3.524436秒で重なり、約0.24%の中央値差は確実な改善としない。速度比1.10にも届かないため **不採用** とした。既定core・取得モデル・設定は変更していない。全make回帰や長時間音声試験は、採用しない候補について追加実行していない。
+
+生値とhashは [性能JSON](../measurements/windows-sprite-row-performance.json)、[描画一致JSON](../measurements/windows-sprite-row-render.json)。固定candidateは `build/windows-sprite-row-candidate/`、描画試験は `build/windows-sprite-row-render/`。測定終了後にも本体coreとSigmaのhashが固定値のまま一致することを確認した。
+
+再現:
+
+```powershell
+python3 tools/sprite_row_candidate.py --source build/task-optimization/windows-afterburner-baseline/source --output build/windows-sprite-row-candidate
+python3 tests/render.py --sigma 'D:\home\source\zig\forthz\zig-out\bin\sigma.exe' --baseline build/task-optimization/windows-afterburner-baseline/source --candidate build/windows-sprite-row-candidate --output build/windows-sprite-row-render
+python3 tools/compare_core.py --sigma 'D:\home\source\zig\forthz\zig-out\bin\sigma.exe' --baseline build/task-optimization/windows-afterburner-baseline/source --candidate build/windows-sprite-row-candidate --baseline-mode auto --mode auto --warmup 120 --frames 120 --runs 3 --rom build/task-optimization/windows-afterburner-baseline/source/build/input.pce --output build/windows-sprite-row-performance.json
+```
+
+出力先は既存の測定を上書きしない新規ディレクトリ・ファイルを指定する。build内ROMはGitへ追加しない。
+
+## 次の判断事項
+
+read traceを保つこの候補には有効な改善が見られなかった。別案として、既存のsprite cache/timed取得モデルを性能も含め評価することは考えられる。ただし取得回数・時刻、VRAM-OPEN、途中write、CPU待ちの扱いが変わるため、従来のread trace一致を採用条件にした局所最適化とは分ける。
+
+推奨案は、取得モデル変更を含む評価へ対象を広げるかを利用者に確認すること。その場合も既定ONや本体変更から始めず、既存実装の隔離評価、画像・IRQ・CPU待ち・open-busの差と適用条件を先に整理する。速度改善は未確認であり、評価対象を広げることを採用決定と同一視しない。
