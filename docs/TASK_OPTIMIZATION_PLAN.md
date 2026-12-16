@@ -71,7 +71,7 @@
 
 ### 旧データによる参考試算
 
-[steady-components](investigations/steady-components.md)のLinux/0.15.2の除外差を仮にpとして、k=1、追加費用0とした算術結果は以下のとおり。現行版・M5の上限や達成見込みを示す表ではない。
+[steady-components](investigations/steady-components.md)のLinux/0.15.2の除外差を仮にpとして、k=1、追加費用0とした算術結果は以下のとおり。今回のWindows条件の上限や達成見込みを示す表ではない。
 
 | ROM | fullとno-audioの差/full | 仮定した速度比 |
 | --- | ---: | ---: |
@@ -114,11 +114,13 @@
 
 ### T01: 基準の固定
 
-主な判定環境は既存方針のApple M5。Windowsでは機構確認、Linuxでは同OS内の比較を行い、結果を混ぜない。利用できない環境の測定は未実施として残す。
+今回の判定環境はWindows。2026-12-17にレモンがM5を使用せずWindowsで進めることを指定した。既存初期版のM5判定は過去の検証として保持し、今回のWindows値と混ぜない。M5側の測定や接続は今回の着手条件にしない。
 
-2026-12-17、利用者の回答「1」により主対象はM5のAfter Burner II、目的は実時間到達に確定した。現行実測の実時間比rから必要速度比を `max(1.10, 1/r)` とし、最終実時間比1.0以上を要求する。six-wavesは音声負荷の比較対象とする。不合格後に目標を下げたり別ROMの改善で置き換えたりしない。対象・hashと未確認範囲は [基準manifest](task-optimization-baseline.json) と [実施記録](investigations/task-optimization.md) を参照。
+主対象はWindowsのAfter Burner II、目的は実時間到達。対象ROMと目的の選択後、測定環境をWindowsへ変更することをレモンが決定した。現行Windows実測の実時間比rから必要速度比を `max(1.10, 1/r)` とし、最終実時間比1.0以上を要求する。six-wavesは音声負荷の比較対象とする。不合格後に目標を下げたり別ROMの改善で置き換えたりしない。対象・hashと未確認範囲は [基準manifest](task-optimization-baseline.json) と [実施記録](investigations/task-optimization.md) を参照。
 
-対象ROMはdemo、six-waves、freem pongの3本に、DDA・noise・LFOを加える。PSG負荷の大きい実ソフトは、提供済みROMから診断後に選ぶ。After Burner IIは提供データが利用可能なら性能課題の代表として含める。ROMの追加取得は本計画では行わない。
+使用Sigmaは指定参照リポジトリの `D:\home\source\zig\forthz\zig-out\bin\sigma.exe`（表示0.15.2、SHA-256 `02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7`）に固定する。まずwindow・音声デバイスを使わない通常coreで早期判定する。`playback_probe.py` のWindows対応問題はこの段階で修正せず、候補に価値があると判定できた場合だけ後続のwindow/audio測定準備へ進む。最終採用に必要な音声・遅延の合格ラインは免除しない。
+
+初回の早期判定は提供済みAfter Burner IIを主対象とし、既存ツールで同時生成されるdemo・six-wavesを対照として使う。freem pong、DDA・noise・LFOは候補が継続条件を満たした場合の後続検証へ回す。全ROMの長時間測定を実装前判定の前提にしない。ROMの追加取得は本計画では行わない。
 
 通常build、同一入力、同一設定でcoldと定常を分離する。既存ツールを使う際は、古いrevision、固定した最適化OFF、既定パスを引き継がず、現行AUTO設定と一致することを確認する。profileは別実行の診断に限り、演算数を通常実行の時間割合に換算しない。
 
@@ -177,6 +179,8 @@ SEND-SOUNDの部分書込みとHOST-PACEの待機を棚卸しし、期限0のPCM
 待機なしcoreの生成速度と、window/audio込みの通常再生を別に測る。タスク投入・コピー・復元・検査・回収を含む全体の改善で採否を決める。追加のパイプライン遅延、入力/終了の応答、A/Vのずれを変更前と比較し、queue増量で差を隠さない。追加遅延は前述の1 video frame以内を要求し、その他も合格ラインの表に従う。
 
 音声は既存の定常条件（underrun増加0、queue最小800 sample frames以上、時計とのずれ±100 ms以内、PCM APIエラー・wait timeout 0）を維持する。既存の波形10分、DDA/noise/LFO各200秒を基準に連続再生を確認する。起動・排出・終了は別に記録し、PC上の聴感とデジタル一致を区別する。
+
+T07の音声・遅延判定もWindowsで行う。Windows用の測定手段は現時点で未検証であり、候補が早期判定に合格した場合に後続で準備・検証する。M5での測定や過去の音声合格をWindowsでの合格の代わりにせず、測定手段が成立しなければ最終採用は未判定として残す。
 
 ### 採用・見送りの分岐
 

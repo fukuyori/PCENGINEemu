@@ -8,19 +8,19 @@
     "version": "0.15.2",
     "sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
     "platform": "Windows",
-    "role": "機構確認用。M5の測定用binaryではない"
+    "role": "Windowsの基準・機構確認用。PATHのSigmaとは区別して絶対パスで指定"
   },
   "main_target": {
-    "proposed_platform": "Apple M5",
+    "proposed_platform": "Windows",
     "proposed_rom": "After Burner II (Japan) (En)",
     "objective": "実時間到達",
     "required_core_speedup": "max(1.10,1/r)、rは同一固定版で測定",
-    "status": "主対象・目的は確定。M5での実行手段と測定用Sigmaの確認待ち",
+    "status": "環境・ROM・目的は確定。現行版の基準速度rは次工程で測定",
     "prior_ratio": 0.82,
-    "prior_ratio_role": "旧記録。現行測定値ではない",
-    "selected_platform": "Apple M5",
+    "prior_ratio_role": "旧M5記録。Windowsの見込み・必要速度比には使わない",
+    "selected_platform": "Windows",
     "selected_rom": "After Burner II (Japan) (En)",
-    "selected_by": "レモン、2026-12-17の回答1"
+    "selected_by": "レモン、2026-12-17の回答Windows"
   },
   "rom_archive": [
     {
@@ -101,5 +101,16 @@
     }
   ],
   "data_policy": "ROM本体・展開データは保存せず、名称とhashのみ記録",
-  "measured_performance": false
+  "measured_performance": false,
+  "selected_environment": {
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "architecture": "X64",
+    "cpu": [
+      "AMD Ryzen 7 7700 8-Core Processor              "
+    ],
+    "python": "3.11.9",
+    "input": "押下なし",
+    "core_mode": "source既定AUTO",
+    "pending_baseline": true
+  }
 }

@@ -2,63 +2,49 @@
 
 2026-12-17、ロク。計画は [TASK_OPTIMIZATION_PLAN](../TASK_OPTIMIZATION_PLAN.md)。
 
-## #2867 T01 対象環境・ROM・必要速度比と現行版の固定
+## 現在の決定と状態
 
-08:18 JST開始。08:23 JSTに終了予定を08:40 JSTへ更新。利用者の回答「1」により、主対象をM5のAfter Burner II、目的を実時間到達に確定した。今回M5で測定する実行手段と使用Sigmaの確認待ちで未完了。性能測定・PSG実装は行っていない。参照元・ROM・共有先は利用者が指定した許可範囲だけを調査した。
+主対象は **WindowsのAfter Burner II、目的は実時間到達**。対象ROM・目的を選択した後、レモンがM5を使用せずWindowsで進めることを指定した。M5の実行手段・使用Sigmaの確認待ちは解消し、今回の測定条件から外した。
 
-確認済み:
+#2867は08:18 JST開始、08:23 JSTに終了予定を08:40 JSTへ更新した。今回の作業は対象と基準の固定までで、ここに記載した時点では性能測定・PSG実装は未実施。タスクの完了操作と測定結果の追記はメイン担当が行う。
 
-- ローカルHEADとGitHub mainはともに `37bccf464413c52306219864b2acf81da91acf8a`。初回照会はsandboxのproxy接続失敗、許可済みの昇格照会で取得した。
-- emu tree `0515c9db4ae988c3da829612647bc1a207e1638a`、tools tree `428118d89eca7b9dc607b9151b1a8f68a661c6a9` は [CANDIDATE](../CANDIDATE.md) の既存M5検証対象と一致する。今回M5で実行したという意味ではない。
-- `roms/After Burner II (Japan) (En).zip` が手元にあり、内部の.pceは1件、524,288 bytes。展開保存はせず、ZIPと内容のSHA-256を [基準manifest](../task-optimization-baseline.json) へ記録した。
-- 指定参照リポジトリのWindows用Sigmaは表示0.15.2。binary SHA-256はmanifestに記録した。これは機構確認用であり、M5で測定する実行ファイルとして固定したものではない。
+| 項目 | 固定条件 |
+| --- | --- |
+| 判定環境 | Windows。M5/Linuxの既存値とは別に判定 |
+| 主対象 | After Burner II (Japan) (En) |
+| 使用Sigma | `D:\home\source\zig\forthz\zig-out\bin\sigma.exe`、表示0.15.2 |
+| Sigma SHA-256 | `02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7` |
+| 初回の測定対象 | window・音声デバイスを使わない通常core、押下なし |
+| 必要速度比 | 同一固定版のWindows実測値rから `max(1.10, 1/r)` |
+| 最終実時間比 | 1.0以上 |
+| 後続へ進む条件 | 固定費とworker倍率を含む評価で目標に届く根拠があること。効果なし・判断不能なら実装しない |
+
+## 確認済みの資料とデータ
+
+- 対象固定時のローカルHEADとGitHub mainはともに `37bccf464413c52306219864b2acf81da91acf8a`。初回照会はsandboxのproxy接続失敗、許可済みの昇格照会で取得した。
+- emu tree `0515c9db4ae988c3da829612647bc1a207e1638a`、tools tree `428118d89eca7b9dc607b9151b1a8f68a661c6a9` は [CANDIDATE](../CANDIDATE.md) の既存検証対象と一致する。Windowsでの動作・性能確認を意味しない。
+- `roms/After Burner II (Japan) (En).zip` は手元にあり、内部の.pceは1件、524,288 bytes。ZIPと内容のSHA-256は [基準manifest](../task-optimization-baseline.json) に記録した。内容SHA-256は `53416fb12207212b5206d359b951a41566725c9bd8b9151e08c0e74bc0e36c2f`。
+- 同じWindows用SigmaでPCE定義読込み後のTASK-SNAPSHOTと最小BEGIN系タスクを確認済み。locals/DO系の最小入口は-304で拒否された。これは機構確認で、ゲームのWindows動作・実時間性能の確認ではない。
 - `roms/` はGit除外。Git管理対象にROM・ZIPはない。
 
-未確認:
+## 最小の早期判定に使うツール
 
-- 今回のM5測定を実行できる接続・担当と、M5側の現行Sigma binary/hash。
-- 現行条件でのAfter Burner IIの実時間比とPSGの負荷。既存記録の0.82は参考値であり、新しい測定値ではない。
-- 必要な実速度比。主対象・目的は利用者の回答「1」でM5のAfter Burner IIの実時間到達に確定済み。参考0.82が再現するなら必要速度比は約1.22だが、現行実測前に固定値として採用しない。
+並行担当は測定ツールのソース確認を行った。以下は新たな実行検証の結果ではない。
 
-対象判断時の選択肢（利用者は1を選択済み）:
+- `compare_core.py` は初回の通常core基準の候補。同じ現行AUTOのA/A対照は `--baseline-mode auto --mode auto` を明示する。baseline-modeの既定はscalar、warmupの既定は0。source/Sigma/ROM/toolのhashを記録するが、一時sourceとdriverは終了時に削除されるため、固定データの保存を別途確保する。
+- 120 frameのwarmup、120 frameの測定、交互3回を初回条件とする。主対象に加えて同ツールが生成するdemo・six-wavesも対照になる。最終600 frameや長時間音声試験を初回測定へ混ぜない。
+- Windowsでの既存coreツールの動作は短い確認から始める。Sigma・source・ROMのhashとAUTO設定を固定し、異常時はstdout/stderrを取得して原因を確認する。
+- `steady_components.py` の既定revisionは旧版、poll既定はOFF。3 ROM×4条件を実行するため、主対象の最小判定へそのまま使わない。
+- `playback_probe.py` にはWindowsのパス区切りと `os.getloadavg()` の問題がソース上にある。Windowsで実行して再現した結果ではない。現段階で修正せず、coreとタスク管理費用の評価で候補に価値が認められた場合だけ後続のwindow/audio測定準備を行う。最終採用時の音声・遅延条件は維持する。
 
-1. M5のAfter Burner IIで実時間到達を目標にする（推奨）。既存の音声供給不足に直結する改善を判定する。基準速度rを取り、必要速度比をmax(1.10,1/r)、実時間比1.0以上とする。M5での測定手段が必要。
-2. M5のsix-wavesでcore生成能力を1.10倍以上にする。音声負荷のある条件で余裕を増やすが、既に実時間で動くROMの改善となる。M5での測定手段が必要。
-3. Windowsでの性能改善を独立した目標にする。手元環境を使えるが、M5の目標とは別であり、Windowsでの動作基準から確認する。主対象と目標を変更する利用者判断が必要。
+## 未検証と次の作業
 
-## 並行調査の結果
+- Windowsの現行条件でのAfter Burner IIの実時間比rとPSG負荷は未測定。必要速度比の数値はr取得後に確定する。
+- #2867の対象固定を確認した後、#2868で短いcore実行確認と基準測定、削減余地判定へ進む。PSG書換えより先に効果を見極める。
+- 各タスク完了時の検証・commit/push・remote確認とtque記録は最新指示により許可済み。サブ担当はtque/Git操作を行わない。タグ・リリースは含めない。
 
-サブ担当は測定ツールの読取りのみを担当し、変更・測定・tque操作は行っていない。以下はソース確認であり、新たな実行検証ではない。
+## 過去のM5資料の位置付け
 
-- `compare_core.py` は早期core基準の候補。同じ現行AUTOを比較するには `--baseline-mode auto --mode auto` を指定する。baseline-modeの既定はscalar、warmupの既定は0。source/Sigma/ROM/toolのhashを記録するが、一時sourceとdriverは終了時に削除されるため、固定データの保存を別途確保する。
-- `steady_components.py` の既定revisionは旧版、poll既定はOFF。3 ROM×4条件を実行するため、主対象1本の最小判定へそのまま使わない。
-- `playback_probe.py` はM5で `--native-display` を指定する。既定ではxvfb-runを要求する。
-- 同probeにはWindowsのパス区切りと `os.getloadavg()` の問題がソース上にある。Windowsで実行して再現した結果ではない。現段階で修正には着手しない。
+初期の選択肢ではM5のAfter Burner II実時間到達を検討し、M5側での実行手順を準備したが未実行だった。その後のWindows指定により、M5手順は今回の実行手順から外した。既存記録のM5実時間比0.82は過去の参考値であり、Windowsの基準値や必要速度比の計算には使わない。既存初期版のM5合格記録そのものは変更しない。
 
-## 次の着手条件
-
-#2867は、残るM5での実行方法と使用Sigmaを確認してから完了する。Windows値でM5の基準を代用せず、#2868以降の性能測定とPSG書換えは待つ。最新の指示により、各タスク完了時の検証・commit/push・remote確認とtque記録は許可されている。タグ・リリースは含めない。
-
-## M5側での基準測定の準備手順（未実行）
-
-M5側の同リポジトリで実行する。Sigmaは既存検証と同じ0.15.2を指定し、使用binaryのversion/hashを再確認する。ソースのemu/toolsツリーが基準manifestと一致すること、ROMの内容hashが `53416fb12207212b5206d359b951a41566725c9bd8b9151e08c0e74bc0e36c2f` であることを測定前に照合する。変更・不一致があれば測定せず条件を見直す。
-
-以下は既存ツールで通常AUTOのA/A対照を取る手順。主対象に加え自作demo・six-wavesも同じrunで計測される。新規ツールやエミュレーター変更は不要。120 frameのwarmupと120 frameの測定を交互3回行い、CPU/clock/sample終端と範囲を照合する。最終の600 frame・連続音声試験はこの初回測定へ混ぜない。
-
-```sh
-sigma --version
-shasum -a 256 "$(command -v sigma)"
-mkdir -p build/task-optimization/m5-baseline
-git archive --format=tar --output=build/task-optimization/m5-baseline/source.tar HEAD emu tools
-python3 -m zipfile -e 'roms/After Burner II (Japan) (En).zip' build/task-optimization/private
-shasum -a 256 'build/task-optimization/private/After Burner II (Japan) (En).pce'
-python3 tools/compare_core.py --sigma "$(command -v sigma)" \
-  --baseline . --candidate . --baseline-mode auto --mode auto \
-  --warmup 120 --frames 120 --runs 3 \
-  --rom 'build/task-optimization/private/After Burner II (Japan) (En).pce' \
-  --output build/task-optimization/m5-baseline/core.json
-```
-
-`core.json`は実際の測定区間のmaster clock差から実時間比rを求めるために使う。入力は押下なしで固定。開始/終了画面や操作によって別負荷になる場合は同じ条件として扱わない。必要速度比は `max(1.10, 1/r)`、最終実時間比は1.0以上とする。
-
-ROM本体・展開データ・source.tarはGitへ追加しない。私有の測定資料を渡す場合は双方の `Dropbox/.agent/PCENGINEemu/` を使う。結果の受渡し対象は原則core.jsonとログとし、実行手段が確定してから共有先へ準備する。
+ROM本体・展開データ・source archiveはGitへ追加しない。私有資料を受け渡す必要が生じた場合は、利用者指定のWindows `C:\Users\n_fuk\Dropbox\.agent`、Linux/macOS `~/Dropbox/.agent` を使用する。
