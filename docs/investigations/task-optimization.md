@@ -64,6 +64,32 @@ python3 tools/task_core_probe.py --sigma 'D:\home\source\zig\forthz\zig-out\bin\
 
 各タスク完了時の検証・commit/push・remote確認とtque記録は最新指示により許可済み。サブ担当はtoolの読取りレビューだけを行い、重大な比率計算ミスは確認されなかった。tque/Git操作と測定はメインだけが行った。タグ・リリースは含めない。
 
+## #2889 映像側の別計画の要否
+
+08:30 JST開始、終了予定08:45 JST。T01でのPSG見送り理由確定を着手条件として確認した。同じWindows/Sigma/source/ROM、押下なし、warmup120後120 frameでfull/no-render/cpu-devicesを各3回測定した。順序はfull→no-render→cpu-devices、その逆順、最初と同じ順。
+
+| 条件 | 秒（各run） | 秒の中央値 | 実時間比の中央値 |
+| --- | --- | ---: | ---: |
+| full | 3.490334 / 3.504591 / 3.524046 | 3.504591 | 0.572339 |
+| no-render（診断） | 2.101536 / 2.115187 / 2.114831 | 2.114831 | 0.948462 |
+| cpu-devices（音声・描画除外の診断） | 1.837403 / 1.849714 / 1.865445 | 1.849714 | 1.084444 |
+
+全9実行のCPU/master終端は一致、stack 0。各区間のmaster差は43,079,400。fullはwarmup込み192,640 sample frames、no-renderも同数、cpu-devicesは0。元の機械状態全体・画素・PCMの一致を検証したものではない。描画除外はcollision/overflow等も省くため、純粋な画素変換の費用や厳密な性能上限と見なさない。
+
+読取り調査で次の制約を確認した。
+
+- `VR@` のopen-bus更新と読出し順・回数は従来時刻に残す必要がある。
+- sprite評価・collision/overflow・STATUS/IRQ、走査線のDMA制御・ラッチ・frame更新を、workerで遅れて実行する構成にはできない。
+- 確定済みのplane decode、BG/SP優先合成、色変換は切出し候補だが、時刻付きpalette/mono履歴と公開状態の観測時点を保持する必要がある。
+
+**判定: 今回は映像タスク化の新たな実装計画へ進まない。** 描画全体を除いた対照でも実時間比は約0.95であり、その一部をworkerへ分離し管理・コピーを追加して目標へ届く根拠は得られなかった。音声と描画を両方除いた診断は約1.08だが、これを両者の非同期化で達成できる結果と見なさない。両者を大きく書き換える計画の根拠としては不足している。
+
+これは全ての並列化が不可能であるという証明ではない。既存Sigmaのタスク機構を使い、今回固定した目標と意味保存を満たす具体的候補について、実装へ進める根拠を得られなかったという判断である。PSG・映像のworker用計算核や再生ループの変更、Sigma改造は行っていない。workerの倍率kと毎回のVM固定費も未測定のまま。
+
+生値とhashは [描画診断JSON](../measurements/task-optimization-windows-render-diagnostic.json)。固定source/driver/logは `build/task-optimization/windows-afterburner-render-diagnostic/`、ROM本体はGit対象外。測定後にもbinary/source/tool hashを照合した。再現時は先のコマンドの出力先を新規ディレクトリとし、`--variants full no-render cpu-devices` を指定する。
+
+次に改善を調べる場合は、Windowsの現在のCPU・描画処理で何に時間がかかるかを、通常実行と別profileから特定する計画が候補となる。通常Forth処理の削減、Sigma実行系の改善、対応する負荷・精度の変更は異なる方針であり、今回のタスク分離の見送りを理由に自動的に着手しない。
+
 ## 過去のM5資料の位置付け
 
 初期の選択肢ではM5のAfter Burner II実時間到達を検討し、M5側での実行手順を準備したが未実行だった。その後のWindows指定により、M5手順は今回の実行手順から外した。既存記録のM5実時間比0.82は過去の参考値であり、Windowsの基準値や必要速度比の計算には使わない。既存初期版のM5合格記録そのものは変更しない。
