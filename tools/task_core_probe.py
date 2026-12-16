@@ -30,6 +30,7 @@ def main():
     parser.add_argument('--frames', type=int, default=120)
     parser.add_argument('--runs', type=int, default=3)
     parser.add_argument('--variants', nargs='+', choices=benchmark.VARIANTS, default=['full', 'no-audio'])
+    parser.add_argument('--sprite-mode', type=int, choices=(0, 1), help='select existing ST0/ST1 after RESET; default is source setting')
     args = parser.parse_args()
     if args.warmup < 0 or min(args.frames, args.runs) < 1:
         parser.error('warmup must be nonnegative; frames and runs must be positive')
@@ -72,6 +73,7 @@ def main():
         'sigma_version': version, 'sigma_sha256': sigma_hash, 'rom_sha256': digest(image),
         'tool_sha256': {p.name: digest(p.read_bytes()) for p in [Path(__file__), ROOT/'tools/benchmark.py']},
         'warmup': args.warmup, 'frames': args.frames, 'runs': args.runs,
+        'sprite_mode': args.sprite_mode if args.sprite_mode is not None else 'source-default',
         'method': 'source default AUTO; no input/window/device; in-loop UTIME; exact elapsed master clocks',
         'limits': 'no-audio/no-render are diagnostic exclusions, not equivalent implementations or isolated cost shares',
         'order': [], 'variants': {name: {'samples': []} for name in args.variants},
@@ -87,6 +89,9 @@ def main():
             report['order'].append(order)
             for variant in order:
                 text = benchmark.script(variant, local_rom.as_posix(), args.frames)
+                if args.sprite_mode is not None:
+                    text = benchmark.replace_once(text, "LOAD-ROM RESET ' DRAIN IS PCM-FULL",
+                        "LOAD-ROM RESET ' DRAIN IS PCM-FULL " + str(args.sprite_mode) + ' ST-ENABLED !')
                 text = benchmark.replace_once(text, ': MEASURE\n',
                     f': WARM {args.warmup} 0 ?DO RUN-FRAME DRAIN LOOP ; WARM\n'
                     'VARIABLE PROBE-START-MASTER MASTER-CLOCK @ PROBE-START-MASTER !\n: MEASURE\n')
