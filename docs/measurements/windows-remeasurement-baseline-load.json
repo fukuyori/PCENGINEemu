@@ -593,5 +593,6 @@
       "external_cpu_percent": 1.2495386318857549,
       "unattributed_cpu_percent": 2.0220344677711815
     }
-  ]
+  ],
+  "longest_external_individual_half_core_streak_samples": 0
 }

@@ -15,7 +15,7 @@
     "proposed_rom": "After Burner II (Japan) (En)",
     "objective": "実時間到達",
     "required_core_speedup": "max(1.10,1/r)、rは同一固定版で測定",
-    "status": "旧速度値・採否は並行負荷申告により暫定。#2909で再測定中",
+    "status": "利用者再開指示後の直列再測定完了。PSG/行計算候補/ST1は採用条件に届かず。背景負荷の限界を記録",
     "prior_ratio": 0.82,
     "prior_ratio_role": "旧M5記録。Windowsの見込み・必要速度比には使わない",
     "selected_platform": "Windows",
@@ -114,12 +114,12 @@
     "pending_baseline": false
   },
   "baseline_result": {
-    "report": "docs/measurements/task-optimization-windows-afterburner.json",
-    "full_realtime_ratio": 0.5713212756174448,
-    "required_speedup": 1.7503286551323836,
-    "no_audio_diagnostic_ratio": 0.6254745170410313,
+    "report": "docs/measurements/windows-remeasurement-baseline-audio.json",
+    "full_realtime_ratio": 0.5718271655803946,
+    "required_speedup": 1.7487801562995307,
+    "no_audio_diagnostic_ratio": 0.6265357841217518,
     "psg_decision": "実装へ進まない。除外差を厳密な上限とはしないが、目標達成の根拠を得られなかった",
     "measured_interval": "warmup120後の120frame、押下なし、各3回",
-    "timing_validity": "provisional_pending_remeasurement"
+    "timing_validity": "serial_retake_after_user_resume_with_recorded_background_load_limits"
   }
 }

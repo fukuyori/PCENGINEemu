@@ -1,0 +1,126 @@
+{
+  "samples": {
+    "0": [
+      {
+        "seconds": 3.496418,
+        "elapsed_master": 43079400,
+        "realtime_ratio": 0.5736767137223927,
+        "cpu_state": [
+          240,
+          86195613,
+          28114182,
+          61014,
+          1,
+          6,
+          30,
+          113,
+          4
+        ],
+        "sample_frames": 192640,
+        "stack": 0
+      },
+      {
+        "seconds": 3.52436,
+        "elapsed_master": 43079400,
+        "realtime_ratio": 0.5691284624839178,
+        "cpu_state": [
+          240,
+          86195613,
+          28114182,
+          61014,
+          1,
+          6,
+          30,
+          113,
+          4
+        ],
+        "sample_frames": 192640,
+        "stack": 0
+      },
+      {
+        "seconds": 3.48315,
+        "elapsed_master": 43079400,
+        "realtime_ratio": 0.5758619605930898,
+        "cpu_state": [
+          240,
+          86195613,
+          28114182,
+          61014,
+          1,
+          6,
+          30,
+          113,
+          4
+        ],
+        "sample_frames": 192640,
+        "stack": 0
+      }
+    ],
+    "1": [
+      {
+        "seconds": 13.983763,
+        "elapsed_master": 43079400,
+        "realtime_ratio": 0.14343875736737105,
+        "cpu_state": [
+          240,
+          86195613,
+          28047995,
+          61014,
+          1,
+          6,
+          30,
+          113,
+          4
+        ],
+        "sample_frames": 192640,
+        "stack": 0
+      },
+      {
+        "seconds": 13.944362,
+        "elapsed_master": 43079400,
+        "realtime_ratio": 0.1438440559732902,
+        "cpu_state": [
+          240,
+          86195613,
+          28047995,
+          61014,
+          1,
+          6,
+          30,
+          113,
+          4
+        ],
+        "sample_frames": 192640,
+        "stack": 0
+      },
+      {
+        "seconds": 14.49996,
+        "elapsed_master": 43079400,
+        "realtime_ratio": 0.13833235319544473,
+        "cpu_state": [
+          240,
+          86195613,
+          28047995,
+          61014,
+          1,
+          6,
+          30,
+          113,
+          4
+        ],
+        "sample_frames": 192640,
+        "stack": 0
+      }
+    ]
+  },
+  "method": "normal ST0/ST1, alternating; model states may differ",
+  "st0": {
+    "median_seconds": 3.496418,
+    "median_realtime_ratio": 0.5736767137223927
+  },
+  "st1": {
+    "median_seconds": 13.983763,
+    "median_realtime_ratio": 0.14343875736737105
+  },
+  "observed_speed_ratio": 0.2500341288678877
+}

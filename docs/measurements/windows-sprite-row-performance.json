@@ -432,5 +432,5 @@
   "extra_rom_names": {
     "extra-0": "input.pce"
   },
-  "timing_validity": "provisional: user reported concurrent tasks; retained as history, not final acceptance evidence; remeasure under tque #2909"
+  "timing_validity": "superseded: retained as historical timing, not current acceptance evidence; see docs/investigations/windows-speed-remeasurement.md and windows-remeasurement-*.json"
 }
