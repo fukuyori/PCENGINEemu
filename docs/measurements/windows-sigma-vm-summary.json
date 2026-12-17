@@ -1,0 +1,538 @@
+{
+  "method": "mutually exclusive groups of innermost PDB source locations; sample counts, not exact CPU time fractions",
+  "limits": "diagnostic builds only; runHot is mixed opcode work and is not pure dispatch overhead; group costs cannot all be removed, and sampling fractions do not establish achievable speedups",
+  "builds": {
+    "baseline": {
+      "total_samples": 21168,
+      "samples_per_run": [
+        7029,
+        7042,
+        7097
+      ],
+      "minimum_process_cpu_wall_ratio": 0.9779723055057616,
+      "maximum_process_cpu_wall_ratio": 0.9885104497864295,
+      "groups": {
+        "other": {
+          "samples": 2432,
+          "pooled_percent": 11.489040060468632,
+          "minimum_run_percent": 11.075102155840497,
+          "maximum_run_percent": 11.786424311275207
+        },
+        "stack_push_pop": {
+          "samples": 4092,
+          "pooled_percent": 19.33106575963719,
+          "minimum_run_percent": 18.853036494293363,
+          "maximum_run_percent": 19.632949210414
+        },
+        "runHot_mixed_opcode_work": {
+          "samples": 5200,
+          "pooled_percent": 24.56538170823885,
+          "minimum_run_percent": 23.82845782448168,
+          "maximum_run_percent": 25.13738199239115
+        },
+        "memory_access_and_address_registry": {
+          "samples": 3982,
+          "pooled_percent": 18.8114134542706,
+          "minimum_run_percent": 18.35253947930004,
+          "maximum_run_percent": 19.289840777793437
+        },
+        "colon_boundaries_and_code_ranges": {
+          "samples": 3968,
+          "pooled_percent": 18.74527588813303,
+          "minimum_run_percent": 18.494807227201594,
+          "maximum_run_percent": 19.028685032661173
+        },
+        "next_opcode_kind": {
+          "samples": 1494,
+          "pooled_percent": 7.0578231292517,
+          "minimum_run_percent": 6.932506692968859,
+          "maximum_run_percent": 7.184521269028312
+        },
+        "outside_sigma": {
+          "samples": 0,
+          "pooled_percent": 0.0,
+          "minimum_run_percent": 0.0,
+          "maximum_run_percent": 0.0
+        }
+      },
+      "top_locations": [
+        {
+          "function": "push",
+          "file": "src/core/fast_loop.zig",
+          "line": 31,
+          "samples": 2069,
+          "pooled_percent": 9.77418745275888
+        },
+        {
+          "function": "next",
+          "file": "src/core/fast_loop.zig",
+          "line": 23,
+          "samples": 1494,
+          "pooled_percent": 7.0578231292517
+        },
+        {
+          "function": "memoryAddress",
+          "file": "src/forth.zig",
+          "line": 2948,
+          "samples": 1228,
+          "pooled_percent": 5.801209372637945
+        },
+        {
+          "function": "mayOverlap",
+          "file": "src/core/address_registry.zig",
+          "line": 117,
+          "samples": 890,
+          "pooled_percent": 4.204459561602419
+        },
+        {
+          "function": "pop",
+          "file": "src/core/fast_loop.zig",
+          "line": 27,
+          "samples": 785,
+          "pooled_percent": 3.708427815570673
+        },
+        {
+          "function": "readInt",
+          "file": "<zig-lib>/std/mem.zig",
+          "line": 1960,
+          "samples": 592,
+          "pooled_percent": 2.7966742252456536
+        },
+        {
+          "function": "eligible",
+          "file": "src/core/fast_loop.zig",
+          "line": 16,
+          "samples": 551,
+          "pooled_percent": 2.6029856386999244
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 156,
+          "samples": 537,
+          "pooled_percent": 2.5368480725623583
+        },
+        {
+          "function": "push",
+          "file": "src/core/fast_loop.zig",
+          "line": 30,
+          "samples": 454,
+          "pooled_percent": 2.1447467876039306
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 477,
+          "samples": 424,
+          "pooled_percent": 2.00302343159486
+        },
+        {
+          "function": "copyFrame",
+          "file": "src/core/fast_loop.zig",
+          "line": 106,
+          "samples": 370,
+          "pooled_percent": 1.7479213907785336
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 137,
+          "samples": 343,
+          "pooled_percent": 1.6203703703703702
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 476,
+          "samples": 342,
+          "pooled_percent": 1.6156462585034015
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 145,
+          "samples": 331,
+          "pooled_percent": 1.5636810279667421
+        },
+        {
+          "function": "codeAddress",
+          "file": "src/core/fast_loop.zig",
+          "line": 202,
+          "samples": 328,
+          "pooled_percent": 1.5495086923658352
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 143,
+          "samples": 326,
+          "pooled_percent": 1.5400604686318973
+        },
+        {
+          "function": "mayOverlap",
+          "file": "src/core/address_registry.zig",
+          "line": 116,
+          "samples": 326,
+          "pooled_percent": 1.5400604686318973
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 689,
+          "samples": 314,
+          "pooled_percent": 1.4833711262282692
+        },
+        {
+          "function": "swap__func_171",
+          "file": "<zig-lib>/std/mem.zig",
+          "line": 3945,
+          "samples": 306,
+          "pooled_percent": 1.445578231292517
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 758,
+          "samples": 297,
+          "pooled_percent": 1.403061224489796
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 656,
+          "samples": 274,
+          "pooled_percent": 1.2944066515495087
+        },
+        {
+          "function": "pop",
+          "file": "src/core/fast_loop.zig",
+          "line": 26,
+          "samples": 259,
+          "pooled_percent": 1.2235449735449735
+        },
+        {
+          "function": "mayOverlap",
+          "file": "src/core/address_registry.zig",
+          "line": 113,
+          "samples": 249,
+          "pooled_percent": 1.1763038548752835
+        },
+        {
+          "function": "enterColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 119,
+          "samples": 233,
+          "pooled_percent": 1.1007180650037793
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 691,
+          "samples": 231,
+          "pooled_percent": 1.0912698412698412
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 23,
+          "samples": 218,
+          "pooled_percent": 1.029856386999244
+        },
+        {
+          "function": "writeCell",
+          "file": "src/forth.zig",
+          "line": 2985,
+          "samples": 206,
+          "pooled_percent": 0.9731670445956161
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 371,
+          "samples": 204,
+          "pooled_percent": 0.9637188208616779
+        },
+        {
+          "function": "countedActive",
+          "file": "src/core/fast_loop.zig",
+          "line": 197,
+          "samples": 198,
+          "pooled_percent": 0.935374149659864
+        },
+        {
+          "function": "enterColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 114,
+          "samples": 192,
+          "pooled_percent": 0.9070294784580499
+        }
+      ]
+    },
+    "native": {
+      "total_samples": 19704,
+      "samples_per_run": [
+        6564,
+        6550,
+        6590
+      ],
+      "minimum_process_cpu_wall_ratio": 0.983368478199308,
+      "maximum_process_cpu_wall_ratio": 0.9872264089007956,
+      "groups": {
+        "colon_boundaries_and_code_ranges": {
+          "samples": 3446,
+          "pooled_percent": 17.488834754364596,
+          "minimum_run_percent": 16.84370257966616,
+          "maximum_run_percent": 17.97684338817794
+        },
+        "memory_access_and_address_registry": {
+          "samples": 2848,
+          "pooled_percent": 14.453917986195696,
+          "minimum_run_percent": 14.076335877862595,
+          "maximum_run_percent": 14.810318664643399
+        },
+        "runHot_mixed_opcode_work": {
+          "samples": 5287,
+          "pooled_percent": 26.832115306536743,
+          "minimum_run_percent": 25.944546008531383,
+          "maximum_run_percent": 27.86039453717754
+        },
+        "other": {
+          "samples": 2407,
+          "pooled_percent": 12.215793747462445,
+          "minimum_run_percent": 12.154779969650987,
+          "maximum_run_percent": 12.320610687022901
+        },
+        "stack_push_pop": {
+          "samples": 4360,
+          "pooled_percent": 22.127486804709704,
+          "minimum_run_percent": 21.411229135053112,
+          "maximum_run_percent": 22.531992687385742
+        },
+        "next_opcode_kind": {
+          "samples": 1356,
+          "pooled_percent": 6.881851400730817,
+          "minimum_run_percent": 6.824427480916031,
+          "maximum_run_percent": 6.9195751138088015
+        },
+        "outside_sigma": {
+          "samples": 0,
+          "pooled_percent": 0.0,
+          "minimum_run_percent": 0.0,
+          "maximum_run_percent": 0.0
+        }
+      },
+      "top_locations": [
+        {
+          "function": "push",
+          "file": "src/core/fast_loop.zig",
+          "line": 31,
+          "samples": 2303,
+          "pooled_percent": 11.687982135606983
+        },
+        {
+          "function": "next",
+          "file": "src/core/fast_loop.zig",
+          "line": 23,
+          "samples": 1356,
+          "pooled_percent": 6.881851400730817
+        },
+        {
+          "function": "memoryAddress",
+          "file": "src/forth.zig",
+          "line": 2948,
+          "samples": 946,
+          "pooled_percent": 4.801055623223711
+        },
+        {
+          "function": "pop",
+          "file": "src/core/fast_loop.zig",
+          "line": 27,
+          "samples": 923,
+          "pooled_percent": 4.684328055217215
+        },
+        {
+          "function": "mayOverlap",
+          "file": "src/core/address_registry.zig",
+          "line": 117,
+          "samples": 692,
+          "pooled_percent": 3.511977263499797
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 477,
+          "samples": 646,
+          "pooled_percent": 3.278522127486805
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 137,
+          "samples": 516,
+          "pooled_percent": 2.6187576126674785
+        },
+        {
+          "function": "enterColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 112,
+          "samples": 513,
+          "pooled_percent": 2.6035322777101095
+        },
+        {
+          "function": "push",
+          "file": "src/core/fast_loop.zig",
+          "line": 30,
+          "samples": 451,
+          "pooled_percent": 2.2888753552578156
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 689,
+          "samples": 419,
+          "pooled_percent": 2.1264717823792125
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 758,
+          "samples": 375,
+          "pooled_percent": 1.903166869671133
+        },
+        {
+          "function": "eligible",
+          "file": "src/core/fast_loop.zig",
+          "line": 16,
+          "samples": 319,
+          "pooled_percent": 1.618960617133577
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 156,
+          "samples": 318,
+          "pooled_percent": 1.6138855054811205
+        },
+        {
+          "function": "swap__func_171",
+          "file": "<zig-lib>/std/mem.zig",
+          "line": 3945,
+          "samples": 298,
+          "pooled_percent": 1.5123832724319937
+        },
+        {
+          "function": "pop",
+          "file": "src/core/fast_loop.zig",
+          "line": 26,
+          "samples": 271,
+          "pooled_percent": 1.3753552578156718
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 691,
+          "samples": 258,
+          "pooled_percent": 1.3093788063337393
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 704,
+          "samples": 252,
+          "pooled_percent": 1.2789281364190013
+        },
+        {
+          "function": "quickBuiltin",
+          "file": "src/forth.zig",
+          "line": 2681,
+          "samples": 241,
+          "pooled_percent": 1.2231019082419814
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 145,
+          "samples": 238,
+          "pooled_percent": 1.2078765732846122
+        },
+        {
+          "function": "binary",
+          "file": "src/core/integer_math.zig",
+          "line": 57,
+          "samples": 237,
+          "pooled_percent": 1.202801461632156
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 371,
+          "samples": 231,
+          "pooled_percent": 1.1723507917174179
+        },
+        {
+          "function": "codeAddress",
+          "file": "src/core/fast_loop.zig",
+          "line": 202,
+          "samples": 221,
+          "pooled_percent": 1.1215996751928543
+        },
+        {
+          "function": "mayOverlap",
+          "file": "src/core/address_registry.zig",
+          "line": 116,
+          "samples": 219,
+          "pooled_percent": 1.1114494518879416
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 23,
+          "samples": 216,
+          "pooled_percent": 1.0962241169305724
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 143,
+          "samples": 205,
+          "pooled_percent": 1.0403978887535525
+        },
+        {
+          "function": "writeCell",
+          "file": "src/forth.zig",
+          "line": 2985,
+          "samples": 190,
+          "pooled_percent": 0.9642712139667072
+        },
+        {
+          "function": "mayOverlap",
+          "file": "src/core/address_registry.zig",
+          "line": 113,
+          "samples": 178,
+          "pooled_percent": 0.903369874137231
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 135,
+          "samples": 174,
+          "pooled_percent": 0.8830694275274056
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 453,
+          "samples": 174,
+          "pooled_percent": 0.8830694275274056
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 266,
+          "samples": 169,
+          "pooled_percent": 0.8576938692651238
+        }
+      ]
+    }
+  }
+}

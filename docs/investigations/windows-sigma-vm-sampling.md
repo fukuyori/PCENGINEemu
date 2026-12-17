@@ -27,3 +27,50 @@ WPR CPU記録は開始時に `0xc5585011: Failed to enable the policy to profile
 通常Sleepの試験では約64 samples/secと粗かったため、main測定には高解像度timer版を使う。native CPUビルドのwarmup120後120 frameのpilotでは1,414 samplesを全件解決、Suspend/context/Resume失敗0。観測wall3.963833秒、区間process CPU3.828125秒。同じdriverを固定参照exeで通常実行したCPU/master/sample/stack終端と一致した。全PCM・画素・全時刻の状態一致試験ではない。
 
 [pilot結果](../measurements/windows-sigma-vm-pilot.json)。この短いpilotだけで主要ボトルネックや改善効果を確定しない。続く#2917では各ビルドで測定区間を延ばし、反復して傾向を確認する。
+
+## #2917 600フレームの反復観測
+
+10:40 JST開始、終了予定10:50 JST。各ビルドでwarmup120後600 frameを3回ずつ、通常参照control→baseline向け3回→通常参照control→native CPU向け3回の順に直列実行した。Sigmaのprofile/traceは付けていない。
+
+| ビルド | 各回のsamples | 全samples | 解決成功 | 区間process CPU/wall比 |
+| --- | --- | ---: | ---: | --- |
+| CPU=baseline | 7,029 / 7,042 / 7,097 | 21,168 | 全件 | 0.978〜0.989 |
+| CPU=native | 6,564 / 6,550 / 6,590 | 19,704 | 全件 | 0.983〜0.987 |
+
+全6 runでSuspend/context/Resume失敗0。同じ720 frameの固定参照exe通常実行とのCPU/master/sample/stack終端が一致した。CPU/wallは区間内のプロセス全threadのCPU時間を含み、main threadだけの実CPU時間ではない。観測中はCPUを使う他の自前計測・テスト・buildを行っていないが、OS/他アプリの活動や計測による偏りを排除した証明ではない。
+
+以下は最も内側のPDBソース行から重複なく分類した**サンプル比率**。CPU時間の厳密な内訳ではない。
+
+| 分類 | CPU=baseline | CPU=native | 分類に含む場所 |
+| --- | ---: | ---: | --- |
+| スタックpush/pop | 19.33% | 22.13% | fast_loop/forthのpush、pop |
+| 語の呼出し・復帰とコード範囲 | 18.75% | 17.49% | fast_loopのenterColon、leaveColon、copyFrame、eligible、codeAddress/Index |
+| メモリアクセス・アドレス登録管理 | 18.81% | 14.45% | memoryAddress、read/writeCell、address_registry、整数read/write |
+| 次Op種別の取得 | 7.06% | 6.88% | fast_loopのnext |
+| runHot内の混合処理 | 24.57% | 26.83% | 上記helperに分類されないrunHotの行 |
+| その他 | 11.49% | 12.22% | 演算、遅い操作への移行、実行経路判定等 |
+
+`runHot`にはOp本体の処理も含まれるため、約25%をそのままdispatchの管理費と呼ばない。push/popには必要な値の読書きも含み、メモリアクセス分類も検査だけの費用ではない。行への対応から、境界検査や一つのifだけが遅いと断定しない。同じ名前でも違うファイルの関数は分類時に区別した。
+
+[baselineの全run](../measurements/windows-sigma-vm-baseline.json)、[native CPUの全run](../measurements/windows-sigma-vm-native.json)、[分類とrun間の範囲](../measurements/windows-sigma-vm-summary.json)。CPU targetで数値は変わるが、スタック・呼出し復帰・メモリアクセスがいずれも観測される傾向は共通している。この結果は各既知ビルドの調査材料であり、固定参照exeの内訳と同一視しない。
+
+### 再現
+
+まず0.15.2の上記commitを新しいbuild内ディレクトリ `source-python` へarchive抽出する。cache/prefixはプロジェクトbuild内の絶対パスへ指定する。
+
+```powershell
+# source-python内。baseline向け。native CPU向けは -Dcpu=baseline を外し、prefixを分ける。
+$env:ZIG_GLOBAL_CACHE_DIR='<workspace>/build/NEW/global-cache'
+zig build -Doptimize=fast -Dstrip=false -Dcpu=baseline -j1 --prefix '<workspace>/build/NEW/symbols' --cache-dir '<workspace>/build/NEW/cache'
+```
+
+PE CodeViewとPDB GUIDが対応することを `llvm-readobj --coff-debug-directory` と `llvm-pdbutil dump -summary` で照合してから実行する。既定binaryや以前の出力を上書きしない。
+
+```powershell
+# workspace内。同じPCE固定source/ROMを準備した状態。
+python3 tools/sigma_vm_sample.py --reference 'D:\home\source\zig\forthz\zig-out\bin\sigma.exe' --symbols-exe build/NEW/symbols/bin/sigma.exe --source build/task-optimization/windows-afterburner-baseline/source --output build/NEW/steady-baseline --frames 600 --runs 3
+# native CPUビルドも、--symbols-exeと--outputを分けて上の終了後に実行する。
+python3 tools/sigma_vm_sample_summary.py --input build/NEW --output build/NEW/summary
+```
+
+集計は `steady-baseline` と `steady-native` のraw logsを使う。processの絶対IP、全inline chainとprivate path、Forth driver、ROMはbuild内に置き、公開するのはhash・相対ソース行・集計値のみとする。構文検査、実際のhelp、pilot、raw再集計一致を確認した。これは計測器の検証であり、Sigma最適化の回帰試験や速度改善の合格ではない。
