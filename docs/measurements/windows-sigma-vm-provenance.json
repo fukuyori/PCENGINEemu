@@ -1,4 +1,12 @@
 {
+  "_scope": {
+    "status": "out_of_scope_historical_reference",
+    "corrected_on": "2026-12-17",
+    "reason": "Sigma VM investigation departed from the emulator Forth-code improvement task.",
+    "followup_in_this_plan": false,
+    "emulator_improvement_result": false,
+    "reference": "../investigations/windows-sigma-vm-sampling.md"
+  },
   "status": "complete",
   "fixed_binary_source_identity": "user confirmed same source as current repository, full-size configuration; waiting for provenance information withdrawn",
   "reference": {

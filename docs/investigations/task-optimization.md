@@ -90,7 +90,7 @@ python3 tools/task_core_probe.py --sigma 'D:\home\source\zig\forthz\zig-out\bin\
 
 生値とhashは [描画診断JSON](../measurements/task-optimization-windows-render-diagnostic.json)。固定source/driver/logは `build/task-optimization/windows-afterburner-render-diagnostic/`、ROM本体はGit対象外。測定後にもbinary/source/tool hashを照合した。再現時は先のコマンドの出力先を新規ディレクトリとし、`--variants full no-render cpu-devices` を指定する。
 
-次に改善を調べる場合は、Windowsの現在のCPU・描画処理で何に時間がかかるかを、通常実行と別profileから特定する計画が候補となる。通常Forth処理の削減、Sigma実行系の改善、対応する負荷・精度の変更は異なる方針であり、今回のタスク分離の見送りを理由に自動的に着手しない。
+後続作業の対象は、Windowsの本エミュレーターのForthコードである。CPU・描画・音声の既存の採用/見送り/未検証を整理し、同じ案の繰返しを避ける。Sigma実行系の高速化調査や、精度・生成内容の削減へ対象を広げる方針は設けない。このタスク分離の見送りから、新たな実装へ自動的に進まない。
 
 ## 過去のM5資料の位置付け
 

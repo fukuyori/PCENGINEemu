@@ -1,4 +1,12 @@
 {
+  "_scope": {
+    "status": "out_of_scope_historical_reference",
+    "corrected_on": "2026-12-17",
+    "reason": "Sigma VM investigation departed from the emulator Forth-code improvement task.",
+    "followup_in_this_plan": false,
+    "emulator_improvement_result": false,
+    "reference": "../investigations/windows-sigma-vm-sampling.md"
+  },
   "method": "mutually exclusive groups of innermost PDB source locations; sample counts, not exact CPU time fractions",
   "limits": "diagnostic builds only; runHot is mixed opcode work and is not pure dispatch overhead; group costs cannot all be removed, and sampling fractions do not establish achievable speedups",
   "builds": {
