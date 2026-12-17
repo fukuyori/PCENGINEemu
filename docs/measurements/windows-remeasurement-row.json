@@ -1,0 +1,435 @@
+{
+  "frames": 120,
+  "runs": 3,
+  "warmup": 120,
+  "candidate_mode": "auto",
+  "baseline_mode": "auto",
+  "candidate_wait_mode": "default",
+  "baseline_wait_mode": "default",
+  "candidate_render_fast": "default",
+  "baseline_render_fast": "default",
+  "candidate_poll_mode": "default",
+  "baseline_poll_mode": "default",
+  "method": "full core; alternating order; normal build without profile; in-loop UTIME excludes startup and output",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "sigma_sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
+  "measurement_sha256": {
+    "compare_core.py": "f44c1d197df26cba603f7e9512cbf2a7dd6e4e736db5a57a4de92c8b491c449a",
+    "benchmark.py": "c7c5a8fcc7f48a468fcfb8f1d4dddcd66fded46a14aa1c2c25494091f1ded93d"
+  },
+  "workloads": {
+    "demo": {
+      "before": {
+        "seconds": [
+          1.936061,
+          1.878216,
+          1.901544
+        ],
+        "median_seconds": 1.901544,
+        "fps": 63.10661231083793,
+        "emulated_master_deltas": [
+          42915600,
+          42915600,
+          42915600
+        ],
+        "realtime_ratio": 1.0508233942547154
+      },
+      "after": {
+        "seconds": [
+          1.899661,
+          1.869339,
+          1.920913
+        ],
+        "median_seconds": 1.899661,
+        "fps": 63.16916544583481,
+        "emulated_master_deltas": [
+          42915600,
+          42915600,
+          42915600
+        ],
+        "realtime_ratio": 1.0518650013895574
+      },
+      "rom_sha256": "519b3f30c13ec23acc30a263e6170fdb936116fb0d64e22b4587e1d873bb1bbe",
+      "order": [
+        [
+          "before",
+          "after"
+        ],
+        [
+          "after",
+          "before"
+        ],
+        [
+          "before",
+          "after"
+        ]
+      ],
+      "state": {
+        "frame": 240,
+        "master": 85831206,
+        "cycles": 28607321,
+        "pc": 57551,
+        "a": 0,
+        "x": 32,
+        "y": 0,
+        "sp": 255,
+        "p": 7,
+        "samples": 191825,
+        "stack": 0
+      },
+      "counters": {
+        "before": [
+          {
+            "poll_entries": 239,
+            "poll_bulks": 216672,
+            "poll_iterations": 1986571,
+            "zero_tiles": 3600,
+            "black_rows": 46,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 239,
+            "poll_bulks": 216672,
+            "poll_iterations": 1986571,
+            "zero_tiles": 3600,
+            "black_rows": 46,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 239,
+            "poll_bulks": 216672,
+            "poll_iterations": 1986571,
+            "zero_tiles": 3600,
+            "black_rows": 46,
+            "gain_hits": 0,
+            "gain_misses": 0
+          }
+        ],
+        "after": [
+          {
+            "poll_entries": 239,
+            "poll_bulks": 216672,
+            "poll_iterations": 1986571,
+            "zero_tiles": 3600,
+            "black_rows": 46,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 239,
+            "poll_bulks": 216672,
+            "poll_iterations": 1986571,
+            "zero_tiles": 3600,
+            "black_rows": 46,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 239,
+            "poll_bulks": 216672,
+            "poll_iterations": 1986571,
+            "zero_tiles": 3600,
+            "black_rows": 46,
+            "gain_hits": 0,
+            "gain_misses": 0
+          }
+        ]
+      }
+    },
+    "six-waves": {
+      "before": {
+        "seconds": [
+          0.721414,
+          0.72452,
+          0.722316
+        ],
+        "median_seconds": 0.722316,
+        "fps": 166.13227451697043,
+        "emulated_master_deltas": [
+          42915600,
+          42915600,
+          42915600
+        ],
+        "realtime_ratio": 2.7663611499740948
+      },
+      "after": {
+        "seconds": [
+          0.722047,
+          0.722136,
+          0.721594
+        ],
+        "median_seconds": 0.722047,
+        "fps": 166.19416741569455,
+        "emulated_master_deltas": [
+          42915600,
+          42915600,
+          42915600
+        ],
+        "realtime_ratio": 2.7673917631465654
+      },
+      "rom_sha256": "5061c028c5dcd9a1637cbfb08594f2edbe668eb26e4bdaf12f3bbc317915f17c",
+      "order": [
+        [
+          "before",
+          "after"
+        ],
+        [
+          "after",
+          "before"
+        ],
+        [
+          "before",
+          "after"
+        ]
+      ],
+      "state": {
+        "frame": 240,
+        "master": 85831206,
+        "cycles": 28610384,
+        "pc": 58589,
+        "a": 147,
+        "x": 255,
+        "y": 0,
+        "sp": 255,
+        "p": 132,
+        "samples": 191825,
+        "stack": 0
+      },
+      "counters": {
+        "before": [
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 0,
+            "black_rows": 0,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 0,
+            "black_rows": 0,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 0,
+            "black_rows": 0,
+            "gain_hits": 0,
+            "gain_misses": 0
+          }
+        ],
+        "after": [
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 0,
+            "black_rows": 0,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 0,
+            "black_rows": 0,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 0,
+            "black_rows": 0,
+            "gain_hits": 0,
+            "gain_misses": 0
+          }
+        ]
+      }
+    },
+    "extra-0": {
+      "before": {
+        "seconds": [
+          3.58129,
+          3.507396,
+          3.542529
+        ],
+        "median_seconds": 3.542529,
+        "fps": 33.874105194339975,
+        "emulated_master_deltas": [
+          43079400,
+          43079400,
+          43079400
+        ],
+        "realtime_ratio": 0.5662095040124783
+      },
+      "after": {
+        "seconds": [
+          3.483727,
+          3.485729,
+          3.500297
+        ],
+        "median_seconds": 3.485729,
+        "fps": 34.426084184972495,
+        "emulated_master_deltas": [
+          43079400,
+          43079400,
+          43079400
+        ],
+        "realtime_ratio": 0.575435895343505
+      },
+      "rom_sha256": "53416fb12207212b5206d359b951a41566725c9bd8b9151e08c0e74bc0e36c2f",
+      "order": [
+        [
+          "before",
+          "after"
+        ],
+        [
+          "after",
+          "before"
+        ],
+        [
+          "before",
+          "after"
+        ]
+      ],
+      "state": {
+        "frame": 240,
+        "master": 86195613,
+        "cycles": 28114182,
+        "pc": 61014,
+        "a": 1,
+        "x": 6,
+        "y": 30,
+        "sp": 113,
+        "p": 4,
+        "samples": 192640,
+        "stack": 0
+      },
+      "counters": {
+        "before": [
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 13680,
+            "black_rows": 4067,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 13680,
+            "black_rows": 4067,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 13680,
+            "black_rows": 4067,
+            "gain_hits": 0,
+            "gain_misses": 0
+          }
+        ],
+        "after": [
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 13680,
+            "black_rows": 4067,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 13680,
+            "black_rows": 4067,
+            "gain_hits": 0,
+            "gain_misses": 0
+          },
+          {
+            "poll_entries": 0,
+            "poll_bulks": 0,
+            "poll_iterations": 0,
+            "zero_tiles": 13680,
+            "black_rows": 4067,
+            "gain_hits": 0,
+            "gain_misses": 0
+          }
+        ]
+      }
+    }
+  },
+  "prototype_options": {
+    "before": {
+      "POLL-RETRY": "default",
+      "VIDEO-ERASE": "default",
+      "PSG-GAIN-CACHE": "default"
+    },
+    "after": {
+      "POLL-RETRY": "default",
+      "VIDEO-ERASE": "default",
+      "PSG-GAIN-CACHE": "default"
+    }
+  },
+  "source_sha256": {
+    "before": {
+      "bus.fs": "99882b668b9e27f086d9c81f4e234b1dabaa274174fe9a19199a0c0ee5766099",
+      "cpu.fs": "82b00f5c359d1d1e0d1bdbe65a38f4d2f11193ce59dbfe01b2fa76e1f415098b",
+      "frame.fs": "69d41bd920bb31acbf91f5856fcd7baf9cccb7ecdb6f14a03fa329ecfa4d4b24",
+      "opcodes.fs": "81088c8273c95978b42ddfd167fc06094278d50c3e324a05b491bae1ba9839fd",
+      "pce.fs": "86dccee084a135bf4c341396d438fe6cf01ce3a6b450ea8ac2b6834a05ed5369",
+      "peripheral-body.fs": "3365152c39abc26d3088376a9aed11c0a894a22aef87561e4a30d08fad70c3c5",
+      "play.fs": "2d9f7f66132795b0eca2849dd92ce02c7be7d976d8347186d001ffcf50800926",
+      "psg.fs": "702469354532dd6d7beca8d40aa7266a7bfe2c04d48785e7f9cb4f9ee3592506",
+      "sprite-cache.fs": "e49c8efd2c88c715e365549db04db9dca6ae1334fb1254bb2380f91020d8e19f",
+      "sprite-descriptor.fs": "0b997b57058d419408cb830fda7b0135715c83ff4a135973ee1179b06b318801",
+      "sprite-fetch.fs": "0e816fa73bcb127105eb2414f078d52e5e265a20e27d974509b88bb76460786b",
+      "sprite-timed.fs": "b8a028f1fe1bdd8661aac686772f9cb71bf44267924572c308df23551f329450",
+      "system.fs": "e6dcf93d6f986b36cffb0bb7ebc12b5e0d1aaa7642283ad8e05f03bc99bca13a",
+      "video.fs": "0a9ca7e80511e76ec21c238155ebf79d25c0dd59ca336320e90acf7d267307c3",
+      "vram.fs": "2a7bdefd127c2e8d8c10aeca7d07ab6dcd59d89a93b844c70b4b61cd7eb2f512",
+      "wait.fs": "5c96c84ee9e714bb81201abb53a985e89a59bea069bce775b3cdebccfc49df09"
+    },
+    "after": {
+      "bus.fs": "99882b668b9e27f086d9c81f4e234b1dabaa274174fe9a19199a0c0ee5766099",
+      "cpu.fs": "82b00f5c359d1d1e0d1bdbe65a38f4d2f11193ce59dbfe01b2fa76e1f415098b",
+      "frame.fs": "69d41bd920bb31acbf91f5856fcd7baf9cccb7ecdb6f14a03fa329ecfa4d4b24",
+      "opcodes.fs": "81088c8273c95978b42ddfd167fc06094278d50c3e324a05b491bae1ba9839fd",
+      "pce.fs": "86dccee084a135bf4c341396d438fe6cf01ce3a6b450ea8ac2b6834a05ed5369",
+      "peripheral-body.fs": "3365152c39abc26d3088376a9aed11c0a894a22aef87561e4a30d08fad70c3c5",
+      "play.fs": "2d9f7f66132795b0eca2849dd92ce02c7be7d976d8347186d001ffcf50800926",
+      "psg.fs": "702469354532dd6d7beca8d40aa7266a7bfe2c04d48785e7f9cb4f9ee3592506",
+      "sprite-cache.fs": "e49c8efd2c88c715e365549db04db9dca6ae1334fb1254bb2380f91020d8e19f",
+      "sprite-descriptor.fs": "0b997b57058d419408cb830fda7b0135715c83ff4a135973ee1179b06b318801",
+      "sprite-fetch.fs": "0e816fa73bcb127105eb2414f078d52e5e265a20e27d974509b88bb76460786b",
+      "sprite-timed.fs": "b8a028f1fe1bdd8661aac686772f9cb71bf44267924572c308df23551f329450",
+      "system.fs": "e6dcf93d6f986b36cffb0bb7ebc12b5e0d1aaa7642283ad8e05f03bc99bca13a",
+      "video.fs": "9a4a5d2e43ecd6fd8d493151846b96ac02b5dd39694fee84a97be19e53e0cc77",
+      "vram.fs": "2a7bdefd127c2e8d8c10aeca7d07ab6dcd59d89a93b844c70b4b61cd7eb2f512",
+      "wait.fs": "5c96c84ee9e714bb81201abb53a985e89a59bea069bce775b3cdebccfc49df09"
+    }
+  },
+  "extra_rom_names": {
+    "extra-0": "input.pce"
+  }
+}

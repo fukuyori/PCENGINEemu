@@ -9,7 +9,7 @@
 | タスク | 対象 | 現在の状態 |
 | --- | --- | --- |
 | #2910 | 通常core、音声/描画除外診断 | 利用者の再開指示後に試行Cを直列実施。下記へ結果と負荷レビューを記録 |
-| #2911 | sprite行アドレス計算候補 | 未着手 |
+| #2911 | sprite行アドレス計算候補 | 試行Cで3ROMを再測定。主対象1.016倍で合格ライン未達 |
 | #2912 | ST0/ST1通常速度 | 未着手 |
 | #2913 | 新runの採否と関連記録の更新 | 未着手 |
 
@@ -52,7 +52,7 @@ python3 tools/windows_speed_remeasure.py --stage models --sigma 'D:\home\source\
 | audio群 full | 3.507727 | 0.571827 |
 | audio群 no-audio | 3.201435 | 0.626536 |
 | render群 full | 3.516030 | 0.570477 |
-| render群 no-render | 2.116043 | 0.947650 |
+| render群 no-render | 2.116043 | 0.947908 |
 | render群 cpu-devices | 1.843145 | 1.088256 |
 
 いずれもwarmup120後120 frame、交互3回。各群のCPU/master終端とモデルごとのsample数が決定的で、stack 0。PSG除外を排他的な費用や厳密上限にしない点は変わらない。新しい通常値からも実時間到達に約1.75倍が必要であり、この段階で本体実装には進まない。
@@ -62,3 +62,17 @@ python3 tools/windows_speed_remeasure.py --stage models --sigma 'D:\home\source\
 この限界を明記し、利用者の再開指示後に他の自前作業を止めて直列取得した結果として使用する。極小差は改善と判断せず、速度の合格ラインも変更しない。次の候補・モデル比較も同じ方法で再取得する。
 
 原データ: [audio群](../measurements/windows-remeasurement-baseline-audio.json)、[render群](../measurements/windows-remeasurement-baseline-render.json)、[匿名化した負荷ログとレビュー](../measurements/windows-remeasurement-baseline-load.json)。詳細processログ・固定source・driver・ROMはbuild内に保持。
+
+## 試行C: sprite行アドレス計算候補
+
+基準群の終了後、他の計測を並行せず、同じ隔離候補・AUTO/AUTO・warmup120後120 frameで3 ROMを各3回交互比較した。CPU/master/sample/stack終端はROMごとに一致し、既存のexact read列を含むgolden検証と同じ候補である。
+
+| ROM | before中央値秒 | after中央値秒 | 速度比 |
+| --- | ---: | ---: | ---: |
+| demo | 1.901544 | 1.899661 | 1.000991 |
+| six-waves | 0.722316 | 0.722047 | 1.000373 |
+| After Burner II | 3.542529 | 3.485729 | 1.016295 |
+
+After Burner IIの観測時間範囲はbefore3.507396〜3.581290秒、after3.483727〜3.500297秒でわずかに分離した。旧測定の0.24%差とは異なり、今回の中央値は約1.63%の速度差だった。ただし、1.10倍の合格ラインにも実時間到達にも届かないため不採用とする。小さな差を全場面の保証へ一般化しない。候補を本体へ適用せず、合格ラインも下げない。
+
+[性能JSON](../measurements/windows-remeasurement-row.json)、[匿名化負荷ログ](../measurements/windows-remeasurement-row-load.json)を保存。監視flagと背景負荷・process帰属の限界は基準群と同じ扱いで残す。
