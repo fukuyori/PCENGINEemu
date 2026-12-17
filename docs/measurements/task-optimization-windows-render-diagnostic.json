@@ -296,5 +296,6 @@
       "median_realtime_ratio": 1.0843912021208795
     }
   },
-  "required_speedup": 1.7472167009422135
+  "required_speedup": 1.7472167009422135,
+  "timing_validity": "provisional: user reported concurrent tasks; retained as history, not final acceptance evidence; remeasure under tque #2909"
 }

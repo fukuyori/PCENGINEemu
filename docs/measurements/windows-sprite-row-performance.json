@@ -431,5 +431,6 @@
   },
   "extra_rom_names": {
     "extra-0": "input.pce"
-  }
+  },
+  "timing_validity": "provisional: user reported concurrent tasks; retained as history, not final acceptance evidence; remeasure under tque #2909"
 }

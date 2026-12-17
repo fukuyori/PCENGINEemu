@@ -26,6 +26,7 @@ def main():
     parser.add_argument('--warmup', type=int, default=120)
     parser.add_argument('--frames', type=int, default=1)
     parser.add_argument('--reuse-logs', action='store_true', help='reparse saved successful run logs without executing Sigma')
+    parser.add_argument('--sprite-mode', type=int, choices=(0, 1), help='select existing ST0/ST1 after RESET')
     args = parser.parse_args()
     if args.warmup < 1 or args.frames < 1:
         parser.error('warmup and frames must be positive')
@@ -45,6 +46,8 @@ def main():
             raise RuntimeError('saved run parameters differ')
         if prior['sigma_sha256'] != sha(sigma) or prior['source_files'] != manifest['source_files']:
             raise RuntimeError('saved run binary/source differ')
+        if prior.get('sprite_mode') != args.sprite_mode:
+            raise RuntimeError('saved sprite mode differs')
     else:
         out.mkdir(parents=True, exist_ok=False)
     frozen = out/'source'
@@ -61,6 +64,7 @@ def main():
         raise RuntimeError('frozen ROM changed')
     benchmark.ROOT = frozen
     report = {'status': 'running', 'warmup': args.warmup, 'profile_frames': args.frames,
+              'sprite_mode': args.sprite_mode,
               'sigma_sha256': sha(sigma), 'rom_sha256': sha(rom), 'source_files': manifest['source_files'],
               'tool_sha256': {p.name: sha(p) for p in [Path(__file__), ROOT/'tools/benchmark.py']},
               'method': 'separate --profile warmup and warmup+frames; normal control has identical emulated terminal state',
@@ -74,6 +78,9 @@ def main():
 
     def invoke(label, frames, profile):
         text = benchmark.script('full', rom.as_posix(), frames)
+        if args.sprite_mode is not None:
+            text = benchmark.replace_once(text, "LOAD-ROM RESET ' DRAIN IS PCM-FULL",
+                "LOAD-ROM RESET ' DRAIN IS PCM-FULL " + str(args.sprite_mode) + ' ST-ENABLED !')
         text = benchmark.replace_once(text, f' {frames} 0 DO RUN-FRAME DRAIN LOOP',
                                       f' {frames} 0 ?DO RUN-FRAME DRAIN LOOP')
         text = benchmark.replace_once(text, ': MEASURE\n',

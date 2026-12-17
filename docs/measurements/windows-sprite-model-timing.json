@@ -123,5 +123,6 @@
     "median_seconds": 13.986591,
     "median_realtime_ratio": 0.14340975496029165
   },
-  "observed_speed_ratio": 0.2501871971519007
+  "observed_speed_ratio": 0.2501871971519007,
+  "timing_validity": "provisional: user reported concurrent tasks; retained as history, not final acceptance evidence; remeasure under tque #2909"
 }

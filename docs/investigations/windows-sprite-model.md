@@ -1,5 +1,7 @@
 # Windowsでの既存スプライト取得モデルの隔離評価
 
+> 2026-12-17再測定通知: 利用者から他タスク並行の申告があったため、この文書の旧速度値と速度に基づく採否は暫定へ戻した。#2909配下で全速度群を直列再測定する。画像・state・PCM・profile演算数の確認は速度測定と区別して保持する。
+
 2026-12-17、ロク。tque #2895配下 #2896〜#2899。利用者が「既存のスプライト取得モデルも隔離評価する」を選択したため着手した。既定OFFのST0と既存optional ST1を比較し、取得モデルの差と速度の差を分ける。新しい取得モデルやIRQを実装する作業ではない。
 
 対象はWindows/Ryzen 7 7700、After Burner II、押下なし、指定Sigma 0.15.2。source/ROM/binaryは [基準manifest](../task-optimization-baseline.json) と同じ。主目標は実時間比1.0以上、最低速度比1.10以上。ただしCPU待ち等で仕事量が変わるモデル比較を、同値な計算の高速化と呼ばない。既定設定・本体は変更しない。
@@ -70,3 +72,18 @@ python3 tools/task_core_probe.py --sigma 'D:\home\source\zig\forthz\zig-out\bin\
 ```
 
 速度比較は最後のコマンドのmodeと出力先を切り替えて上記順序で反復する。ST1の画素・PCM・CPU待ちの差を記録済みであり、速度だけで既定ONにしない。
+
+## #2908 ST1のprofile診断（速度値と別の記録）
+
+Sigmaの `--profile` をST1で使い、warmup120とさらに1 frameを進めたprocessの差分を取得した。同じST1の非profile実行とのCPU/master/sample/stack終端は一致し、全差分は非負。frame121のSELF差分合計は92,033,212演算だった。ST0で取得済みの21,296,746演算と同じ区間だが、通常inlineを止める診断値であり、時間割合や採用速度比に変換しない。
+
+| 語 | calls/frame | SELF演算 |
+| --- | ---: | ---: |
+| ST-STABLE? | 132,049 | 15,845,880 |
+| ST-S | 1,455,181 | 11,641,448 |
+| DOT-DIVISOR | 536,331 | 6,435,972 |
+| HV-HSTART | 257,562 | 6,181,488 |
+| REG@ | 795,341 | 3,976,705 |
+| ST-NEXT-BOUNDARY | 43,306 | 2,764,152 |
+
+既存ST1では取得条件確認と時刻管理の演算が多いことを確認した。待ち加速の無効化と合わせて今後の設計材料になるが、新しい最適化の効果を示した記録ではない。[profile JSON](../measurements/windows-sprite-model-profile.json)を参照。速度採否は利用者申告を受けて別途再測定する。
