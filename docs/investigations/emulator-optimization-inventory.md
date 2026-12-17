@@ -68,3 +68,5 @@
 - 過去の[既存native機能の適用評価](sigma-native-trial.md)は進入0で見送り済み。新しいnative backend開発やSigma VM高速化の計画に転用しない。[今回逸脱したVM調査](windows-sigma-vm-sampling.md)と関連7JSONは対象外参考であり、本一覧の改善成果には数えない。
 
 目標はWindows/After Burner IIの意味を維持した実時間到達。最低速度比1.10、最終実時間比1.0等の[合格ライン](../TASK_OPTIMIZATION_PLAN.md)を維持する。今回行ったのは文書・tque・既存候補の整理までであり、速度改善や全回帰の新しい成功を報告する作業ではない。
+
+後続の作業4は#2924で別に実施した。[追加案の選別結果](emulator-new-candidate-screening.md)では、spriteの可視区間化・固定出力bitの組立て等を照合したが、合格ラインへつながる効果根拠がなく試作候補は選定しなかった。これは上記#2923の既存採否を変更するものではない。
