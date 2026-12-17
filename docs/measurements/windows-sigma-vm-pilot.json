@@ -1,0 +1,652 @@
+{
+  "status": "complete",
+  "reference_sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
+  "symbols_exe_sha256": "3eae1451776dd4e2517f1c4b8e8182473e6099df1dea892289300ea6cc573061",
+  "rom_sha256": "53416fb12207212b5206d359b951a41566725c9bd8b9151e08c0e74bc0e36c2f",
+  "pce_source_files": [
+    {
+      "path": "emu/pce/bus.fs",
+      "sha256": "99882b668b9e27f086d9c81f4e234b1dabaa274174fe9a19199a0c0ee5766099"
+    },
+    {
+      "path": "emu/pce/cpu.fs",
+      "sha256": "82b00f5c359d1d1e0d1bdbe65a38f4d2f11193ce59dbfe01b2fa76e1f415098b"
+    },
+    {
+      "path": "emu/pce/frame.fs",
+      "sha256": "69d41bd920bb31acbf91f5856fcd7baf9cccb7ecdb6f14a03fa329ecfa4d4b24"
+    },
+    {
+      "path": "emu/pce/opcodes.fs",
+      "sha256": "81088c8273c95978b42ddfd167fc06094278d50c3e324a05b491bae1ba9839fd"
+    },
+    {
+      "path": "emu/pce/pce.fs",
+      "sha256": "86dccee084a135bf4c341396d438fe6cf01ce3a6b450ea8ac2b6834a05ed5369"
+    },
+    {
+      "path": "emu/pce/peripheral-body.fs",
+      "sha256": "3365152c39abc26d3088376a9aed11c0a894a22aef87561e4a30d08fad70c3c5"
+    },
+    {
+      "path": "emu/pce/play.fs",
+      "sha256": "2d9f7f66132795b0eca2849dd92ce02c7be7d976d8347186d001ffcf50800926"
+    },
+    {
+      "path": "emu/pce/psg.fs",
+      "sha256": "702469354532dd6d7beca8d40aa7266a7bfe2c04d48785e7f9cb4f9ee3592506"
+    },
+    {
+      "path": "emu/pce/sprite-cache.fs",
+      "sha256": "e49c8efd2c88c715e365549db04db9dca6ae1334fb1254bb2380f91020d8e19f"
+    },
+    {
+      "path": "emu/pce/sprite-descriptor.fs",
+      "sha256": "0b997b57058d419408cb830fda7b0135715c83ff4a135973ee1179b06b318801"
+    },
+    {
+      "path": "emu/pce/sprite-fetch.fs",
+      "sha256": "0e816fa73bcb127105eb2414f078d52e5e265a20e27d974509b88bb76460786b"
+    },
+    {
+      "path": "emu/pce/sprite-timed.fs",
+      "sha256": "b8a028f1fe1bdd8661aac686772f9cb71bf44267924572c308df23551f329450"
+    },
+    {
+      "path": "emu/pce/system.fs",
+      "sha256": "e6dcf93d6f986b36cffb0bb7ebc12b5e0d1aaa7642283ad8e05f03bc99bca13a"
+    },
+    {
+      "path": "emu/pce/video.fs",
+      "sha256": "0a9ca7e80511e76ec21c238155ebf79d25c0dd59ca336320e90acf7d267307c3"
+    },
+    {
+      "path": "emu/pce/vram.fs",
+      "sha256": "2a7bdefd127c2e8d8c10aeca7d07ab6dcd59d89a93b844c70b4b61cd7eb2f512"
+    },
+    {
+      "path": "emu/pce/wait.fs",
+      "sha256": "5c96c84ee9e714bb81201abb53a985e89a59bea069bce775b3cdebccfc49df09"
+    }
+  ],
+  "driver_sha256": "23ca3626e2ff083d6fd8429a18c87e847aa4e1964598648902dddf8d7ffbc7cd",
+  "warmup": 120,
+  "frames": 120,
+  "tools": {
+    "sigma_vm_sample.py": "a3be7b6819c84bc0396684468db56a06e2c30e0f44458f6eef4230e04a90eb4b",
+    "windows_ip_sample.ps1": "2d811c44f6ffcd969414ea83ef675aa562c23803aeeeab6750aff6bced3d0ccf"
+  },
+  "executable_sections": {
+    "reference": [
+      {
+        "name": ".text",
+        "rva": 4096,
+        "virtual_size": 1725238,
+        "raw_size": 1725440,
+        "sha256": "707975e0fb4426d5cf84888d5a8c6fa5cbee85a879e64f9ade5df655ea975f77"
+      }
+    ],
+    "symbols": [
+      {
+        "name": ".text",
+        "rva": 4096,
+        "virtual_size": 1843718,
+        "raw_size": 1844224,
+        "sha256": "4806b0fe4f835e9dc9fe950b4ee2ebca8a6089464ac03bb297a1cae662ed0bf3"
+      }
+    ]
+  },
+  "method": "high-resolution timer with jittered 1-4ms SuspendThread/GetThreadContext/ResumeThread on own main thread; only between stdout ready/done markers; separate normal reference control",
+  "limits": "wall-time instruction-pointer sampling, not ETW CPU-weighted stacks; suspension and scheduling bias remain. Symbol-build results do not automatically apply to the fixed binary. Not a speed benchmark or a whole-state/PCM/image equivalence test.",
+  "runs": [
+    {
+      "terminal_state": [
+        240,
+        86195613,
+        28114182,
+        61014,
+        1,
+        6,
+        30,
+        113,
+        4,
+        192640,
+        0
+      ],
+      "samples": 1414,
+      "sigma_samples": 1414,
+      "resolved_samples": 1414,
+      "summary": "exit=0 samples=1414 failures=0 ready=1 done=1 interval_seconds=3.963833 interval_process_cpu_seconds=3.828125 total_process_cpu_seconds=6.734375",
+      "top_functions": [
+        {
+          "function": "runHot",
+          "samples": 408
+        },
+        {
+          "function": "push",
+          "samples": 224
+        },
+        {
+          "function": "leaveColon",
+          "samples": 114
+        },
+        {
+          "function": "next",
+          "samples": 105
+        },
+        {
+          "function": "pop",
+          "samples": 81
+        },
+        {
+          "function": "mayOverlap",
+          "samples": 75
+        },
+        {
+          "function": "memoryAddress",
+          "samples": 62
+        },
+        {
+          "function": "enterColon",
+          "samples": 62
+        },
+        {
+          "function": "fastSlowOperation",
+          "samples": 30
+        },
+        {
+          "function": "writeCell",
+          "samples": 29
+        },
+        {
+          "function": "eligible",
+          "samples": 29
+        },
+        {
+          "function": "binary",
+          "samples": 29
+        },
+        {
+          "function": "quickBuiltin",
+          "samples": 25
+        },
+        {
+          "function": "swap__func_171",
+          "samples": 21
+        },
+        {
+          "function": "codeAddress",
+          "samples": 16
+        },
+        {
+          "function": "classify",
+          "samples": 11
+        },
+        {
+          "function": "wordId",
+          "samples": 10
+        },
+        {
+          "function": "written",
+          "samples": 9
+        },
+        {
+          "function": "copyBackwards__func_158",
+          "samples": 9
+        },
+        {
+          "function": "truth",
+          "samples": 9
+        },
+        {
+          "function": "countedActive",
+          "samples": 7
+        },
+        {
+          "function": "readCell",
+          "samples": 7
+        },
+        {
+          "function": "synonymTarget",
+          "samples": 6
+        },
+        {
+          "function": "readInt",
+          "samples": 4
+        },
+        {
+          "function": "cellWritten",
+          "samples": 4
+        },
+        {
+          "function": "executeBuiltin",
+          "samples": 4
+        },
+        {
+          "function": "memorySize",
+          "samples": 4
+        },
+        {
+          "function": "peek",
+          "samples": 3
+        },
+        {
+          "function": "codeIndex",
+          "samples": 3
+        },
+        {
+          "function": "execute",
+          "samples": 3
+        },
+        {
+          "function": "active",
+          "samples": 2
+        },
+        {
+          "function": "memsetSmallPowerOf2__func_25",
+          "samples": 2
+        },
+        {
+          "function": "executeBuiltinMode",
+          "samples": 2
+        },
+        {
+          "function": "writeInt",
+          "samples": 1
+        },
+        {
+          "function": "requireDepth",
+          "samples": 1
+        },
+        {
+          "function": "flooredDivision",
+          "samples": 1
+        },
+        {
+          "function": "execute__func_923",
+          "samples": 1
+        },
+        {
+          "function": "copyFrame",
+          "samples": 1
+        }
+      ],
+      "top_locations": [
+        {
+          "function": "push",
+          "file": "src/core/fast_loop.zig",
+          "line": 31,
+          "samples": 175
+        },
+        {
+          "function": "next",
+          "file": "src/core/fast_loop.zig",
+          "line": 23,
+          "samples": 105
+        },
+        {
+          "function": "memoryAddress",
+          "file": "src/forth.zig",
+          "line": 2948,
+          "samples": 62
+        },
+        {
+          "function": "pop",
+          "file": "src/core/fast_loop.zig",
+          "line": 27,
+          "samples": 52
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 137,
+          "samples": 45
+        },
+        {
+          "function": "mayOverlap",
+          "file": "src/core/address_registry.zig",
+          "line": 117,
+          "samples": 43
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 266,
+          "samples": 40
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 477,
+          "samples": 37
+        },
+        {
+          "function": "enterColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 112,
+          "samples": 36
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 689,
+          "samples": 33
+        },
+        {
+          "function": "eligible",
+          "file": "src/core/fast_loop.zig",
+          "line": 16,
+          "samples": 29
+        },
+        {
+          "function": "quickBuiltin",
+          "file": "src/forth.zig",
+          "line": 2681,
+          "samples": 23
+        },
+        {
+          "function": "push",
+          "file": "src/core/fast_loop.zig",
+          "line": 30,
+          "samples": 23
+        },
+        {
+          "function": "pop",
+          "file": "src/core/fast_loop.zig",
+          "line": 26,
+          "samples": 22
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 691,
+          "samples": 22
+        },
+        {
+          "function": "swap__func_171",
+          "file": "<zig-lib>/std/mem.zig",
+          "line": 3945,
+          "samples": 20
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 371,
+          "samples": 20
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 156,
+          "samples": 19
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 356,
+          "samples": 18
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 23,
+          "samples": 17
+        },
+        {
+          "function": "writeCell",
+          "file": "src/forth.zig",
+          "line": 2985,
+          "samples": 17
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 758,
+          "samples": 17
+        },
+        {
+          "function": "codeAddress",
+          "file": "src/core/fast_loop.zig",
+          "line": 202,
+          "samples": 16
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 143,
+          "samples": 14
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 704,
+          "samples": 14
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 453,
+          "samples": 14
+        },
+        {
+          "function": "binary",
+          "file": "src/core/integer_math.zig",
+          "line": 57,
+          "samples": 14
+        },
+        {
+          "function": "mayOverlap",
+          "file": "src/core/address_registry.zig",
+          "line": 113,
+          "samples": 14
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 656,
+          "samples": 13
+        },
+        {
+          "function": "fastSlowOperation",
+          "file": "src/forth.zig",
+          "line": 2620,
+          "samples": 13
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 145,
+          "samples": 12
+        },
+        {
+          "function": "push",
+          "file": "src/core/fast_loop.zig",
+          "line": 32,
+          "samples": 12
+        },
+        {
+          "function": "classify",
+          "file": "src/core/fast_loop.zig",
+          "line": 165,
+          "samples": 11
+        },
+        {
+          "function": "wordId",
+          "file": "src/forth.zig",
+          "line": 1815,
+          "samples": 10
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 759,
+          "samples": 10
+        },
+        {
+          "function": "enterColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 119,
+          "samples": 10
+        },
+        {
+          "function": "mayOverlap",
+          "file": "src/core/address_registry.zig",
+          "line": 116,
+          "samples": 10
+        },
+        {
+          "function": "leaveColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 157,
+          "samples": 10
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 636,
+          "samples": 10
+        },
+        {
+          "function": "copyBackwards__func_158",
+          "file": "<zig-lib>/std/mem.zig",
+          "line": 268,
+          "samples": 9
+        },
+        {
+          "function": "binary",
+          "file": "src/core/integer_math.zig",
+          "line": 31,
+          "samples": 9
+        },
+        {
+          "function": "truth",
+          "file": "src/core/integer_math.zig",
+          "line": 97,
+          "samples": 9
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 547,
+          "samples": 9
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 603,
+          "samples": 9
+        },
+        {
+          "function": "enterColon",
+          "file": "src/core/fast_loop.zig",
+          "line": 114,
+          "samples": 9
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 715,
+          "samples": 8
+        },
+        {
+          "function": "countedActive",
+          "file": "src/core/fast_loop.zig",
+          "line": 197,
+          "samples": 7
+        },
+        {
+          "function": "readCell",
+          "file": "src/forth.zig",
+          "line": 2979,
+          "samples": 7
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 718,
+          "samples": 7
+        },
+        {
+          "function": "push",
+          "file": "src/forth.zig",
+          "line": 2917,
+          "samples": 7
+        },
+        {
+          "function": "push",
+          "file": "src/forth.zig",
+          "line": 2916,
+          "samples": 7
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 361,
+          "samples": 7
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 569,
+          "samples": 7
+        },
+        {
+          "function": "writeCell",
+          "file": "src/forth.zig",
+          "line": 2984,
+          "samples": 6
+        },
+        {
+          "function": "synonymTarget",
+          "file": "src/forth.zig",
+          "line": 1309,
+          "samples": 6
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 348,
+          "samples": 6
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 757,
+          "samples": 6
+        },
+        {
+          "function": "fastSlowOperation",
+          "file": "src/forth.zig",
+          "line": 2621,
+          "samples": 6
+        },
+        {
+          "function": "writeCell",
+          "file": "src/core/fast_loop.zig",
+          "line": 45,
+          "samples": 6
+        },
+        {
+          "function": "runHot",
+          "file": "src/core/fast_loop.zig",
+          "line": 351,
+          "samples": 6
+        }
+      ]
+    }
+  ],
+  "executable_sections_identical": false,
+  "reference_terminal_state": [
+    240,
+    86195613,
+    28114182,
+    61014,
+    1,
+    6,
+    30,
+    113,
+    4,
+    192640,
+    0
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "status": "complete",
+  "fixed_binary_source_identity": "unknown; version display and timestamp do not establish commit/build options",
+  "reference": {
+    "sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
+    "version": "0.15.2",
+    "executable_sections": [
+      {
+        "name": ".text",
+        "rva": 4096,
+        "virtual_size": 1725238,
+        "raw_size": 1725440,
+        "sha256": "707975e0fb4426d5cf84888d5a8c6fa5cbee85a879e64f9ade5df655ea975f77"
+      }
+    ],
+    "debug_directory": "Repro only; no CodeView/PDB link",
+    "adjacent_pdb_guid": "F4795973-C1BB-DCA5-4C4C-44205044422E",
+    "adjacent_pdb_sha256": "f3a0f325c674ccd3e994afc62a89306dff3ba04a5901e22d0faa0103408dd27b",
+    "adjacent_pdb_correspondence": "unconfirmed; not used to resolve fixed executable addresses"
+  },
+  "source": {
+    "commit": "3d185534b85b34e702bdf8b1cd3cad17daee04be",
+    "version": "0.15.2",
+    "archive_sha256": "bd1b85ee43a7436673b13f3c922137d3a06b1a5ba999d9ef5464e65db841f2d1",
+    "archive_regular_files_verified": 2381,
+    "reason": "known version-0.15.2 source preceding current version-0.15.3 HEAD; not asserted to be fixed binary source"
+  },
+  "zig_version": "0.17.1",
+  "builds": {
+    "baseline": {
+      "sha256": "37403c35fa33293970275a0c1806c8c650f79f29e7332175be332b039a0349e8",
+      "pdb_sha256": "333e6e30f7ede21ca1cf739850f940e87196c327d4eebac7b3cf99d21991faba",
+      "pdb_guid": "2182EB6C-88BE-9EA6-4C4C-44205044422E",
+      "exe_codeview_pdb_guid_matches": true,
+      "cpu": "baseline",
+      "optimize": "fast",
+      "strip": false,
+      "native_code": "off (default)",
+      "fast_loop": "on (default)",
+      "executable_sections": [
+        {
+          "name": ".text",
+          "rva": 4096,
+          "virtual_size": 1709782,
+          "raw_size": 1710080,
+          "sha256": "d479faf643011d07efd50bce9da747a2ae01089a7ba235057f79189acf2eb3da"
+        }
+      ],
+      "executable_sections_identical_to_reference": false
+    },
+    "native": {
+      "sha256": "3eae1451776dd4e2517f1c4b8e8182473e6099df1dea892289300ea6cc573061",
+      "pdb_sha256": "78dfed56616bd32f6f3c6260f8be00a49b0c160ba6ee39f5bb341361f8eb36fe",
+      "pdb_guid": "7E099F1A-8A00-8505-4C4C-44205044422E",
+      "exe_codeview_pdb_guid_matches": true,
+      "cpu": "native default",
+      "optimize": "fast",
+      "strip": false,
+      "native_code": "off (default)",
+      "fast_loop": "on (default)",
+      "executable_sections": [
+        {
+          "name": ".text",
+          "rva": 4096,
+          "virtual_size": 1843718,
+          "raw_size": 1844224,
+          "sha256": "4806b0fe4f835e9dc9fe950b4ee2ebca8a6089464ac03bb297a1cae662ed0bf3"
+        }
+      ],
+      "executable_sections_identical_to_reference": false
+    }
+  },
+  "recorder": {
+    "tool": "WPR CPU filemode",
+    "start_failed": true,
+    "error": "0xc5585011: Failed to enable the policy to profile system performance",
+    "status_after_attempt": "WPR is not recording",
+    "fallback": "user-mode own-process main-thread instruction-pointer sampling"
+  },
+  "limits": "Diagnostic executable sections differ from fixed binary; no address mapping or sampled time shares transferred to reference. Only pilot CPU/master/sample/stack terminal equivalence checked, not full machine state/PCM/images."
+}
