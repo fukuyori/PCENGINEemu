@@ -1,12 +1,14 @@
 # Windows Sigma VMの実行位置の調査
 
+> 現在の状態（#2919）: レモンが「現在のSigmaとソースは同一、フルサイズ構成」と確認したため、生成元情報待ちは解除した。既存cacheに固定exeと完全一致する実行体と対応COFF objectが見つかり、**普段の固定exeそのもの**を3回観測した。19,822 samplesの99.894%を関数へ対応付け、約90.08%が通常VMのrunHot内だった。下記の隔離ビルドの行単位の参考値と、最後の固定版の直接観測を区別する。
+
 2026-12-17、ロク。tque #2915（子#2916〜#2919）。レモンが「SigmaのVMで実際に時間を使う処理を調べる」を選択したため着手した。エミュレーター本体、参照Sigmaソース、既定実行ファイルを変更しない。native backendの再開や、最適化の本体実装は含めない。
 
 ## #2916 固定バイナリとデバッグ情報
 
 10:30 JST着手、子作業は10:32 JST開始記録、終了予定10:45 JST。固定Sigmaは表示0.15.2、SHA-256 `02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7`。参照リポジトリのHEADは0.15.3の `1ebef4a`。版表示やファイル更新日だけでビルド元を決めない。
 
-`llvm-readobj --file-headers --coff-debug-directory`では、固定exeにCodeView/PDBリンクがなく、Reproエントリだけだった。隣のPDBはGUID `F4795973-C1BB-DCA5-4C4C-44205044422E` を持つが対応を確認できないため、固定exeのアドレス解決には使わない。**固定exeのビルド元commitと全オプションは未同定**である。
+`llvm-readobj --file-headers --coff-debug-directory`では、固定exeにCodeView/PDBリンクがなく、Reproエントリだけだった。隣のPDBはGUID `F4795973-C1BB-DCA5-4C4C-44205044422E` を持つが対応を確認できないため、固定exeのアドレス解決には使わない。**この時点では固定exeの生成元を未同定と扱っていた**。後の利用者確認とcache照合は#2919を参照。
 
 既知の0.15.2ソース `3d185534b85b34e702bdf8b1cd3cad17daee04be` をgit archiveでbuild内へ抽出し、Zig 0.17.1、`-Doptimize=fast -Dstrip=false -j1` で、CPU=baselineとCPU=native既定の2種類を隔離ビルドした。native-codeは既定off、fast-loopは既定on。元リポジトリや既定binaryへ出力していない。
 
@@ -92,11 +94,50 @@ python3 tools/sigma_vm_sample_summary.py --input build/NEW --output build/NEW/su
 ### 得られたことと未確定のこと
 
 - 確認済み: 通常inline/fast-loopで動く既知の0.15.2ビルドでは、スタック・呼出し復帰・メモリアクセスに継続してサンプルが現れる。Forth語のprofile演算数だけでは見えなかったVM側の調査箇所を絞れた。
-- 未確定: 固定参照exe自身の対応ソースと厳密なCPU時間内訳、各処理で削減できる部分、変更後の全体速度、全状態/画像/PCMの意味保存。
+- この段階で未確定だったこと: 固定参照exe自身の対応ソースと厳密なCPU時間内訳、各処理で削減できる部分、変更後の全体速度、全状態/画像/PCMの意味保存。対応ソースについては後の利用者確認を#2919へ反映した。
 - 採否: 今回は最適化を実装しない。既存の固定版測定から実時間到達には約42.8%の処理時間削減（約1.75倍）が必要だが、その効果を裏付ける具体的な意味保存案はまだない。サンプル比率の合計から達成できると見積もらず、最低1.10倍・最終実時間比1.0という条件も下げない。
 
 これはVM改善が不可能という判断ではない。読み取りと計測で確認した範囲を記録し、効果未確認の本体改修へ自動的に進まないという判断である。既定SigmaやPCEに新しい最適化を組み込んでいないため、それらの全回帰・長時間音声試験を実行済みともしていない。
 
-固定参照exeへの対応をさらに詰めるには、そのexeを生成したcommitとbuildコマンド（Zig版・CPU指定・optimize・各-D指定）の情報が必要になる。現行HEADや版表示から推測せず、レモンに確認する。ここまでの隔離版の結果は保持し、対応が判明した場合も固定版と異なるビルドの比率を無条件に流用しない。
+当時は固定参照exeへの対応を詰めるため、レモンへ生成元commitとbuildコマンドを確認した。しかし、レモンから現在のexeとソースは同一・フルサイズ構成と確認を受けた。生成元情報待ちは解除し、機械語の完全一致を利用者の確認待ち条件とする扱いも取り消した。隔離版の結果は保持し、異なるビルドの数値を固定版の正確な内訳には読み替えない。
 
-この後続実作業を#2919「固定Sigmaのビルド条件を照合して実行位置を再確認する」として残す。生成元情報が得られた後、対応するコードとシンボルを用意し、固定版との対応を確認してから再観測・判定する。現時点では未着手で、親#2915は情報待ちとする。#2916〜#2918の隔離調査・記録の完了を、固定版の内訳確定とは扱わない。
+## #2919 現行ソース確認と固定exeの直接観測
+
+利用者確認後、11:19 JST開始、終了予定11:35 JST。追加の再ビルドを前提とせず、既存の `.zig-cache` を読取りで確認した。1,696個のsigma.exe中、固定版と同じサイズの1個がSHA-256も完全一致した。
+
+そのcache directory `o/902969be4bcb3e7e2d6f47c9f7d31787/` に、同時に生成された `sigma_zcu.obj` が残っていた。objectのSHA-256は `c46ae4b881a318befa46b574b9629b88d7ad09196bb99015cc5a2e7bd6c37f07`。`tools/coff_function_map.py`でCOFFの関数sectionと固定exeの機械語を照合した。再リンク・再ビルドやexeの置換は行っていない。
+
+### 関数位置の照合
+
+link時に埋め込まれるrelocation bytesを除いた全byteが、一意の位置で一致した関数だけを採用する。不一致・多重一致・未対応relocationは採用しない。同じ範囲へfoldされた同一コードのaliasはraw mapに併記し、それ以外の範囲重複はerrorにする。1,559の関数範囲を得た。
+
+`core.fast_loop.runHot`はRVA389,888、サイズ11,452 bytes。relocation116 bytes以外の11,336 bytesが全て一致した。対応付けの検査として、メモリ上のexeコピーだけで入口の非relocation byteを1つ変え、当該関数が一致しなくなることを確認した。実行ファイルやobjectは書き換えていない。
+
+この方法で分かるのは関数範囲である。PDBのような行番号やinlineされたhelperの内訳は得られない。隔離版の行単位集計の比率を、この関数照合から再現したとは主張しない。
+
+### 普段の固定exeでの結果
+
+参照・計測対象の両方に、従来から使っている同じ `forthz/zig-out/bin/sigma.exe` を指定した。warmup120後600 frame、通常controlの後に3回を直列観測した。新しい計測用exeは作成していない。
+
+| run | samples | 関数対応成功 | runHot samples |
+| --- | ---: | ---: | ---: |
+| 1 | 6,580 | 6,571 | 5,946 |
+| 2 | 6,639 | 6,634 | 5,995 |
+| 3 | 6,603 | 6,596 | 5,915 |
+| 合計 | 19,822 | 19,801（99.894%） | 17,856（90.082%） |
+
+その他は `fastSlowOperation` 4.051%、`address_registry.cellWritten` 2.961%、`copy` 0.787%、`written` 0.671%など。未解決21 samplesは補完せずそのまま残す。全3回でSuspend/context/Resume失敗0、同じ720 frameの通常controlとCPU/master/sample/stack終端一致。process CPU/wall比は約0.977〜0.986だった。
+
+**実行位置が通常VMのfast-loopへ集中していることを、固定版そのもので確認できた。** ただしrunHotは命令の実処理、スタック/locals、メモリアクセス、呼出し復帰、dispatchを含む。90%がdispatchの無駄、あるいは削減可能な費用という結論ではない。厳密なCPU時間重み付き計測ではなく、wall-IPサンプリングである点も変わらない。
+
+[固定版の全run](../measurements/windows-sigma-vm-fixed.json)、[関数照合・負の対照・集計](../measurements/windows-sigma-vm-fixed-summary.json)。raw関数map、各sampleのIP、stdout/stderrはbuild内へ保持した。既存の固定core・Sigma・ROMのhashは測定前後とも一致した。
+
+```powershell
+python3 tools/sigma_vm_sample.py --reference 'D:\home\source\zig\forthz\zig-out\bin\sigma.exe' --symbols-exe 'D:\home\source\zig\forthz\zig-out\bin\sigma.exe' --coff-object 'D:\home\source\zig\forthz\.zig-cache\o\902969be4bcb3e7e2d6f47c9f7d31787\sigma_zcu.obj' --source build/task-optimization/windows-afterburner-baseline/source --output build/NEW/fixed-binary --frames 600 --runs 3
+```
+
+このcache名は今回見つかった生成物の識別子であり、新checkoutで同じファイルが存在する保証ではない。objectとexeを機械語で照合できなければ、対応付けを推測して埋めない。
+
+### 現在の結論
+
+利用者の生成元情報待ちは解消し、#2919と親#2915の計測調査を完了する。既知ソースの詳細samplingと固定版の直接観測を併せ、VM内のスタック・呼出し復帰・メモリアクセスを調べる根拠は得られた。一方、どの変更が意味を維持して主対象の約1.75倍に寄与するかは未確認であり、今回VM本体の改修は選ばない。全体目標と合格ラインを下げたり、性能改善を達成扱いにしたりしない。

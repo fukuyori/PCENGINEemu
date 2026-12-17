@@ -1,0 +1,86 @@
+{
+  "source_identity": "user confirmed current Sigma and source are the same, full-size build",
+  "source_head": "1ebef4af1f6ae4713af9ce15a7d7a2860543969a",
+  "reference_sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
+  "coff_object_sha256": "c46ae4b881a318befa46b574b9629b88d7ad09196bb99015cc5a2e7bd6c37f07",
+  "sampled_fixed_executable_itself": true,
+  "cache_executables_searched": 1696,
+  "cache_same_size_count": 1,
+  "cache_exact_hash_matches": 1,
+  "mapped_function_ranges": 1559,
+  "runHot_mapping": {
+    "function": "core.fast_loop.runHot",
+    "rva": 389888,
+    "size": 11452,
+    "compared_bytes": 11336,
+    "masked_relocation_bytes": 116
+  },
+  "negative_control": "one non-relocation byte at runHot entry changed in memory only; function match rejected",
+  "binary_unchanged_after_negative_control": true,
+  "total_samples": 19822,
+  "resolved_samples": 19801,
+  "resolved_percent": 99.89405710826354,
+  "top_functions": [
+    {
+      "function": "core.fast_loop.runHot",
+      "samples": 17856,
+      "sample_percent": 90.08172737362527
+    },
+    {
+      "function": "forth.State.fastSlowOperation",
+      "samples": 803,
+      "sample_percent": 4.051054384017759
+    },
+    {
+      "function": "core.address_registry.cellWritten",
+      "samples": 587,
+      "sample_percent": 2.9613560690142267
+    },
+    {
+      "function": "core.address_registry.copy",
+      "samples": 156,
+      "sample_percent": 0.7870043386136616
+    },
+    {
+      "function": "core.address_registry.written",
+      "samples": 133,
+      "sample_percent": 0.6709716476642115
+    },
+    {
+      "function": "forth.State.executeBuiltin",
+      "samples": 92,
+      "sample_percent": 0.46413076379780044
+    },
+    {
+      "function": "core.words_width.execute__func_923",
+      "samples": 81,
+      "sample_percent": 0.40863686812632427
+    },
+    {
+      "function": "forth.State.builtinInLoop__func_169",
+      "samples": 55,
+      "sample_percent": 0.27746947835738067
+    },
+    {
+      "function": "core.words_stack.execute__func_254",
+      "samples": 31,
+      "sample_percent": 0.15639188780143276
+    },
+    {
+      "function": "??",
+      "samples": 21,
+      "sample_percent": 0.10594289173645444
+    },
+    {
+      "function": "core.words_defining.execute__func_637",
+      "samples": 6,
+      "sample_percent": 0.03026939763898698
+    },
+    {
+      "function": "core.words_arithmetic.execute__func_272",
+      "samples": 1,
+      "sample_percent": 0.005044899606497831
+    }
+  ],
+  "limits": "wall-IP function samples, not exact CPU-weighted time. runHot includes primitive work, stack/locals, memory, calls and dispatch; its percentage is not dispatch overhead. No inline/source-line attribution from COFF."
+}

@@ -1,6 +1,6 @@
 {
   "status": "complete",
-  "fixed_binary_source_identity": "unknown; version display and timestamp do not establish commit/build options",
+  "fixed_binary_source_identity": "user confirmed same source as current repository, full-size configuration; waiting for provenance information withdrawn",
   "reference": {
     "sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
     "version": "0.15.2",
@@ -77,5 +77,13 @@
     "status_after_attempt": "WPR is not recording",
     "fallback": "user-mode own-process main-thread instruction-pointer sampling"
   },
-  "limits": "Diagnostic executable sections differ from fixed binary; no address mapping or sampled time shares transferred to reference. Only pilot CPU/master/sample/stack terminal equivalence checked, not full machine state/PCM/images."
+  "limits": "Earlier PDB percentages remain diagnostic-build samples. Fixed executable function samples are now separately recorded in windows-sigma-vm-fixed.json.",
+  "previous_fixed_binary_source_identity": "unknown; version display and timestamp do not establish commit/build options",
+  "source_identity_confirmation": {
+    "by": "user",
+    "date": "2026-12-17",
+    "source_head_observed": "1ebef4af1f6ae4713af9ce15a7d7a2860543969a",
+    "full_size_build": true,
+    "followup": "exact fixed executable sampled with function mapping from matching cache COFF object; no rebuild needed"
+  }
 }

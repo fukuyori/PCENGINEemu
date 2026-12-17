@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Sample an isolated symbol-bearing Sigma and compare terminal state with a reference."""
 import argparse
+from bisect import bisect_right
 from collections import Counter
 import csv
 import hashlib
@@ -11,6 +12,7 @@ import struct
 import subprocess
 
 import benchmark
+from coff_function_map import function_map
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,6 +53,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reference', required=True, type=Path)
     parser.add_argument('--symbols-exe', required=True, type=Path)
+    parser.add_argument('--coff-object', type=Path, help='match function sections from this object instead of using a PDB')
     parser.add_argument('--source', required=True, type=Path, help='fixed PCE source containing build/input.pce')
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--warmup', default=120, type=int)
@@ -86,6 +89,16 @@ def main():
                         'bias remain. Symbol-build results do not automatically apply to the fixed binary. '
                         'Not a speed benchmark or a whole-state/PCM/image equivalence test.', 'runs': []}
     report['executable_sections_identical'] = report['executable_sections']['reference'] == report['executable_sections']['symbols']
+    mapped = None
+    if args.coff_object:
+        mapped = function_map(symbols, args.coff_object.resolve())
+        report['coff_object_sha256'] = sha(args.coff_object)
+        report['function_map_method'] = mapped['method']
+        report['function_map_limits'] = mapped['limits']
+        report['mapped_functions'] = len(mapped['functions'])
+        report['function_map_rejected'] = mapped['rejected']
+        report['tools']['coff_function_map.py'] = sha(ROOT/'tools/coff_function_map.py')
+        (out/'function-map.json').write_text(json.dumps(mapped, indent=2)+'\n', encoding='utf-8')
 
     def save():
         (out/'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
@@ -103,8 +116,8 @@ def main():
         save()
         symbolizer = shutil.which('llvm-symbolizer')
         shell = shutil.which('pwsh')
-        if not symbolizer or not shell:
-            raise RuntimeError('pwsh and llvm-symbolizer are required')
+        if not shell or (not mapped and not symbolizer):
+            raise RuntimeError('pwsh and, for PDB mode, llvm-symbolizer are required')
         for index in range(args.runs):
             target = out/f'run-{index+1}'
             run = subprocess.run([shell, '-NoProfile', '-File', str(ROOT/'tools/windows_ip_sample.ps1'),
@@ -120,10 +133,21 @@ def main():
             with (target/'samples.csv').open(encoding='utf-8-sig', newline='') as f:
                 rows = list(csv.DictReader(f))
             addresses = Counter(r['rva_or_ip'] for r in rows if r['module'] == 'sigma')
-            decoded = subprocess.run([symbolizer, '--obj='+str(symbols), '--relative-address', '--output-style=JSON'],
-                input='\n'.join(addresses)+'\n', capture_output=True, text=True, timeout=90, check=True)
-            (target/'symbols.jsonl').write_text(decoded.stdout, encoding='utf-8')
-            entries = [json.loads(line) for line in decoded.stdout.splitlines() if line.strip()]
+            if mapped:
+                functions = mapped['functions']
+                starts = [f['rva'] for f in functions]
+                entries = []
+                for address in addresses:
+                    value = int(address, 16)
+                    pos = bisect_right(starts, value)-1
+                    item = functions[pos] if pos >= 0 and value < functions[pos]['rva']+functions[pos]['size'] else None
+                    entries.append({'Address': address, 'Symbol': [{'FunctionName': item['function'], 'FileName': '', 'Line': 0}] if item else []})
+                (target/'symbols.jsonl').write_text(''.join(json.dumps(e)+'\n' for e in entries), encoding='utf-8')
+            else:
+                decoded = subprocess.run([symbolizer, '--obj='+str(symbols), '--relative-address', '--output-style=JSON'],
+                    input='\n'.join(addresses)+'\n', capture_output=True, text=True, timeout=90, check=True)
+                (target/'symbols.jsonl').write_text(decoded.stdout, encoding='utf-8')
+                entries = [json.loads(line) for line in decoded.stdout.splitlines() if line.strip()]
             if len(entries) != len(addresses):
                 raise RuntimeError('symbolizer result count differs')
             functions, locations = Counter(), Counter()

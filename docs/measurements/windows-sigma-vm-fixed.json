@@ -1,0 +1,537 @@
+{
+  "status": "complete",
+  "reference_sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
+  "symbols_exe_sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
+  "rom_sha256": "53416fb12207212b5206d359b951a41566725c9bd8b9151e08c0e74bc0e36c2f",
+  "pce_source_files": [
+    {
+      "path": "emu/pce/bus.fs",
+      "sha256": "99882b668b9e27f086d9c81f4e234b1dabaa274174fe9a19199a0c0ee5766099"
+    },
+    {
+      "path": "emu/pce/cpu.fs",
+      "sha256": "82b00f5c359d1d1e0d1bdbe65a38f4d2f11193ce59dbfe01b2fa76e1f415098b"
+    },
+    {
+      "path": "emu/pce/frame.fs",
+      "sha256": "69d41bd920bb31acbf91f5856fcd7baf9cccb7ecdb6f14a03fa329ecfa4d4b24"
+    },
+    {
+      "path": "emu/pce/opcodes.fs",
+      "sha256": "81088c8273c95978b42ddfd167fc06094278d50c3e324a05b491bae1ba9839fd"
+    },
+    {
+      "path": "emu/pce/pce.fs",
+      "sha256": "86dccee084a135bf4c341396d438fe6cf01ce3a6b450ea8ac2b6834a05ed5369"
+    },
+    {
+      "path": "emu/pce/peripheral-body.fs",
+      "sha256": "3365152c39abc26d3088376a9aed11c0a894a22aef87561e4a30d08fad70c3c5"
+    },
+    {
+      "path": "emu/pce/play.fs",
+      "sha256": "2d9f7f66132795b0eca2849dd92ce02c7be7d976d8347186d001ffcf50800926"
+    },
+    {
+      "path": "emu/pce/psg.fs",
+      "sha256": "702469354532dd6d7beca8d40aa7266a7bfe2c04d48785e7f9cb4f9ee3592506"
+    },
+    {
+      "path": "emu/pce/sprite-cache.fs",
+      "sha256": "e49c8efd2c88c715e365549db04db9dca6ae1334fb1254bb2380f91020d8e19f"
+    },
+    {
+      "path": "emu/pce/sprite-descriptor.fs",
+      "sha256": "0b997b57058d419408cb830fda7b0135715c83ff4a135973ee1179b06b318801"
+    },
+    {
+      "path": "emu/pce/sprite-fetch.fs",
+      "sha256": "0e816fa73bcb127105eb2414f078d52e5e265a20e27d974509b88bb76460786b"
+    },
+    {
+      "path": "emu/pce/sprite-timed.fs",
+      "sha256": "b8a028f1fe1bdd8661aac686772f9cb71bf44267924572c308df23551f329450"
+    },
+    {
+      "path": "emu/pce/system.fs",
+      "sha256": "e6dcf93d6f986b36cffb0bb7ebc12b5e0d1aaa7642283ad8e05f03bc99bca13a"
+    },
+    {
+      "path": "emu/pce/video.fs",
+      "sha256": "0a9ca7e80511e76ec21c238155ebf79d25c0dd59ca336320e90acf7d267307c3"
+    },
+    {
+      "path": "emu/pce/vram.fs",
+      "sha256": "2a7bdefd127c2e8d8c10aeca7d07ab6dcd59d89a93b844c70b4b61cd7eb2f512"
+    },
+    {
+      "path": "emu/pce/wait.fs",
+      "sha256": "5c96c84ee9e714bb81201abb53a985e89a59bea069bce775b3cdebccfc49df09"
+    }
+  ],
+  "driver_sha256": "20dcec636f764ce100ab8d6849c81aaf22414787dbe9f5b71e6f4e247c93cfa2",
+  "warmup": 120,
+  "frames": 600,
+  "tools": {
+    "sigma_vm_sample.py": "0f6c7e85e7daebcf9e758566dfcd61e80486cbf9f2d5319d1664ced2042fd10f",
+    "windows_ip_sample.ps1": "2d811c44f6ffcd969414ea83ef675aa562c23803aeeeab6750aff6bced3d0ccf",
+    "coff_function_map.py": "e566748583b79bb0de1e91d09908caf1d229bc11d18153399fa11fcf2e475414"
+  },
+  "executable_sections": {
+    "reference": [
+      {
+        "name": ".text",
+        "rva": 4096,
+        "virtual_size": 1725238,
+        "raw_size": 1725440,
+        "sha256": "707975e0fb4426d5cf84888d5a8c6fa5cbee85a879e64f9ade5df655ea975f77"
+      }
+    ],
+    "symbols": [
+      {
+        "name": ".text",
+        "rva": 4096,
+        "virtual_size": 1725238,
+        "raw_size": 1725440,
+        "sha256": "707975e0fb4426d5cf84888d5a8c6fa5cbee85a879e64f9ade5df655ea975f77"
+      }
+    ]
+  },
+  "method": "high-resolution timer with jittered 1-4ms SuspendThread/GetThreadContext/ResumeThread on own main thread; only between stdout ready/done markers; separate normal reference control",
+  "limits": "wall-time instruction-pointer sampling, not ETW CPU-weighted stacks; suspension and scheduling bias remain. Symbol-build results do not automatically apply to the fixed binary. Not a speed benchmark or a whole-state/PCM/image equivalence test.",
+  "runs": [
+    {
+      "terminal_state": [
+        720,
+        258513213,
+        84426341,
+        61014,
+        1,
+        6,
+        10,
+        113,
+        4,
+        577756,
+        0
+      ],
+      "samples": 6580,
+      "sigma_samples": 6580,
+      "resolved_samples": 6571,
+      "summary": "exit=0 samples=6580 failures=0 ready=1 done=1 interval_seconds=18.779096 interval_process_cpu_seconds=18.500000 total_process_cpu_seconds=21.468750",
+      "top_functions": [
+        {
+          "function": "core.fast_loop.runHot",
+          "samples": 5946
+        },
+        {
+          "function": "forth.State.fastSlowOperation",
+          "samples": 242
+        },
+        {
+          "function": "core.address_registry.cellWritten",
+          "samples": 199
+        },
+        {
+          "function": "core.address_registry.copy",
+          "samples": 51
+        },
+        {
+          "function": "core.address_registry.written",
+          "samples": 46
+        },
+        {
+          "function": "forth.State.executeBuiltin",
+          "samples": 34
+        },
+        {
+          "function": "core.words_width.execute__func_923",
+          "samples": 28
+        },
+        {
+          "function": "forth.State.builtinInLoop__func_169",
+          "samples": 16
+        },
+        {
+          "function": "??",
+          "samples": 9
+        },
+        {
+          "function": "core.words_stack.execute__func_254",
+          "samples": 8
+        },
+        {
+          "function": "core.words_defining.execute__func_637",
+          "samples": 1
+        }
+      ],
+      "top_locations": [
+        {
+          "function": "core.fast_loop.runHot",
+          "file": "",
+          "line": 0,
+          "samples": 5946
+        },
+        {
+          "function": "forth.State.fastSlowOperation",
+          "file": "",
+          "line": 0,
+          "samples": 242
+        },
+        {
+          "function": "core.address_registry.cellWritten",
+          "file": "",
+          "line": 0,
+          "samples": 199
+        },
+        {
+          "function": "core.address_registry.copy",
+          "file": "",
+          "line": 0,
+          "samples": 51
+        },
+        {
+          "function": "core.address_registry.written",
+          "file": "",
+          "line": 0,
+          "samples": 46
+        },
+        {
+          "function": "forth.State.executeBuiltin",
+          "file": "",
+          "line": 0,
+          "samples": 34
+        },
+        {
+          "function": "core.words_width.execute__func_923",
+          "file": "",
+          "line": 0,
+          "samples": 28
+        },
+        {
+          "function": "forth.State.builtinInLoop__func_169",
+          "file": "",
+          "line": 0,
+          "samples": 16
+        },
+        {
+          "function": "??",
+          "file": "",
+          "line": 0,
+          "samples": 9
+        },
+        {
+          "function": "core.words_stack.execute__func_254",
+          "file": "",
+          "line": 0,
+          "samples": 8
+        },
+        {
+          "function": "core.words_defining.execute__func_637",
+          "file": "",
+          "line": 0,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "terminal_state": [
+        720,
+        258513213,
+        84426341,
+        61014,
+        1,
+        6,
+        10,
+        113,
+        4,
+        577756,
+        0
+      ],
+      "samples": 6639,
+      "sigma_samples": 6639,
+      "resolved_samples": 6634,
+      "summary": "exit=0 samples=6639 failures=0 ready=1 done=1 interval_seconds=18.926190 interval_process_cpu_seconds=18.484375 total_process_cpu_seconds=21.484375",
+      "top_functions": [
+        {
+          "function": "core.fast_loop.runHot",
+          "samples": 5995
+        },
+        {
+          "function": "forth.State.fastSlowOperation",
+          "samples": 260
+        },
+        {
+          "function": "core.address_registry.cellWritten",
+          "samples": 191
+        },
+        {
+          "function": "core.address_registry.copy",
+          "samples": 49
+        },
+        {
+          "function": "core.address_registry.written",
+          "samples": 43
+        },
+        {
+          "function": "forth.State.executeBuiltin",
+          "samples": 37
+        },
+        {
+          "function": "core.words_width.execute__func_923",
+          "samples": 27
+        },
+        {
+          "function": "forth.State.builtinInLoop__func_169",
+          "samples": 20
+        },
+        {
+          "function": "core.words_stack.execute__func_254",
+          "samples": 10
+        },
+        {
+          "function": "??",
+          "samples": 5
+        },
+        {
+          "function": "core.words_defining.execute__func_637",
+          "samples": 1
+        },
+        {
+          "function": "core.words_arithmetic.execute__func_272",
+          "samples": 1
+        }
+      ],
+      "top_locations": [
+        {
+          "function": "core.fast_loop.runHot",
+          "file": "",
+          "line": 0,
+          "samples": 5995
+        },
+        {
+          "function": "forth.State.fastSlowOperation",
+          "file": "",
+          "line": 0,
+          "samples": 260
+        },
+        {
+          "function": "core.address_registry.cellWritten",
+          "file": "",
+          "line": 0,
+          "samples": 191
+        },
+        {
+          "function": "core.address_registry.copy",
+          "file": "",
+          "line": 0,
+          "samples": 49
+        },
+        {
+          "function": "core.address_registry.written",
+          "file": "",
+          "line": 0,
+          "samples": 43
+        },
+        {
+          "function": "forth.State.executeBuiltin",
+          "file": "",
+          "line": 0,
+          "samples": 37
+        },
+        {
+          "function": "core.words_width.execute__func_923",
+          "file": "",
+          "line": 0,
+          "samples": 27
+        },
+        {
+          "function": "forth.State.builtinInLoop__func_169",
+          "file": "",
+          "line": 0,
+          "samples": 20
+        },
+        {
+          "function": "core.words_stack.execute__func_254",
+          "file": "",
+          "line": 0,
+          "samples": 10
+        },
+        {
+          "function": "??",
+          "file": "",
+          "line": 0,
+          "samples": 5
+        },
+        {
+          "function": "core.words_defining.execute__func_637",
+          "file": "",
+          "line": 0,
+          "samples": 1
+        },
+        {
+          "function": "core.words_arithmetic.execute__func_272",
+          "file": "",
+          "line": 0,
+          "samples": 1
+        }
+      ]
+    },
+    {
+      "terminal_state": [
+        720,
+        258513213,
+        84426341,
+        61014,
+        1,
+        6,
+        10,
+        113,
+        4,
+        577756,
+        0
+      ],
+      "samples": 6603,
+      "sigma_samples": 6603,
+      "resolved_samples": 6596,
+      "summary": "exit=0 samples=6603 failures=0 ready=1 done=1 interval_seconds=18.785953 interval_process_cpu_seconds=18.515625 total_process_cpu_seconds=21.500000",
+      "top_functions": [
+        {
+          "function": "core.fast_loop.runHot",
+          "samples": 5915
+        },
+        {
+          "function": "forth.State.fastSlowOperation",
+          "samples": 301
+        },
+        {
+          "function": "core.address_registry.cellWritten",
+          "samples": 197
+        },
+        {
+          "function": "core.address_registry.copy",
+          "samples": 56
+        },
+        {
+          "function": "core.address_registry.written",
+          "samples": 44
+        },
+        {
+          "function": "core.words_width.execute__func_923",
+          "samples": 26
+        },
+        {
+          "function": "forth.State.executeBuiltin",
+          "samples": 21
+        },
+        {
+          "function": "forth.State.builtinInLoop__func_169",
+          "samples": 19
+        },
+        {
+          "function": "core.words_stack.execute__func_254",
+          "samples": 13
+        },
+        {
+          "function": "??",
+          "samples": 7
+        },
+        {
+          "function": "core.words_defining.execute__func_637",
+          "samples": 4
+        }
+      ],
+      "top_locations": [
+        {
+          "function": "core.fast_loop.runHot",
+          "file": "",
+          "line": 0,
+          "samples": 5915
+        },
+        {
+          "function": "forth.State.fastSlowOperation",
+          "file": "",
+          "line": 0,
+          "samples": 301
+        },
+        {
+          "function": "core.address_registry.cellWritten",
+          "file": "",
+          "line": 0,
+          "samples": 197
+        },
+        {
+          "function": "core.address_registry.copy",
+          "file": "",
+          "line": 0,
+          "samples": 56
+        },
+        {
+          "function": "core.address_registry.written",
+          "file": "",
+          "line": 0,
+          "samples": 44
+        },
+        {
+          "function": "core.words_width.execute__func_923",
+          "file": "",
+          "line": 0,
+          "samples": 26
+        },
+        {
+          "function": "forth.State.executeBuiltin",
+          "file": "",
+          "line": 0,
+          "samples": 21
+        },
+        {
+          "function": "forth.State.builtinInLoop__func_169",
+          "file": "",
+          "line": 0,
+          "samples": 19
+        },
+        {
+          "function": "core.words_stack.execute__func_254",
+          "file": "",
+          "line": 0,
+          "samples": 13
+        },
+        {
+          "function": "??",
+          "file": "",
+          "line": 0,
+          "samples": 7
+        },
+        {
+          "function": "core.words_defining.execute__func_637",
+          "file": "",
+          "line": 0,
+          "samples": 4
+        }
+      ]
+    }
+  ],
+  "executable_sections_identical": true,
+  "coff_object_sha256": "c46ae4b881a318befa46b574b9629b88d7ad09196bb99015cc5a2e7bd6c37f07",
+  "function_map_method": "unique whole COFF section match against executable code; relocation bytes masked",
+  "function_map_limits": "function ranges only, no line or inline attribution; ambiguous/changed/unlinked functions rejected",
+  "mapped_functions": 1559,
+  "function_map_rejected": {
+    "non_single_function_section": 32,
+    "non_code_or_tiny_or_extended_relocations": 5,
+    "ambiguous": 46,
+    "weak_anchor": 3
+  },
+  "reference_terminal_state": [
+    720,
+    258513213,
+    84426341,
+    61014,
+    1,
+    6,
+    10,
+    113,
+    4,
+    577756,
+    0
+  ]
+}
