@@ -8,7 +8,7 @@
 
 | タスク | 対象 | 現在の状態 |
 | --- | --- | --- |
-| #2910 | 通常core、音声/描画除外診断 | 2試行を保存、負荷の確認待ち。採否は未更新 |
+| #2910 | 通常core、音声/描画除外診断 | 利用者の再開指示後に試行Cを直列実施。下記へ結果と負荷レビューを記録 |
 | #2911 | sprite行アドレス計算候補 | 未着手 |
 | #2912 | ST0/ST1通常速度 | 未着手 |
 | #2913 | 新runの採否と関連記録の更新 | 未着手 |
@@ -42,3 +42,23 @@ python3 tools/windows_speed_remeasure.py --stage models --sigma 'D:\home\source\
 ```
 
 各群の前提と結果を確認してから次の群へ進む。`high_load_observed`は追加確認が必要なflagであり、競合processの断定でも自動採否でもない。
+
+## 10:08 JST再開後の試行C: 基準と除外診断
+
+利用者の「すすめて」により再開。こちらの計測・テスト・サブエージェント作業は並行せず、同じ条件を順番に再取得した。
+
+| 群・条件 | 中央値秒 | 実時間比中央値 |
+| --- | ---: | ---: |
+| audio群 full | 3.507727 | 0.571827 |
+| audio群 no-audio | 3.201435 | 0.626536 |
+| render群 full | 3.516030 | 0.570477 |
+| render群 no-render | 2.116043 | 0.947650 |
+| render群 cpu-devices | 1.843145 | 1.088256 |
+
+いずれもwarmup120後120 frame、交互3回。各群のCPU/master終端とモデルごとのsample数が決定的で、stack 0。PSG除外を排他的な費用や厳密上限にしない点は変わらない。新しい通常値からも実時間到達に約1.75倍が必要であり、この段階で本体実装には進まない。
+
+全体CPUは平均9.59%、最大15.06%。計測外processの合計は最大5.00%、個別processの最大は1.15%で、半logical core相当（全体3.125%）を超えた個別processは観測されなかった。未帰属分等で監視review flagは立っているため消さずに残す。全体CPU瞬間値だけで別タスクが原因とはしない。通常の背景負荷やprocess終了間の帰属不足は残り、完全無負荷・専有を保証する測定ではない。
+
+この限界を明記し、利用者の再開指示後に他の自前作業を止めて直列取得した結果として使用する。極小差は改善と判断せず、速度の合格ラインも変更しない。次の候補・モデル比較も同じ方法で再取得する。
+
+原データ: [audio群](../measurements/windows-remeasurement-baseline-audio.json)、[render群](../measurements/windows-remeasurement-baseline-render.json)、[匿名化した負荷ログとレビュー](../measurements/windows-remeasurement-baseline-load.json)。詳細processログ・固定source・driver・ROMはbuild内に保持。
