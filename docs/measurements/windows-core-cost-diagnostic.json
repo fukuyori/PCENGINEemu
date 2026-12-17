@@ -1,0 +1,370 @@
+{
+  "status": "complete",
+  "source_files": [
+    {
+      "path": "emu/pce/bus.fs",
+      "sha256": "99882b668b9e27f086d9c81f4e234b1dabaa274174fe9a19199a0c0ee5766099"
+    },
+    {
+      "path": "emu/pce/cpu.fs",
+      "sha256": "82b00f5c359d1d1e0d1bdbe65a38f4d2f11193ce59dbfe01b2fa76e1f415098b"
+    },
+    {
+      "path": "emu/pce/frame.fs",
+      "sha256": "69d41bd920bb31acbf91f5856fcd7baf9cccb7ecdb6f14a03fa329ecfa4d4b24"
+    },
+    {
+      "path": "emu/pce/opcodes.fs",
+      "sha256": "81088c8273c95978b42ddfd167fc06094278d50c3e324a05b491bae1ba9839fd"
+    },
+    {
+      "path": "emu/pce/pce.fs",
+      "sha256": "86dccee084a135bf4c341396d438fe6cf01ce3a6b450ea8ac2b6834a05ed5369"
+    },
+    {
+      "path": "emu/pce/peripheral-body.fs",
+      "sha256": "3365152c39abc26d3088376a9aed11c0a894a22aef87561e4a30d08fad70c3c5"
+    },
+    {
+      "path": "emu/pce/play.fs",
+      "sha256": "2d9f7f66132795b0eca2849dd92ce02c7be7d976d8347186d001ffcf50800926"
+    },
+    {
+      "path": "emu/pce/psg.fs",
+      "sha256": "702469354532dd6d7beca8d40aa7266a7bfe2c04d48785e7f9cb4f9ee3592506"
+    },
+    {
+      "path": "emu/pce/sprite-cache.fs",
+      "sha256": "e49c8efd2c88c715e365549db04db9dca6ae1334fb1254bb2380f91020d8e19f"
+    },
+    {
+      "path": "emu/pce/sprite-descriptor.fs",
+      "sha256": "0b997b57058d419408cb830fda7b0135715c83ff4a135973ee1179b06b318801"
+    },
+    {
+      "path": "emu/pce/sprite-fetch.fs",
+      "sha256": "0e816fa73bcb127105eb2414f078d52e5e265a20e27d974509b88bb76460786b"
+    },
+    {
+      "path": "emu/pce/sprite-timed.fs",
+      "sha256": "b8a028f1fe1bdd8661aac686772f9cb71bf44267924572c308df23551f329450"
+    },
+    {
+      "path": "emu/pce/system.fs",
+      "sha256": "e6dcf93d6f986b36cffb0bb7ebc12b5e0d1aaa7642283ad8e05f03bc99bca13a"
+    },
+    {
+      "path": "emu/pce/video.fs",
+      "sha256": "0a9ca7e80511e76ec21c238155ebf79d25c0dd59ca336320e90acf7d267307c3"
+    },
+    {
+      "path": "emu/pce/vram.fs",
+      "sha256": "2a7bdefd127c2e8d8c10aeca7d07ab6dcd59d89a93b844c70b4b61cd7eb2f512"
+    },
+    {
+      "path": "emu/pce/wait.fs",
+      "sha256": "5c96c84ee9e714bb81201abb53a985e89a59bea069bce775b3cdebccfc49df09"
+    }
+  ],
+  "sigma_sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
+  "rom_sha256": "53416fb12207212b5206d359b951a41566725c9bd8b9151e08c0e74bc0e36c2f",
+  "tools": {
+    "core_cost_probe.py": "c9a6215204bf5ca89babf8bb278024389a3669538d56da3b7fadbe1eb5a16794",
+    "benchmark.py": "c7c5a8fcc7f48a468fcfb8f1d4dddcd66fded46a14aa1c2c25494091f1ded93d"
+  },
+  "warmup": 120,
+  "frames": 120,
+  "runs": 3,
+  "method": "normal VM; alternating serial runs; UTIME within core; no window/audio device",
+  "limits": "diagnostic deletions change pixels, VRAM read/open-bus and possibly CPU/IRQ/PCM; not equivalent implementations, isolated costs, rigorous bounds or product speedups",
+  "order": [
+    [
+      "full",
+      "no-composition",
+      "no-background",
+      "no-sprites"
+    ],
+    [
+      "no-sprites",
+      "no-background",
+      "no-composition",
+      "full"
+    ],
+    [
+      "full",
+      "no-composition",
+      "no-background",
+      "no-sprites"
+    ]
+  ],
+  "variants": {
+    "full": {
+      "samples": [
+        {
+          "seconds": 3.471,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.5778777263151312,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "60f1a19ec757038fc0f75b95f48fb8e42ee98523fcf7de51c9c2433879dfccaf"
+        },
+        {
+          "seconds": 3.545701,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.5657029704534647,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "60f1a19ec757038fc0f75b95f48fb8e42ee98523fcf7de51c9c2433879dfccaf"
+        },
+        {
+          "seconds": 3.481859,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.5760754780822028,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "60f1a19ec757038fc0f75b95f48fb8e42ee98523fcf7de51c9c2433879dfccaf"
+        }
+      ],
+      "median_seconds": 3.481859,
+      "median_realtime_ratio": 0.5760754780822028,
+      "minimum_seconds": 3.471,
+      "maximum_seconds": 3.545701,
+      "terminal_cpu_matches_full": true,
+      "terminal_sample_count_matches_full": true
+    },
+    "no-composition": {
+      "samples": [
+        {
+          "seconds": 3.196603,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.627482858534457,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "a62776ca06fff5c2c18b332e9d8b14744f50a3254b21c854c1166fb6ee1b7923"
+        },
+        {
+          "seconds": 3.197856,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.6272369950491269,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "a62776ca06fff5c2c18b332e9d8b14744f50a3254b21c854c1166fb6ee1b7923"
+        },
+        {
+          "seconds": 3.172333,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.6322834292742346,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "a62776ca06fff5c2c18b332e9d8b14744f50a3254b21c854c1166fb6ee1b7923"
+        }
+      ],
+      "median_seconds": 3.196603,
+      "median_realtime_ratio": 0.627482858534457,
+      "minimum_seconds": 3.172333,
+      "maximum_seconds": 3.197856,
+      "terminal_cpu_matches_full": true,
+      "terminal_sample_count_matches_full": true
+    },
+    "no-background": {
+      "samples": [
+        {
+          "seconds": 3.129597,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.640917532845226,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "499323b8b3e93217959956fe7065726ea10ae5c7bf0e5a915dd42a6c378197c8"
+        },
+        {
+          "seconds": 3.132899,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.6402420212205439,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "499323b8b3e93217959956fe7065726ea10ae5c7bf0e5a915dd42a6c378197c8"
+        },
+        {
+          "seconds": 3.137935,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.6392145114668789,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "499323b8b3e93217959956fe7065726ea10ae5c7bf0e5a915dd42a6c378197c8"
+        }
+      ],
+      "median_seconds": 3.132899,
+      "median_realtime_ratio": 0.6402420212205439,
+      "minimum_seconds": 3.129597,
+      "maximum_seconds": 3.137935,
+      "terminal_cpu_matches_full": true,
+      "terminal_sample_count_matches_full": true
+    },
+    "no-sprites": {
+      "samples": [
+        {
+          "seconds": 2.735061,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.733370695585883,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "5a7e48883a01cf3b905b79658739d7a5c9f3c6f810ba2af1255abe7ed6e1ac87"
+        },
+        {
+          "seconds": 2.737799,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.7326372710486857,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "5a7e48883a01cf3b905b79658739d7a5c9f3c6f810ba2af1255abe7ed6e1ac87"
+        },
+        {
+          "seconds": 2.732229,
+          "elapsed_master": 43079400,
+          "realtime_ratio": 0.734130846294297,
+          "cpu_state": [
+            240,
+            86195613,
+            28114182,
+            61014,
+            1,
+            6,
+            30,
+            113,
+            4
+          ],
+          "sample_frames": 192640,
+          "stack": 0,
+          "driver_sha256": "5a7e48883a01cf3b905b79658739d7a5c9f3c6f810ba2af1255abe7ed6e1ac87"
+        }
+      ],
+      "median_seconds": 2.735061,
+      "median_realtime_ratio": 0.733370695585883,
+      "minimum_seconds": 2.732229,
+      "maximum_seconds": 2.737799,
+      "terminal_cpu_matches_full": true,
+      "terminal_sample_count_matches_full": true
+    }
+  }
+}

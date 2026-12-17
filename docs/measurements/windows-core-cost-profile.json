@@ -1,0 +1,2641 @@
+{
+  "status": "complete",
+  "warmup": 120,
+  "profile_frames": 120,
+  "sprite_mode": null,
+  "sigma_sha256": "02685b3ad028dbab0751a9eee9d3d7f24ca58df56c9b46aba4f109414fe1aec7",
+  "rom_sha256": "53416fb12207212b5206d359b951a41566725c9bd8b9151e08c0e74bc0e36c2f",
+  "source_files": [
+    {
+      "path": "emu/pce/bus.fs",
+      "sha256": "99882b668b9e27f086d9c81f4e234b1dabaa274174fe9a19199a0c0ee5766099"
+    },
+    {
+      "path": "emu/pce/cpu.fs",
+      "sha256": "82b00f5c359d1d1e0d1bdbe65a38f4d2f11193ce59dbfe01b2fa76e1f415098b"
+    },
+    {
+      "path": "emu/pce/frame.fs",
+      "sha256": "69d41bd920bb31acbf91f5856fcd7baf9cccb7ecdb6f14a03fa329ecfa4d4b24"
+    },
+    {
+      "path": "emu/pce/opcodes.fs",
+      "sha256": "81088c8273c95978b42ddfd167fc06094278d50c3e324a05b491bae1ba9839fd"
+    },
+    {
+      "path": "emu/pce/pce.fs",
+      "sha256": "86dccee084a135bf4c341396d438fe6cf01ce3a6b450ea8ac2b6834a05ed5369"
+    },
+    {
+      "path": "emu/pce/peripheral-body.fs",
+      "sha256": "3365152c39abc26d3088376a9aed11c0a894a22aef87561e4a30d08fad70c3c5"
+    },
+    {
+      "path": "emu/pce/play.fs",
+      "sha256": "2d9f7f66132795b0eca2849dd92ce02c7be7d976d8347186d001ffcf50800926"
+    },
+    {
+      "path": "emu/pce/psg.fs",
+      "sha256": "702469354532dd6d7beca8d40aa7266a7bfe2c04d48785e7f9cb4f9ee3592506"
+    },
+    {
+      "path": "emu/pce/sprite-cache.fs",
+      "sha256": "e49c8efd2c88c715e365549db04db9dca6ae1334fb1254bb2380f91020d8e19f"
+    },
+    {
+      "path": "emu/pce/sprite-descriptor.fs",
+      "sha256": "0b997b57058d419408cb830fda7b0135715c83ff4a135973ee1179b06b318801"
+    },
+    {
+      "path": "emu/pce/sprite-fetch.fs",
+      "sha256": "0e816fa73bcb127105eb2414f078d52e5e265a20e27d974509b88bb76460786b"
+    },
+    {
+      "path": "emu/pce/sprite-timed.fs",
+      "sha256": "b8a028f1fe1bdd8661aac686772f9cb71bf44267924572c308df23551f329450"
+    },
+    {
+      "path": "emu/pce/system.fs",
+      "sha256": "e6dcf93d6f986b36cffb0bb7ebc12b5e0d1aaa7642283ad8e05f03bc99bca13a"
+    },
+    {
+      "path": "emu/pce/video.fs",
+      "sha256": "0a9ca7e80511e76ec21c238155ebf79d25c0dd59ca336320e90acf7d267307c3"
+    },
+    {
+      "path": "emu/pce/vram.fs",
+      "sha256": "2a7bdefd127c2e8d8c10aeca7d07ab6dcd59d89a93b844c70b4b61cd7eb2f512"
+    },
+    {
+      "path": "emu/pce/wait.fs",
+      "sha256": "5c96c84ee9e714bb81201abb53a985e89a59bea069bce775b3cdebccfc49df09"
+    }
+  ],
+  "tool_sha256": {
+    "task_profile_probe.py": "01b0cc37126d9ff2a6898a0eb837256b08884fb6807a72c7638a55fe9e902a52",
+    "benchmark.py": "c7c5a8fcc7f48a468fcfb8f1d4dddcd66fded46a14aa1c2c25494091f1ded93d"
+  },
+  "method": "separate --profile warmup and warmup+frames; normal control has identical emulated terminal state",
+  "limits": "profile disables ordinary inlining; operations/calls are not wall-time shares",
+  "runs": {
+    "warmup-profile": {
+      "terminal_state": [
+        120,
+        43116213,
+        14022371,
+        61014,
+        1,
+        6,
+        30,
+        113,
+        5,
+        96361,
+        0
+      ],
+      "profile": true,
+      "entries": 401
+    },
+    "steady-profile": {
+      "terminal_state": [
+        240,
+        86195613,
+        28114182,
+        61014,
+        1,
+        6,
+        30,
+        113,
+        4,
+        192640,
+        0
+      ],
+      "profile": true,
+      "entries": 403
+    },
+    "normal-control": {
+      "terminal_state": [
+        240,
+        86195613,
+        28114182,
+        61014,
+        1,
+        6,
+        30,
+        113,
+        4,
+        192640,
+        0
+      ],
+      "profile": false,
+      "entries": 0
+    }
+  },
+  "delta": [
+    {
+      "word": "RENDER-LINE",
+      "location": "<generated-driver>:354",
+      "calls": 26880,
+      "self": 216924322,
+      "total": 1015190771
+    },
+    {
+      "word": "VR@",
+      "location": "<generated-driver>:65",
+      "calls": 12517314,
+      "self": 187759710,
+      "total": 187759710
+    },
+    {
+      "word": "DRAW-BG",
+      "location": "<generated-driver>:249",
+      "calls": 26880,
+      "self": 168279150,
+      "total": 278814090
+    },
+    {
+      "word": "SPRITE-PIXEL",
+      "location": "<generated-driver>:285",
+      "calls": 2492166,
+      "self": 114639636,
+      "total": 338934576
+    },
+    {
+      "word": "DRAW-SPRITE",
+      "location": "<generated-driver>:296",
+      "calls": 123329,
+      "self": 111952962,
+      "total": 457113232
+    },
+    {
+      "word": "DEVICE-TICK",
+      "location": "<generated-driver>:480",
+      "calls": 3501487,
+      "self": 99630671,
+      "total": 1816113074
+    },
+    {
+      "word": "AUDIO-TICK",
+      "location": "emu/pce/psg.fs:165",
+      "calls": 3501570,
+      "self": 92961780,
+      "total": 160289975
+    },
+    {
+      "word": "MACHINE-STEP-BODY",
+      "location": "<generated-driver>:525",
+      "calls": 2154032,
+      "self": 92623376,
+      "total": 2410731845
+    },
+    {
+      "word": "ST-BUS-TICK",
+      "location": "emu/pce/sprite-timed.fs:135",
+      "calls": 3923191,
+      "self": 90233393,
+      "total": 194364837
+    },
+    {
+      "word": "BUS@",
+      "location": "emu/pce/bus.fs:20",
+      "calls": 5705182,
+      "self": 85563462,
+      "total": 134237543
+    },
+    {
+      "word": "SPRITE-DECODE4",
+      "location": "<generated-driver>:277",
+      "calls": 2492166,
+      "self": 74764980,
+      "total": 74764980
+    },
+    {
+      "word": "CPU-VRAM-BUS-TICK",
+      "location": "emu/pce/vram.fs:71",
+      "calls": 3525997,
+      "self": 68092343,
+      "total": 431307089
+    },
+    {
+      "word": "STEP",
+      "location": "emu/pce/cpu.fs:90",
+      "calls": 2154341,
+      "self": 66784571,
+      "total": 1011929655
+    },
+    {
+      "word": "BANK",
+      "location": "emu/pce/bus.fs:8",
+      "calls": 6719622,
+      "self": 53756976,
+      "total": 53756976
+    },
+    {
+      "word": "PLAIN-IRQ-VECTOR",
+      "location": "<generated-driver>:514",
+      "calls": 2154590,
+      "self": 53380739,
+      "total": 53380739
+    },
+    {
+      "word": "SPRITE-ROW?",
+      "location": "<generated-driver>:340",
+      "calls": 1543680,
+      "self": 52995660,
+      "total": 52995660
+    },
+    {
+      "word": "FETCH",
+      "location": "emu/pce/cpu.fs:15",
+      "calls": 4311961,
+      "self": 47431571,
+      "total": 146606674
+    },
+    {
+      "word": "SCROLL-THROUGH",
+      "location": "<generated-driver>:168",
+      "calls": 3533130,
+      "self": 42532502,
+      "total": 61557619
+    },
+    {
+      "word": "DOT-DIVISOR",
+      "location": "<generated-driver>:62",
+      "calls": 3498147,
+      "self": 41977764,
+      "total": 41977764
+    },
+    {
+      "word": "SPIN-FRAME-BODY",
+      "location": "emu/pce/wait.fs:369",
+      "calls": 118,
+      "self": 40464040,
+      "total": 2446119289
+    },
+    {
+      "word": "CPU-VRAM-BUSY",
+      "location": "emu/pce/vram.fs:10",
+      "calls": 4489639,
+      "self": 40406751,
+      "total": 40406751
+    },
+    {
+      "word": "VDC-DMA-WINDOW-TICK",
+      "location": "<generated-driver>:163",
+      "calls": 3923191,
+      "self": 38760714,
+      "total": 104131444
+    },
+    {
+      "word": "FLAG!",
+      "location": "emu/pce/cpu.fs:12",
+      "calls": 3005736,
+      "self": 33063096,
+      "total": 33063096
+    },
+    {
+      "word": "CPU-VRAM-IDLE-PREFIX",
+      "location": "emu/pce/vram.fs:51",
+      "calls": 703665,
+      "self": 30257595,
+      "total": 38701575
+    },
+    {
+      "word": "TIMER-TICK",
+      "location": "<generated-driver>:475",
+      "calls": 3501570,
+      "self": 28676256,
+      "total": 28676256
+    },
+    {
+      "word": "HV-ENSURE",
+      "location": "<generated-driver>:153",
+      "calls": 7059127,
+      "self": 28236508,
+      "total": 28236508
+    },
+    {
+      "word": "SAMPLE",
+      "location": "emu/pce/psg.fs:137",
+      "calls": 96279,
+      "self": 27889948,
+      "total": 33178376
+    },
+    {
+      "word": "DMA-ALLOWED?",
+      "location": "<generated-driver>:161",
+      "calls": 3923191,
+      "self": 23539146,
+      "total": 23539146
+    },
+    {
+      "word": "TILE-ROW",
+      "location": "<generated-driver>:240",
+      "calls": 839310,
+      "self": 23500680,
+      "total": 96520650
+    },
+    {
+      "word": "PLANE@",
+      "location": "<generated-driver>:238",
+      "calls": 3357240,
+      "self": 23500680,
+      "total": 23500680
+    },
+    {
+      "word": "CPU-VRAM-SLOT?",
+      "location": "emu/pce/vram.fs:24",
+      "calls": 382410,
+      "self": 22506125,
+      "total": 51835889
+    },
+    {
+      "word": "CG-PAIR",
+      "location": "<generated-driver>:239",
+      "calls": 1678620,
+      "self": 18464820,
+      "total": 67144800
+    },
+    {
+      "word": "BLOCK-MOVE",
+      "location": "emu/pce/cpu.fs:73",
+      "calls": 7608,
+      "self": 18251664,
+      "total": 575043212
+    },
+    {
+      "word": "BUS!",
+      "location": "emu/pce/bus.fs:22",
+      "calls": 981289,
+      "self": 17855101,
+      "total": 381963107
+    },
+    {
+      "word": "STEP-OR-IRQ",
+      "location": "<generated-driver>:522",
+      "calls": 2156672,
+      "self": 17266366,
+      "total": 1083121239
+    },
+    {
+      "word": "CPU-VRAM-DELAY-TICK",
+      "location": "emu/pce/vram.fs:47",
+      "calls": 977652,
+      "self": 16620084,
+      "total": 16620084
+    },
+    {
+      "word": "HV-HSTART",
+      "location": "<generated-driver>:75",
+      "calls": 596447,
+      "self": 14314728,
+      "total": 24454327
+    },
+    {
+      "word": "NZ",
+      "location": "emu/pce/cpu.fs:13",
+      "calls": 1185119,
+      "self": 14221428,
+      "total": 40294046
+    },
+    {
+      "word": "ADVANCE-WAVE",
+      "location": "emu/pce/psg.fs:42",
+      "calls": 604734,
+      "self": 14192058,
+      "total": 14192222
+    },
+    {
+      "word": "ADVANCE-CPU",
+      "location": "<generated-driver>:483",
+      "calls": 1071867,
+      "self": 12862404,
+      "total": 404977735
+    },
+    {
+      "word": "SAT-DMA-TICK",
+      "location": "<generated-driver>:127",
+      "calls": 1268464,
+      "self": 11977992,
+      "total": 13925376
+    },
+    {
+      "word": "VDC!",
+      "location": "<generated-driver>:189",
+      "calls": 284400,
+      "self": 11634840,
+      "total": 199739879
+    },
+    {
+      "word": "VRAM-DMA-TICK",
+      "location": "<generated-driver>:112",
+      "calls": 1268464,
+      "self": 8879248,
+      "total": 8879248
+    },
+    {
+      "word": "LEGACY-SPRITE-LINE",
+      "location": "<generated-driver>:344",
+      "calls": 26880,
+      "self": 8537067,
+      "total": 518834119
+    },
+    {
+      "word": "SYNC-CPU",
+      "location": "<generated-driver>:486",
+      "calls": 626019,
+      "self": 8138247,
+      "total": 177694521
+    },
+    {
+      "word": "REG@",
+      "location": "<generated-driver>:67",
+      "calls": 1522534,
+      "self": 7612670,
+      "total": 7612670
+    },
+    {
+      "word": "MACHINE-IO!",
+      "location": "<generated-driver>:499",
+      "calls": 316113,
+      "self": 7284800,
+      "total": 389308198
+    },
+    {
+      "word": "MWR@",
+      "location": "<generated-driver>:70",
+      "calls": 993262,
+      "self": 6952834,
+      "total": 6952834
+    },
+    {
+      "word": "HV-VSTART",
+      "location": "<generated-driver>:138",
+      "calls": 321478,
+      "self": 6429560,
+      "total": 8036950
+    },
+    {
+      "word": "SPIN-FIXED?",
+      "location": "emu/pce/wait.fs:304",
+      "calls": 50297,
+      "self": 5731164,
+      "total": 13872494
+    },
+    {
+      "word": "BRANCH",
+      "location": "emu/pce/cpu.fs:28",
+      "calls": 402404,
+      "self": 5030774,
+      "total": 21063986
+    },
+    {
+      "word": "S16,",
+      "location": "emu/pce/psg.fs:134",
+      "calls": 192558,
+      "self": 5006508,
+      "total": 5006508
+    },
+    {
+      "word": "ADVANCE-NOISE",
+      "location": "emu/pce/psg.fs:58",
+      "calls": 201578,
+      "self": 4611496,
+      "total": 6120526
+    },
+    {
+      "word": "ST-CPU-BLOCKED?",
+      "location": "emu/pce/sprite-timed.fs:79",
+      "calls": 382410,
+      "self": 4588920,
+      "total": 4588920
+    },
+    {
+      "word": "PSG-RUN",
+      "location": "emu/pce/psg.fs:64",
+      "calls": 100852,
+      "self": 4435094,
+      "total": 34222008
+    },
+    {
+      "word": "CPU-VRAM-SERVICE",
+      "location": "emu/pce/vram.fs:61",
+      "calls": 139080,
+      "self": 4311480,
+      "total": 11265480
+    },
+    {
+      "word": "ADC-V",
+      "location": "emu/pce/cpu.fs:30",
+      "calls": 103451,
+      "self": 4034589,
+      "total": 9827845
+    },
+    {
+      "word": "SAT@",
+      "location": "<generated-driver>:275",
+      "calls": 447042,
+      "self": 4023378,
+      "total": 4023378
+    },
+    {
+      "word": "VDC-DMA-TICK",
+      "location": "<generated-driver>:134",
+      "calls": 1268464,
+      "self": 3805392,
+      "total": 26610016
+    },
+    {
+      "word": "CPU-QUEUE-WRITE",
+      "location": "emu/pce/vram.fs:13",
+      "calls": 139080,
+      "self": 3059760,
+      "total": 4728720
+    },
+    {
+      "word": "WAIT-ROM-ADDR",
+      "location": "emu/pce/wait.fs:23",
+      "calls": 50297,
+      "self": 2917226,
+      "total": 3721978
+    },
+    {
+      "word": "VIDEO-LINE",
+      "location": "<generated-driver>:403",
+      "calls": 31560,
+      "self": 2862600,
+      "total": 1020907811
+    },
+    {
+      "word": "FETCH16",
+      "location": "emu/pce/cpu.fs:16",
+      "calls": 473608,
+      "self": 2841648,
+      "total": 35046992
+    },
+    {
+      "word": "CPU-WAIT-ALL",
+      "location": "emu/pce/vram.fs:16",
+      "calls": 279840,
+      "self": 2715443,
+      "total": 182181599
+    },
+    {
+      "word": "CH-ADDR",
+      "location": "emu/pce/psg.fs:21",
+      "calls": 315829,
+      "self": 2526632,
+      "total": 2526632
+    },
+    {
+      "word": "VIDEO-WAIT",
+      "location": "<generated-driver>:488",
+      "calls": 305150,
+      "self": 2441200,
+      "total": 83809837
+    },
+    {
+      "word": "SIGN8",
+      "location": "emu/pce/cpu.fs:27",
+      "calls": 402406,
+      "self": 2351486,
+      "total": 2351486
+    },
+    {
+      "word": "LFO-ACTIVE?",
+      "location": "emu/pce/psg.fs:28",
+      "calls": 100816,
+      "self": 2318768,
+      "total": 5040800
+    },
+    {
+      "word": "VR!",
+      "location": "<generated-driver>:66",
+      "calls": 139080,
+      "self": 2225280,
+      "total": 2225280
+    },
+    {
+      "word": "TAM",
+      "location": "emu/pce/cpu.fs:71",
+      "calls": 29738,
+      "self": 2200612,
+      "total": 3211704
+    },
+    {
+      "word": "SPIN-HOST?",
+      "location": "emu/pce/wait.fs:248",
+      "calls": 33077,
+      "self": 2116928,
+      "total": 2513852
+    },
+    {
+      "word": "ZP",
+      "location": "emu/pce/cpu.fs:17",
+      "calls": 493839,
+      "self": 1975356,
+      "total": 18765882
+    },
+    {
+      "word": "SBC-V",
+      "location": "emu/pce/cpu.fs:42",
+      "calls": 46943,
+      "self": 1971606,
+      "total": 4600414
+    },
+    {
+      "word": "VINC",
+      "location": "<generated-driver>:91",
+      "calls": 139080,
+      "self": 1947120,
+      "total": 2642520
+    },
+    {
+      "word": "HV-VDW",
+      "location": "<generated-driver>:141",
+      "calls": 321478,
+      "self": 1928868,
+      "total": 1928868
+    },
+    {
+      "word": "WAVE-ON?",
+      "location": "emu/pce/psg.fs:39",
+      "calls": 100789,
+      "self": 1914991,
+      "total": 3023670
+    },
+    {
+      "word": "SPIN-OPS?",
+      "location": "emu/pce/wait.fs:265",
+      "calls": 33151,
+      "self": 1757003,
+      "total": 2187966
+    },
+    {
+      "word": "ABSX",
+      "location": "emu/pce/cpu.fs:23",
+      "calls": 243438,
+      "self": 1704066,
+      "total": 19718478
+    },
+    {
+      "word": "HV-HDOTS",
+      "location": "<generated-driver>:78",
+      "calls": 258358,
+      "self": 1550148,
+      "total": 1550148
+    },
+    {
+      "word": "SPIN-TRY",
+      "location": "emu/pce/wait.fs:362",
+      "calls": 63239,
+      "self": 1541141,
+      "total": 35052628
+    },
+    {
+      "word": ">A",
+      "location": "emu/pce/cpu.fs:14",
+      "calls": 380553,
+      "self": 1522212,
+      "total": 14461014
+    },
+    {
+      "word": "PSG-SYNC",
+      "location": "emu/pce/psg.fs:76",
+      "calls": 100852,
+      "self": 1512780,
+      "total": 35734788
+    },
+    {
+      "word": "PUSH",
+      "location": "emu/pce/cpu.fs:24",
+      "calls": 115952,
+      "self": 1507376,
+      "total": 4406176
+    },
+    {
+      "word": "PULL",
+      "location": "emu/pce/cpu.fs:25",
+      "calls": 115952,
+      "self": 1391424,
+      "total": 4058320
+    },
+    {
+      "word": "ZPTR",
+      "location": "emu/pce/cpu.fs:20",
+      "calls": 89234,
+      "self": 1338510,
+      "total": 5443274
+    },
+    {
+      "word": "SPIN-HORIZON",
+      "location": "emu/pce/wait.fs:344",
+      "calls": 33077,
+      "self": 1175244,
+      "total": 2495543
+    },
+    {
+      "word": "CH-FIELD",
+      "location": "emu/pce/psg.fs:23",
+      "calls": 289793,
+      "self": 1159172,
+      "total": 1159172
+    },
+    {
+      "word": "CPU-VRAM-DELAYS",
+      "location": "emu/pce/vram.fs:50",
+      "calls": 382410,
+      "self": 1147230,
+      "total": 7648200
+    },
+    {
+      "word": "VIRQ-UPDATE",
+      "location": "<generated-driver>:86",
+      "calls": 143030,
+      "self": 1144240,
+      "total": 1144240
+    },
+    {
+      "word": "ALU!",
+      "location": "emu/pce/cpu.fs:53",
+      "calls": 148819,
+      "self": 1041733,
+      "total": 6101579
+    },
+    {
+      "word": "COLOR!",
+      "location": "<generated-driver>:207",
+      "calls": 19920,
+      "self": 1035840,
+      "total": 2171280
+    },
+    {
+      "word": "LFO-MODE",
+      "location": "emu/pce/psg.fs:26",
+      "calls": 201605,
+      "self": 1008025,
+      "total": 1008025
+    },
+    {
+      "word": "PSG@",
+      "location": "emu/pce/psg.fs:22",
+      "calls": 313481,
+      "self": 940443,
+      "total": 3448291
+    },
+    {
+      "word": "VCE!",
+      "location": "<generated-driver>:219",
+      "calls": 20400,
+      "self": 920280,
+      "total": 3091560
+    },
+    {
+      "word": "LFO-HELD?",
+      "location": "emu/pce/psg.fs:27",
+      "calls": 100789,
+      "self": 907101,
+      "total": 1411046
+    },
+    {
+      "word": "SPIN-PREFIX",
+      "location": "emu/pce/wait.fs:279",
+      "calls": 50297,
+      "self": 905346,
+      "total": 905346
+    },
+    {
+      "word": "ALU-A",
+      "location": "emu/pce/cpu.fs:52",
+      "calls": 148819,
+      "self": 892914,
+      "total": 892914
+    },
+    {
+      "word": "FRAME-SPRITE-ACTIVE?",
+      "location": "emu/pce/frame.fs:71",
+      "calls": 69441,
+      "self": 833292,
+      "total": 833292
+    },
+    {
+      "word": "WAIT-ROM-SIZE?",
+      "location": "emu/pce/wait.fs:9",
+      "calls": 50897,
+      "self": 814352,
+      "total": 814352
+    },
+    {
+      "word": "CPU-VRAM-IDLE",
+      "location": "<generated-driver>:481",
+      "calls": 267989,
+      "self": 803967,
+      "total": 174535695
+    },
+    {
+      "word": "OP-85",
+      "location": "emu/pce/opcodes.fs:269",
+      "calls": 160782,
+      "self": 803910,
+      "total": 10933176
+    },
+    {
+      "word": "SPIN-RAM",
+      "location": "emu/pce/wait.fs:274",
+      "calls": 33151,
+      "self": 795624,
+      "total": 1060832
+    },
+    {
+      "word": "HV-DRAW-WIDTH",
+      "location": "<generated-driver>:84",
+      "calls": 127072,
+      "self": 762432,
+      "total": 1524864
+    },
+    {
+      "word": "HV-TIMED-WIDTH",
+      "location": "<generated-driver>:82",
+      "calls": 127072,
+      "self": 762432,
+      "total": 762432
+    },
+    {
+      "word": "CMP-V",
+      "location": "emu/pce/cpu.fs:29",
+      "calls": 91352,
+      "self": 730816,
+      "total": 4841656
+    },
+    {
+      "word": "REG!",
+      "location": "<generated-driver>:67",
+      "calls": 142440,
+      "self": 712200,
+      "total": 712200
+    },
+    {
+      "word": "DO-ROL",
+      "location": "emu/pce/cpu.fs:60",
+      "calls": 44939,
+      "self": 674085,
+      "total": 2696340
+    },
+    {
+      "word": "SAT-DMA-STEP",
+      "location": "<generated-driver>:122",
+      "calls": 30720,
+      "self": 646080,
+      "total": 1107480
+    },
+    {
+      "word": "IRQ-LIVE?",
+      "location": "<generated-driver>:519",
+      "calls": 33077,
+      "self": 628463,
+      "total": 628463
+    },
+    {
+      "word": "ABSY",
+      "location": "emu/pce/cpu.fs:23",
+      "calls": 86264,
+      "self": 603848,
+      "total": 6987384
+    },
+    {
+      "word": "RECORD-COLOR",
+      "location": "<generated-driver>:44",
+      "calls": 19920,
+      "self": 597600,
+      "total": 1135440
+    },
+    {
+      "word": ">Y",
+      "location": "emu/pce/cpu.fs:14",
+      "calls": 146573,
+      "self": 586292,
+      "total": 5569774
+    },
+    {
+      "word": "DISPLAY-FLAGS",
+      "location": "<generated-driver>:233",
+      "calls": 80640,
+      "self": 564480,
+      "total": 564480
+    },
+    {
+      "word": "OP-F0",
+      "location": "emu/pce/opcodes.fs:483",
+      "calls": 75259,
+      "self": 526813,
+      "total": 4484304
+    },
+    {
+      "word": "OP-D0",
+      "location": "emu/pce/opcodes.fs:419",
+      "calls": 75013,
+      "self": 525091,
+      "total": 4664004
+    },
+    {
+      "word": "DO-ADC",
+      "location": "emu/pce/cpu.fs:55",
+      "calls": 103451,
+      "self": 517255,
+      "total": 15207297
+    },
+    {
+      "word": "COLOR-EVENT",
+      "location": "<generated-driver>:43",
+      "calls": 59760,
+      "self": 478080,
+      "total": 478080
+    },
+    {
+      "word": "DO-ASL",
+      "location": "emu/pce/cpu.fs:58",
+      "calls": 51785,
+      "self": 466065,
+      "total": 2796390
+    },
+    {
+      "word": "HV-FRAME-LINES",
+      "location": "<generated-driver>:145",
+      "calls": 31560,
+      "self": 441840,
+      "total": 441840
+    },
+    {
+      "word": "SPIN-OP-WORD",
+      "location": "emu/pce/wait.fs:259",
+      "calls": 33151,
+      "self": 430963,
+      "total": 430963
+    },
+    {
+      "word": "DO-CMP",
+      "location": "emu/pce/cpu.fs:56",
+      "calls": 86027,
+      "self": 430135,
+      "total": 4989566
+    },
+    {
+      "word": "NOISE-STEP",
+      "location": "emu/pce/psg.fs:53",
+      "calls": 8839,
+      "self": 428709,
+      "total": 499421
+    },
+    {
+      "word": "INDY",
+      "location": "emu/pce/cpu.fs:22",
+      "calls": 59855,
+      "self": 418985,
+      "total": 6284775
+    },
+    {
+      "word": "OP-10",
+      "location": "emu/pce/opcodes.fs:35",
+      "calls": 59740,
+      "self": 418180,
+      "total": 3543286
+    },
+    {
+      "word": "OP-C8",
+      "location": "emu/pce/opcodes.fs:403",
+      "calls": 80845,
+      "self": 404225,
+      "total": 3476335
+    },
+    {
+      "word": "OP-90",
+      "location": "emu/pce/opcodes.fs:291",
+      "calls": 55039,
+      "self": 385273,
+      "total": 3182182
+    },
+    {
+      "word": "LATCH-CM",
+      "location": "<generated-driver>:72",
+      "calls": 31560,
+      "self": 378720,
+      "total": 536520
+    },
+    {
+      "word": ">X",
+      "location": "emu/pce/cpu.fs:14",
+      "calls": 94526,
+      "self": 378104,
+      "total": 3591988
+    },
+    {
+      "word": "TMA",
+      "location": "emu/pce/cpu.fs:72",
+      "calls": 4644,
+      "self": 376164,
+      "total": 534060
+    },
+    {
+      "word": "OP-BD",
+      "location": "emu/pce/opcodes.fs:381",
+      "calls": 91225,
+      "self": 364900,
+      "total": 13318850
+    },
+    {
+      "word": "OP-9D",
+      "location": "emu/pce/opcodes.fs:317",
+      "calls": 71844,
+      "self": 359220,
+      "total": 7974684
+    },
+    {
+      "word": "SPIN-BULK",
+      "location": "emu/pce/wait.fs:337",
+      "calls": 7314,
+      "self": 358386,
+      "total": 14629598
+    },
+    {
+      "word": "BAT-WIDTH",
+      "location": "<generated-driver>:231",
+      "calls": 26880,
+      "self": 349440,
+      "total": 537600
+    },
+    {
+      "word": "OP-30",
+      "location": "emu/pce/opcodes.fs:99",
+      "calls": 48742,
+      "self": 341194,
+      "total": 2901278
+    },
+    {
+      "word": "DO-SBC",
+      "location": "emu/pce/cpu.fs:55",
+      "calls": 46943,
+      "self": 328601,
+      "total": 4929015
+    },
+    {
+      "word": "OP-A5",
+      "location": "emu/pce/opcodes.fs:333",
+      "calls": 79434,
+      "self": 317736,
+      "total": 8181702
+    },
+    {
+      "word": "FRAME-SCALAR-UNTIL",
+      "location": "emu/pce/frame.fs:107",
+      "calls": 2,
+      "self": 310660,
+      "total": 40439884
+    },
+    {
+      "word": "ST-RENDER?",
+      "location": "emu/pce/sprite-timed.fs:149",
+      "calls": 26880,
+      "self": 295680,
+      "total": 295680
+    },
+    {
+      "word": "OP-8D",
+      "location": "emu/pce/opcodes.fs:285",
+      "calls": 55587,
+      "self": 277935,
+      "total": 64071615
+    },
+    {
+      "word": "DO-LSR",
+      "location": "emu/pce/cpu.fs:59",
+      "calls": 30387,
+      "self": 273483,
+      "total": 1640898
+    },
+    {
+      "word": "IND",
+      "location": "emu/pce/cpu.fs:21",
+      "calls": 89234,
+      "self": 267702,
+      "total": 8744932
+    },
+    {
+      "word": "SPIN-INC-OPS?",
+      "location": "emu/pce/wait.fs:295",
+      "calls": 33151,
+      "self": 265208,
+      "total": 265208
+    },
+    {
+      "word": "OP-06",
+      "location": "emu/pce/opcodes.fs:15",
+      "calls": 36040,
+      "self": 252280,
+      "total": 5297880
+    },
+    {
+      "word": "OP-20",
+      "location": "emu/pce/opcodes.fs:67",
+      "calls": 30983,
+      "self": 247864,
+      "total": 5081212
+    },
+    {
+      "word": "OP-2A",
+      "location": "emu/pce/opcodes.fs:87",
+      "calls": 40255,
+      "self": 241530,
+      "total": 2656830
+    },
+    {
+      "word": "OP-18",
+      "location": "emu/pce/opcodes.fs:51",
+      "calls": 58294,
+      "self": 233176,
+      "total": 874410
+    },
+    {
+      "word": "DO-ROR",
+      "location": "emu/pce/cpu.fs:61",
+      "calls": 13565,
+      "self": 230605,
+      "total": 841030
+    },
+    {
+      "word": "OP-B0",
+      "location": "emu/pce/opcodes.fs:355",
+      "calls": 31733,
+      "self": 222131,
+      "total": 1784346
+    },
+    {
+      "word": "PSG-WRITE",
+      "location": "emu/pce/psg.fs:79",
+      "calls": 4573,
+      "self": 219598,
+      "total": 1856975
+    },
+    {
+      "word": "OP-60",
+      "location": "emu/pce/opcodes.fs:195",
+      "calls": 30985,
+      "self": 216895,
+      "total": 2571755
+    },
+    {
+      "word": "MACHINE-IO@",
+      "location": "<generated-driver>:490",
+      "calls": 4756,
+      "self": 215084,
+      "total": 3032625
+    },
+    {
+      "word": "DO-BIT",
+      "location": "emu/pce/cpu.fs:57",
+      "calls": 11782,
+      "self": 212076,
+      "total": 341678
+    },
+    {
+      "word": "PUSH16",
+      "location": "emu/pce/cpu.fs:26",
+      "calls": 33316,
+      "self": 199896,
+      "total": 2731912
+    },
+    {
+      "word": "PULL16",
+      "location": "emu/pce/cpu.fs:26",
+      "calls": 33316,
+      "self": 199896,
+      "total": 2532016
+    },
+    {
+      "word": "BAT-HEIGHT",
+      "location": "<generated-driver>:232",
+      "calls": 26880,
+      "self": 188160,
+      "total": 376320
+    },
+    {
+      "word": "OP-CA",
+      "location": "emu/pce/opcodes.fs:407",
+      "calls": 36538,
+      "self": 182690,
+      "total": 1571134
+    },
+    {
+      "word": "OP-4A",
+      "location": "emu/pce/opcodes.fs:151",
+      "calls": 29971,
+      "self": 179826,
+      "total": 1798260
+    },
+    {
+      "word": "OP-B9",
+      "location": "emu/pce/opcodes.fs:373",
+      "calls": 43722,
+      "self": 174888,
+      "total": 6383412
+    },
+    {
+      "word": "SPRITE-EVENT",
+      "location": "<generated-driver>:295",
+      "calls": 24889,
+      "self": 174223,
+      "total": 298668
+    },
+    {
+      "word": "OP-C5",
+      "location": "emu/pce/opcodes.fs:397",
+      "calls": 43429,
+      "self": 173716,
+      "total": 5341767
+    },
+    {
+      "word": "OP-E5",
+      "location": "emu/pce/opcodes.fs:461",
+      "calls": 43297,
+      "self": 173188,
+      "total": 7360490
+    },
+    {
+      "word": "OP-65",
+      "location": "emu/pce/opcodes.fs:205",
+      "calls": 34707,
+      "self": 138828,
+      "total": 7357884
+    },
+    {
+      "word": "ZPX",
+      "location": "emu/pce/cpu.fs:18",
+      "calls": 14935,
+      "self": 134415,
+      "total": 642205
+    },
+    {
+      "word": "ST-SPRITE-LINE",
+      "location": "emu/pce/sprite-timed.fs:162",
+      "calls": 26880,
+      "self": 134400,
+      "total": 519264199
+    },
+    {
+      "word": "OP-B1",
+      "location": "emu/pce/opcodes.fs:357",
+      "calls": 33355,
+      "self": 133420,
+      "total": 5670350
+    },
+    {
+      "word": "OP-C9",
+      "location": "emu/pce/opcodes.fs:405",
+      "calls": 41695,
+      "self": 125085,
+      "total": 3961025
+    },
+    {
+      "word": "OP-6F",
+      "location": "emu/pce/opcodes.fs:225",
+      "calls": 17655,
+      "self": 123585,
+      "total": 2116905
+    },
+    {
+      "word": "OP-BE",
+      "location": "emu/pce/opcodes.fs:383",
+      "calls": 30840,
+      "self": 123360,
+      "total": 4502640
+    },
+    {
+      "word": "OP-38",
+      "location": "emu/pce/opcodes.fs:115",
+      "calls": 30390,
+      "self": 121560,
+      "total": 455850
+    },
+    {
+      "word": "OP-B2",
+      "location": "emu/pce/opcodes.fs:359",
+      "calls": 29379,
+      "self": 117516,
+      "total": 4788777
+    },
+    {
+      "word": "OP-A9",
+      "location": "emu/pce/opcodes.fs:341",
+      "calls": 37983,
+      "self": 113949,
+      "total": 2848725
+    },
+    {
+      "word": "BATCH-MACHINE-STEP-BODY",
+      "location": "emu/pce/frame.fs:101",
+      "calls": 2640,
+      "self": 113520,
+      "total": 1263174
+    },
+    {
+      "word": "OP-1A",
+      "location": "emu/pce/opcodes.fs:55",
+      "calls": 22555,
+      "self": 112775,
+      "total": 969865
+    },
+    {
+      "word": "OP-C6",
+      "location": "emu/pce/opcodes.fs:399",
+      "calls": 16041,
+      "self": 112287,
+      "total": 2085330
+    },
+    {
+      "word": "NOISE-PERIOD",
+      "location": "emu/pce/psg.fs:38",
+      "calls": 8839,
+      "self": 106068,
+      "total": 203297
+    },
+    {
+      "word": "OP-7D",
+      "location": "emu/pce/opcodes.fs:253",
+      "calls": 25682,
+      "self": 102728,
+      "total": 6548910
+    },
+    {
+      "word": "DO-EOR",
+      "location": "emu/pce/cpu.fs:54",
+      "calls": 25676,
+      "self": 102704,
+      "total": 1309476
+    },
+    {
+      "word": "OP-0A",
+      "location": "emu/pce/opcodes.fs:23",
+      "calls": 15411,
+      "self": 92466,
+      "total": 924660
+    },
+    {
+      "word": "OP-71",
+      "location": "emu/pce/opcodes.fs:229",
+      "calls": 22650,
+      "self": 90600,
+      "total": 6319350
+    },
+    {
+      "word": "OP-9E",
+      "location": "emu/pce/opcodes.fs:319",
+      "calls": 21267,
+      "self": 85068,
+      "total": 2339370
+    },
+    {
+      "word": "OP-88",
+      "location": "emu/pce/opcodes.fs:275",
+      "calls": 15893,
+      "self": 79465,
+      "total": 683399
+    },
+    {
+      "word": "OP-A8",
+      "location": "emu/pce/opcodes.fs:339",
+      "calls": 19442,
+      "self": 77768,
+      "total": 816564
+    },
+    {
+      "word": "OP-49",
+      "location": "emu/pce/opcodes.fs:149",
+      "calls": 24539,
+      "self": 73617,
+      "total": 2159432
+    },
+    {
+      "word": "OP-62",
+      "location": "emu/pce/opcodes.fs:199",
+      "calls": 17514,
+      "self": 70056,
+      "total": 70056
+    },
+    {
+      "word": "INTERRUPT",
+      "location": "emu/pce/cpu.fs:67",
+      "calls": 2331,
+      "self": 69930,
+      "total": 477855
+    },
+    {
+      "word": "OP-22",
+      "location": "emu/pce/opcodes.fs:71",
+      "calls": 7680,
+      "self": 69120,
+      "total": 69120
+    },
+    {
+      "word": "FRAME-TAIL",
+      "location": "emu/pce/frame.fs:93",
+      "calls": 2640,
+      "self": 67324,
+      "total": 442993
+    },
+    {
+      "word": "OP-4C",
+      "location": "emu/pce/opcodes.fs:155",
+      "calls": 16234,
+      "self": 64936,
+      "total": 1266252
+    },
+    {
+      "word": "OP-E6",
+      "location": "emu/pce/opcodes.fs:463",
+      "calls": 9240,
+      "self": 64680,
+      "total": 1201200
+    },
+    {
+      "word": "OP-70",
+      "location": "emu/pce/opcodes.fs:227",
+      "calls": 8906,
+      "self": 62342,
+      "total": 480768
+    },
+    {
+      "word": "DO-DEC",
+      "location": "emu/pce/cpu.fs:62",
+      "calls": 20702,
+      "self": 62106,
+      "total": 765974
+    },
+    {
+      "word": "OP-C2",
+      "location": "emu/pce/opcodes.fs:391",
+      "calls": 15361,
+      "self": 61444,
+      "total": 61444
+    },
+    {
+      "word": "OP-69",
+      "location": "emu/pce/opcodes.fs:213",
+      "calls": 20111,
+      "self": 60333,
+      "total": 3700424
+    },
+    {
+      "word": "MACHINE-VIDEO-PHASE",
+      "location": "<generated-driver>:465",
+      "calls": 19920,
+      "self": 59760,
+      "total": 59760
+    },
+    {
+      "word": "OP-53",
+      "location": "emu/pce/opcodes.fs:169",
+      "calls": 29738,
+      "self": 59476,
+      "total": 3271180
+    },
+    {
+      "word": "OP-48",
+      "location": "emu/pce/opcodes.fs:147",
+      "calls": 13210,
+      "self": 52840,
+      "total": 554820
+    },
+    {
+      "word": "MASKED-IRQ-VECTOR",
+      "location": "<generated-driver>:509",
+      "calls": 2082,
+      "self": 52050,
+      "total": 52050
+    },
+    {
+      "word": "OP-84",
+      "location": "emu/pce/opcodes.fs:267",
+      "calls": 10391,
+      "self": 51955,
+      "total": 706588
+    },
+    {
+      "word": "OP-66",
+      "location": "emu/pce/opcodes.fs:207",
+      "calls": 6782,
+      "self": 47474,
+      "total": 1051210
+    },
+    {
+      "word": "OP-AD",
+      "location": "emu/pce/opcodes.fs:349",
+      "calls": 11130,
+      "self": 44520,
+      "total": 4444254
+    },
+    {
+      "word": "OP-3C",
+      "location": "emu/pce/opcodes.fs:123",
+      "calls": 11056,
+      "self": 44224,
+      "total": 1514672
+    },
+    {
+      "word": "OP-42",
+      "location": "emu/pce/opcodes.fs:135",
+      "calls": 4749,
+      "self": 42741,
+      "total": 42741
+    },
+    {
+      "word": "DO-AND",
+      "location": "emu/pce/cpu.fs:54",
+      "calls": 10669,
+      "self": 42676,
+      "total": 544119
+    },
+    {
+      "word": "OP-BC",
+      "location": "emu/pce/opcodes.fs:379",
+      "calls": 10513,
+      "self": 42052,
+      "total": 1534898
+    },
+    {
+      "word": "OP-13",
+      "location": "emu/pce/opcodes.fs:41",
+      "calls": 10328,
+      "self": 41312,
+      "total": 22901391
+    },
+    {
+      "word": "OP-6A",
+      "location": "emu/pce/opcodes.fs:215",
+      "calls": 6774,
+      "self": 40644,
+      "total": 460632
+    },
+    {
+      "word": "OP-8A",
+      "location": "emu/pce/opcodes.fs:279",
+      "calls": 10116,
+      "self": 40464,
+      "total": 424872
+    },
+    {
+      "word": "OP-23",
+      "location": "emu/pce/opcodes.fs:73",
+      "calls": 9848,
+      "self": 39392,
+      "total": 9308761
+    },
+    {
+      "word": "OP-99",
+      "location": "emu/pce/opcodes.fs:309",
+      "calls": 7789,
+      "self": 38945,
+      "total": 864579
+    },
+    {
+      "word": "DO-ORA",
+      "location": "emu/pce/cpu.fs:54",
+      "calls": 9023,
+      "self": 36092,
+      "total": 460173
+    },
+    {
+      "word": "WAIT-ROM-BYTE",
+      "location": "emu/pce/wait.fs:12",
+      "calls": 600,
+      "self": 35400,
+      "total": 45000
+    },
+    {
+      "word": "DO-INC",
+      "location": "emu/pce/cpu.fs:62",
+      "calls": 11524,
+      "self": 34572,
+      "total": 426388
+    },
+    {
+      "word": "OP-95",
+      "location": "emu/pce/opcodes.fs:301",
+      "calls": 6880,
+      "self": 34400,
+      "total": 502240
+    },
+    {
+      "word": "OP-DA",
+      "location": "emu/pce/opcodes.fs:439",
+      "calls": 8274,
+      "self": 33096,
+      "total": 347508
+    },
+    {
+      "word": "OP-AA",
+      "location": "emu/pce/opcodes.fs:343",
+      "calls": 7887,
+      "self": 31548,
+      "total": 331254
+    },
+    {
+      "word": "OP-FA",
+      "location": "emu/pce/opcodes.fs:503",
+      "calls": 10433,
+      "self": 31299,
+      "total": 792908
+    },
+    {
+      "word": "OP-DE",
+      "location": "emu/pce/opcodes.fs:447",
+      "calls": 4464,
+      "self": 31248,
+      "total": 772272
+    },
+    {
+      "word": "OP-80",
+      "location": "emu/pce/opcodes.fs:259",
+      "calls": 10196,
+      "self": 30588,
+      "total": 599582
+    },
+    {
+      "word": "OP-68",
+      "location": "emu/pce/opcodes.fs:211",
+      "calls": 10112,
+      "self": 30336,
+      "total": 768512
+    },
+    {
+      "word": "OP-29",
+      "location": "emu/pce/opcodes.fs:85",
+      "calls": 10064,
+      "self": 30192,
+      "total": 885632
+    },
+    {
+      "word": "OP-8F",
+      "location": "emu/pce/opcodes.fs:289",
+      "calls": 4159,
+      "self": 29113,
+      "total": 482849
+    },
+    {
+      "word": "OP-98",
+      "location": "emu/pce/opcodes.fs:307",
+      "calls": 7064,
+      "self": 28256,
+      "total": 296688
+    },
+    {
+      "word": "OP-26",
+      "location": "emu/pce/opcodes.fs:79",
+      "calls": 3964,
+      "self": 27748,
+      "total": 606492
+    },
+    {
+      "word": "OP-E8",
+      "location": "emu/pce/opcodes.fs:467",
+      "calls": 5382,
+      "self": 26910,
+      "total": 231426
+    },
+    {
+      "word": "FRAME-BATCH-BODY",
+      "location": "emu/pce/frame.fs:109",
+      "calls": 2,
+      "self": 26428,
+      "total": 41729858
+    },
+    {
+      "word": "DO-CPX",
+      "location": "emu/pce/cpu.fs:56",
+      "calls": 4980,
+      "self": 24900,
+      "total": 288840
+    },
+    {
+      "word": "OP-02",
+      "location": "emu/pce/opcodes.fs:7",
+      "calls": 2625,
+      "self": 23625,
+      "total": 23625
+    },
+    {
+      "word": "OP-40",
+      "location": "emu/pce/opcodes.fs:131",
+      "calls": 2331,
+      "self": 23310,
+      "total": 282051
+    },
+    {
+      "word": "OP-7F",
+      "location": "emu/pce/opcodes.fs:257",
+      "calls": 3241,
+      "self": 22687,
+      "total": 376463
+    },
+    {
+      "word": "OP-A0",
+      "location": "emu/pce/opcodes.fs:323",
+      "calls": 7497,
+      "self": 22491,
+      "total": 562275
+    },
+    {
+      "word": "SCROLL-WRITTEN",
+      "location": "<generated-driver>:136",
+      "calls": 3360,
+      "self": 21600,
+      "total": 21600
+    },
+    {
+      "word": "WORD@",
+      "location": "emu/pce/bus.fs:26",
+      "calls": 2331,
+      "self": 20979,
+      "total": 128205
+    },
+    {
+      "word": "OP-73",
+      "location": "emu/pce/opcodes.fs:233",
+      "calls": 6648,
+      "self": 19944,
+      "total": 163346293
+    },
+    {
+      "word": "OP-A4",
+      "location": "emu/pce/opcodes.fs:331",
+      "calls": 4570,
+      "self": 18280,
+      "total": 470710
+    },
+    {
+      "word": "OP-91",
+      "location": "emu/pce/opcodes.fs:293",
+      "calls": 3600,
+      "self": 18000,
+      "total": 486000
+    },
+    {
+      "word": "OP-4F",
+      "location": "emu/pce/opcodes.fs:161",
+      "calls": 2327,
+      "self": 16289,
+      "total": 284071
+    },
+    {
+      "word": "OP-B4",
+      "location": "emu/pce/opcodes.fs:363",
+      "calls": 4065,
+      "self": 16260,
+      "total": 439020
+    },
+    {
+      "word": "OP-B5",
+      "location": "emu/pce/opcodes.fs:365",
+      "calls": 3990,
+      "self": 15960,
+      "total": 430920
+    },
+    {
+      "word": "FRAME-REFRESH",
+      "location": "emu/pce/frame.fs:76",
+      "calls": 287,
+      "self": 15921,
+      "total": 28770
+    },
+    {
+      "word": "OP-CF",
+      "location": "emu/pce/opcodes.fs:417",
+      "calls": 2154,
+      "self": 15078,
+      "total": 248034
+    },
+    {
+      "word": "OP-E0",
+      "location": "emu/pce/opcodes.fs:451",
+      "calls": 4980,
+      "self": 14940,
+      "total": 473100
+    },
+    {
+      "word": "OP-9C",
+      "location": "emu/pce/opcodes.fs:315",
+      "calls": 3732,
+      "self": 14928,
+      "total": 2319044
+    },
+    {
+      "word": "OP-19",
+      "location": "emu/pce/opcodes.fs:53",
+      "calls": 3699,
+      "self": 14796,
+      "total": 588141
+    },
+    {
+      "word": "POLL-STATIC-PRE?",
+      "location": "emu/pce/wait.fs:152",
+      "calls": 120,
+      "self": 14760,
+      "total": 16200
+    },
+    {
+      "word": "IRQ-VECTOR",
+      "location": "<generated-driver>:513",
+      "calls": 2082,
+      "self": 14574,
+      "total": 66624
+    },
+    {
+      "word": "OP-FE",
+      "location": "emu/pce/opcodes.fs:511",
+      "calls": 1953,
+      "self": 13671,
+      "total": 337869
+    },
+    {
+      "word": "OP-82",
+      "location": "emu/pce/opcodes.fs:263",
+      "calls": 3306,
+      "self": 13224,
+      "total": 13224
+    },
+    {
+      "word": "OP-1D",
+      "location": "emu/pce/opcodes.fs:61",
+      "calls": 2875,
+      "self": 11500,
+      "total": 457125
+    },
+    {
+      "word": "OP-3F",
+      "location": "emu/pce/opcodes.fs:129",
+      "calls": 1622,
+      "self": 11354,
+      "total": 196146
+    },
+    {
+      "word": "OP-7A",
+      "location": "emu/pce/opcodes.fs:247",
+      "calls": 3620,
+      "self": 10860,
+      "total": 275120
+    },
+    {
+      "word": "OP-5A",
+      "location": "emu/pce/opcodes.fs:183",
+      "calls": 2681,
+      "self": 10724,
+      "total": 112602
+    },
+    {
+      "word": "OP-03",
+      "location": "emu/pce/opcodes.fs:9",
+      "calls": 2640,
+      "self": 10560,
+      "total": 1711136
+    },
+    {
+      "word": "OP-0F",
+      "location": "emu/pce/opcodes.fs:33",
+      "calls": 1452,
+      "self": 10164,
+      "total": 176166
+    },
+    {
+      "word": "WAIT-BRA-GUARD?",
+      "location": "emu/pce/wait.fs:55",
+      "calls": 120,
+      "self": 9960,
+      "total": 31920
+    },
+    {
+      "word": "OP-43",
+      "location": "emu/pce/opcodes.fs:137",
+      "calls": 4644,
+      "self": 9288,
+      "total": 543348
+    },
+    {
+      "word": "OP-2F",
+      "location": "emu/pce/opcodes.fs:97",
+      "calls": 1320,
+      "self": 9240,
+      "total": 161230
+    },
+    {
+      "word": "OP-64",
+      "location": "emu/pce/opcodes.fs:203",
+      "calls": 2267,
+      "self": 9068,
+      "total": 151889
+    },
+    {
+      "word": "OP-58",
+      "location": "emu/pce/opcodes.fs:179",
+      "calls": 2082,
+      "self": 8328,
+      "total": 31230
+    },
+    {
+      "word": "FRAME-RUN-DISPATCH",
+      "location": "emu/pce/frame.fs:180",
+      "calls": 120,
+      "self": 7680,
+      "total": 2487873651
+    },
+    {
+      "word": "OP-DF",
+      "location": "emu/pce/opcodes.fs:449",
+      "calls": 1055,
+      "self": 7385,
+      "total": 129075
+    },
+    {
+      "word": "PSG!",
+      "location": "emu/pce/psg.fs:22",
+      "calls": 2348,
+      "self": 7044,
+      "total": 25828
+    },
+    {
+      "word": "FRAME-OWNED-HOOKS",
+      "location": "emu/pce/frame.fs:47",
+      "calls": 285,
+      "self": 6840,
+      "total": 6840
+    },
+    {
+      "word": "OP-09",
+      "location": "emu/pce/opcodes.fs:21",
+      "calls": 2217,
+      "self": 6651,
+      "total": 195096
+    },
+    {
+      "word": "OP-50",
+      "location": "emu/pce/opcodes.fs:163",
+      "calls": 947,
+      "self": 6629,
+      "total": 57284
+    },
+    {
+      "word": "OP-86",
+      "location": "emu/pce/opcodes.fs:271",
+      "calls": 1257,
+      "self": 6285,
+      "total": 85476
+    },
+    {
+      "word": "OP-A6",
+      "location": "emu/pce/opcodes.fs:335",
+      "calls": 1556,
+      "self": 6224,
+      "total": 160268
+    },
+    {
+      "word": "OP-FD",
+      "location": "emu/pce/opcodes.fs:509",
+      "calls": 1515,
+      "self": 6060,
+      "total": 322695
+    },
+    {
+      "word": "VDC@",
+      "location": "<generated-driver>:183",
+      "calls": 350,
+      "self": 5950,
+      "total": 11900
+    },
+    {
+      "word": "OP-E9",
+      "location": "emu/pce/opcodes.fs:469",
+      "calls": 1886,
+      "self": 5658,
+      "total": 267812
+    },
+    {
+      "word": "FRAME-CHOOSE",
+      "location": "emu/pce/frame.fs:142",
+      "calls": 120,
+      "self": 5522,
+      "total": 8762
+    },
+    {
+      "word": "OP-2E",
+      "location": "emu/pce/opcodes.fs:95",
+      "calls": 720,
+      "self": 5040,
+      "total": 136080
+    },
+    {
+      "word": "PAD@",
+      "location": "<generated-driver>:467",
+      "calls": 240,
+      "self": 4800,
+      "total": 4800
+    },
+    {
+      "word": "OP-A2",
+      "location": "emu/pce/opcodes.fs:327",
+      "calls": 1371,
+      "self": 4113,
+      "total": 102825
+    },
+    {
+      "word": "POLL-LOCATE",
+      "location": "emu/pce/wait.fs:147",
+      "calls": 120,
+      "self": 3600,
+      "total": 37800
+    },
+    {
+      "word": "POLL-CODE?",
+      "location": "emu/pce/wait.fs:127",
+      "calls": 360,
+      "self": 3600,
+      "total": 34200
+    },
+    {
+      "word": "POLL-BYTE=",
+      "location": "emu/pce/wait.fs:120",
+      "calls": 360,
+      "self": 3600,
+      "total": 30600
+    },
+    {
+      "word": "OP-1F",
+      "location": "emu/pce/opcodes.fs:65",
+      "calls": 457,
+      "self": 3199,
+      "total": 55601
+    },
+    {
+      "word": "FRAME-FLUSH",
+      "location": "emu/pce/frame.fs:23",
+      "calls": 567,
+      "self": 3167,
+      "total": 15389
+    },
+    {
+      "word": "FRAME-AUTO-COMPLETE",
+      "location": "emu/pce/frame.fs:171",
+      "calls": 120,
+      "self": 3112,
+      "total": 3140
+    },
+    {
+      "word": "OP-DD",
+      "location": "emu/pce/opcodes.fs:445",
+      "calls": 768,
+      "self": 3072,
+      "total": 127488
+    },
+    {
+      "word": "SPIN-RUN-FRAME",
+      "location": "emu/pce/wait.fs:376",
+      "calls": 118,
+      "self": 3068,
+      "total": 2446122357
+    },
+    {
+      "word": "OP-46",
+      "location": "emu/pce/opcodes.fs:143",
+      "calls": 416,
+      "self": 2912,
+      "total": 61152
+    },
+    {
+      "word": "OP-45",
+      "location": "emu/pce/opcodes.fs:141",
+      "calls": 724,
+      "self": 2896,
+      "total": 83984
+    },
+    {
+      "word": "OP-E3",
+      "location": "emu/pce/opcodes.fs:457",
+      "calls": 960,
+      "self": 2880,
+      "total": 411719743
+    },
+    {
+      "word": "DISPLAY-SIZE",
+      "location": "<generated-driver>:228",
+      "calls": 120,
+      "self": 2760,
+      "total": 3960
+    },
+    {
+      "word": "WAIT-BRA-CODE?",
+      "location": "emu/pce/wait.fs:35",
+      "calls": 120,
+      "self": 2520,
+      "total": 20520
+    },
+    {
+      "word": "OP-3A",
+      "location": "emu/pce/opcodes.fs:119",
+      "calls": 488,
+      "self": 2440,
+      "total": 20984
+    },
+    {
+      "word": "OP-EE",
+      "location": "emu/pce/opcodes.fs:479",
+      "calls": 331,
+      "self": 2317,
+      "total": 54946
+    },
+    {
+      "word": "OP-24",
+      "location": "emu/pce/opcodes.fs:75",
+      "calls": 542,
+      "self": 2168,
+      "total": 50948
+    },
+    {
+      "word": "DO-TST",
+      "location": "emu/pce/cpu.fs:63",
+      "calls": 134,
+      "self": 2144,
+      "total": 3618
+    },
+    {
+      "word": "OP-FF",
+      "location": "emu/pce/opcodes.fs:513",
+      "calls": 302,
+      "self": 2114,
+      "total": 36756
+    },
+    {
+      "word": "OP-AE",
+      "location": "emu/pce/opcodes.fs:351",
+      "calls": 519,
+      "self": 2076,
+      "total": 72141
+    },
+    {
+      "word": "FRAME-PERIPHERAL-TICK",
+      "location": "emu/pce/frame.fs:22",
+      "calls": 83,
+      "self": 2075,
+      "total": 12222
+    },
+    {
+      "word": "SAT-DMA",
+      "location": "<generated-driver>:118",
+      "calls": 120,
+      "self": 2040,
+      "total": 2640
+    },
+    {
+      "word": "OP-BF",
+      "location": "emu/pce/opcodes.fs:385",
+      "calls": 278,
+      "self": 1946,
+      "total": 32924
+    },
+    {
+      "word": "FRAME-DEFAULT-HOOKS",
+      "location": "emu/pce/frame.fs:129",
+      "calls": 120,
+      "self": 1800,
+      "total": 1800
+    },
+    {
+      "word": "DO-CPY",
+      "location": "emu/pce/cpu.fs:56",
+      "calls": 345,
+      "self": 1725,
+      "total": 20010
+    },
+    {
+      "word": "STATUS+",
+      "location": "<generated-driver>:90",
+      "calls": 240,
+      "self": 1680,
+      "total": 3600
+    },
+    {
+      "word": "OP-0E",
+      "location": "emu/pce/opcodes.fs:31",
+      "calls": 240,
+      "self": 1680,
+      "total": 43920
+    },
+    {
+      "word": "OP-5F",
+      "location": "emu/pce/opcodes.fs:193",
+      "calls": 240,
+      "self": 1680,
+      "total": 28320
+    },
+    {
+      "word": "OP-9F",
+      "location": "emu/pce/opcodes.fs:321",
+      "calls": 234,
+      "self": 1638,
+      "total": 26646
+    },
+    {
+      "word": "FRAME-TOP-CALL",
+      "location": "emu/pce/frame.fs:160",
+      "calls": 120,
+      "self": 1592,
+      "total": 2487854069
+    },
+    {
+      "word": "FRAME-IO-ENTER",
+      "location": "emu/pce/frame.fs:62",
+      "calls": 146,
+      "self": 1520,
+      "total": 2900
+    },
+    {
+      "word": "OP-AF",
+      "location": "emu/pce/opcodes.fs:353",
+      "calls": 213,
+      "self": 1491,
+      "total": 24579
+    },
+    {
+      "word": "LATCH-MWR",
+      "location": "<generated-driver>:71",
+      "calls": 120,
+      "self": 1440,
+      "total": 2040
+    },
+    {
+      "word": "OP-2D",
+      "location": "emu/pce/opcodes.fs:93",
+      "calls": 360,
+      "self": 1440,
+      "total": 54720
+    },
+    {
+      "word": "OP-CE",
+      "location": "emu/pce/opcodes.fs:415",
+      "calls": 197,
+      "self": 1379,
+      "total": 32702
+    },
+    {
+      "word": "OP-87",
+      "location": "emu/pce/opcodes.fs:273",
+      "calls": 156,
+      "self": 1248,
+      "total": 14664
+    },
+    {
+      "word": "OP-07",
+      "location": "emu/pce/opcodes.fs:17",
+      "calls": 147,
+      "self": 1176,
+      "total": 13818
+    },
+    {
+      "word": "FRAME-STRICT-TICK",
+      "location": "emu/pce/frame.fs:92",
+      "calls": 285,
+      "self": 1140,
+      "total": 343989
+    },
+    {
+      "word": "POLL-STATIC?",
+      "location": "emu/pce/wait.fs:174",
+      "calls": 120,
+      "self": 1080,
+      "total": 55080
+    },
+    {
+      "word": "OP-B7",
+      "location": "emu/pce/opcodes.fs:369",
+      "calls": 132,
+      "self": 1056,
+      "total": 12408
+    },
+    {
+      "word": "OP-97",
+      "location": "emu/pce/opcodes.fs:305",
+      "calls": 124,
+      "self": 992,
+      "total": 11656
+    },
+    {
+      "word": "OP-25",
+      "location": "emu/pce/opcodes.fs:77",
+      "calls": 245,
+      "self": 980,
+      "total": 28420
+    },
+    {
+      "word": "OP-F7",
+      "location": "emu/pce/opcodes.fs:497",
+      "calls": 121,
+      "self": 968,
+      "total": 11374
+    },
+    {
+      "word": "POLL-ENTRY?",
+      "location": "emu/pce/wait.fs:229",
+      "calls": 120,
+      "self": 960,
+      "total": 56760
+    },
+    {
+      "word": "WAIT-BRA-ENTRY?",
+      "location": "emu/pce/wait.fs:77",
+      "calls": 120,
+      "self": 960,
+      "total": 32880
+    },
+    {
+      "word": "OP-A7",
+      "location": "emu/pce/opcodes.fs:337",
+      "calls": 120,
+      "self": 960,
+      "total": 11280
+    },
+    {
+      "word": "OP-37",
+      "location": "emu/pce/opcodes.fs:113",
+      "calls": 120,
+      "self": 960,
+      "total": 11280
+    },
+    {
+      "word": "OP-4D",
+      "location": "emu/pce/opcodes.fs:157",
+      "calls": 240,
+      "self": 960,
+      "total": 36480
+    },
+    {
+      "word": "OP-C0",
+      "location": "emu/pce/opcodes.fs:387",
+      "calls": 315,
+      "self": 945,
+      "total": 29925
+    },
+    {
+      "word": "OP-05",
+      "location": "emu/pce/opcodes.fs:13",
+      "calls": 232,
+      "self": 928,
+      "total": 26912
+    },
+    {
+      "word": "FRAME-IO!",
+      "location": "emu/pce/frame.fs:66",
+      "calls": 146,
+      "self": 876,
+      "total": 136213
+    },
+    {
+      "word": "OP-79",
+      "location": "emu/pce/opcodes.fs:245",
+      "calls": 214,
+      "self": 856,
+      "total": 54570
+    },
+    {
+      "word": "OP-EF",
+      "location": "emu/pce/opcodes.fs:481",
+      "calls": 120,
+      "self": 840,
+      "total": 13800
+    },
+    {
+      "word": "POLL-RUN-DISPATCH",
+      "location": "emu/pce/wait.fs:231",
+      "calls": 120,
+      "self": 840,
+      "total": 2487964131
+    },
+    {
+      "word": "FRAME-BLOCK",
+      "location": "emu/pce/frame.fs:67",
+      "calls": 132,
+      "self": 792,
+      "total": 81695
+    },
+    {
+      "word": "OP-8E",
+      "location": "emu/pce/opcodes.fs:287",
+      "calls": 154,
+      "self": 770,
+      "total": 243696
+    },
+    {
+      "word": "OP-2C",
+      "location": "emu/pce/opcodes.fs:91",
+      "calls": 184,
+      "self": 736,
+      "total": 145093
+    },
+    {
+      "word": "POLL-SESSION-GUARD?",
+      "location": "emu/pce/wait.fs:179",
+      "calls": 120,
+      "self": 720,
+      "total": 55800
+    },
+    {
+      "word": "OP-5D",
+      "location": "emu/pce/opcodes.fs:189",
+      "calls": 173,
+      "self": 692,
+      "total": 27507
+    },
+    {
+      "word": "OP-83",
+      "location": "emu/pce/opcodes.fs:265",
+      "calls": 134,
+      "self": 670,
+      "total": 17018
+    },
+    {
+      "word": "OP-1E",
+      "location": "emu/pce/opcodes.fs:63",
+      "calls": 94,
+      "self": 658,
+      "total": 17860
+    },
+    {
+      "word": "OP-8C",
+      "location": "emu/pce/opcodes.fs:283",
+      "calls": 126,
+      "self": 630,
+      "total": 13104
+    },
+    {
+      "word": "OP-AC",
+      "location": "emu/pce/opcodes.fs:347",
+      "calls": 128,
+      "self": 512,
+      "total": 17792
+    },
+    {
+      "word": "OP-D1",
+      "location": "emu/pce/opcodes.fs:421",
+      "calls": 125,
+      "self": 500,
+      "total": 23750
+    },
+    {
+      "word": "OP-F1",
+      "location": "emu/pce/opcodes.fs:485",
+      "calls": 125,
+      "self": 500,
+      "total": 29625
+    },
+    {
+      "word": "OP-ED",
+      "location": "emu/pce/opcodes.fs:477",
+      "calls": 120,
+      "self": 480,
+      "total": 24720
+    },
+    {
+      "word": "DRAIN",
+      "location": "<generated-driver>:549",
+      "calls": 120,
+      "self": 480,
+      "total": 480
+    },
+    {
+      "word": "OP-EA",
+      "location": "emu/pce/opcodes.fs:471",
+      "calls": 240,
+      "self": 480,
+      "total": 720
+    },
+    {
+      "word": "BASE-PERIOD",
+      "location": "emu/pce/psg.fs:25",
+      "calls": 27,
+      "self": 405,
+      "total": 999
+    },
+    {
+      "word": "MEASURE",
+      "location": "<generated-driver>:552",
+      "calls": 0,
+      "self": 360,
+      "total": 2487964971
+    },
+    {
+      "word": "OP-6D",
+      "location": "emu/pce/opcodes.fs:221",
+      "calls": 87,
+      "self": 348,
+      "total": 21576
+    },
+    {
+      "word": "PERIOD",
+      "location": "emu/pce/psg.fs:32",
+      "calls": 27,
+      "self": 270,
+      "total": 2619
+    },
+    {
+      "word": "NOP",
+      "location": "emu/pce/cpu.fs:70",
+      "calls": 240,
+      "self": 240,
+      "total": 240
+    },
+    {
+      "word": "FRAME-UNHOOK",
+      "location": "emu/pce/frame.fs:25",
+      "calls": 16,
+      "self": 184,
+      "total": 184
+    },
+    {
+      "word": "OP-C4",
+      "location": "emu/pce/opcodes.fs:395",
+      "calls": 30,
+      "self": 120,
+      "total": 3690
+    },
+    {
+      "word": "BATCH-RUN-FRAME",
+      "location": "emu/pce/frame.fs:119",
+      "calls": 2,
+      "self": 116,
+      "total": 41730120
+    },
+    {
+      "word": "FRAME-RESTORE-HOOKS",
+      "location": "emu/pce/frame.fs:27",
+      "calls": 4,
+      "self": 112,
+      "total": 296
+    },
+    {
+      "word": "TIMER-WRITE",
+      "location": "<generated-driver>:471",
+      "calls": 5,
+      "self": 104,
+      "total": 104
+    },
+    {
+      "word": "OP-D7",
+      "location": "emu/pce/opcodes.fs:433",
+      "calls": 8,
+      "self": 64,
+      "total": 752
+    },
+    {
+      "word": "OP-7E",
+      "location": "emu/pce/opcodes.fs:255",
+      "calls": 9,
+      "self": 63,
+      "total": 1782
+    },
+    {
+      "word": "WAVE@",
+      "location": "emu/pce/psg.fs:24",
+      "calls": 5,
+      "self": 60,
+      "total": 80
+    },
+    {
+      "word": "FRAME-INSTALL-HOOKS",
+      "location": "emu/pce/frame.fs:33",
+      "calls": 2,
+      "self": 40,
+      "total": 40
+    },
+    {
+      "word": "OP-CD",
+      "location": "emu/pce/opcodes.fs:413",
+      "calls": 10,
+      "self": 40,
+      "total": 1590
+    },
+    {
+      "word": "OP-44",
+      "location": "emu/pce/opcodes.fs:139",
+      "calls": 2,
+      "self": 28,
+      "total": 270
+    },
+    {
+      "word": "FRAME-CLASSIFY",
+      "location": "emu/pce/frame.fs:168",
+      "calls": 2,
+      "self": 28,
+      "total": 28
+    },
+    {
+      "word": "OP-17",
+      "location": "emu/pce/opcodes.fs:49",
+      "calls": 2,
+      "self": 16,
+      "total": 188
+    }
+  ]
+}

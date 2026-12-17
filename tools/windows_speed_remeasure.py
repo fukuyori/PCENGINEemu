@@ -72,7 +72,7 @@ def system_times():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage', choices=('baseline', 'row', 'models'), required=True)
+    parser.add_argument('--stage', choices=('baseline', 'row', 'models', 'core-cost'), required=True)
     parser.add_argument('--sigma', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     args = parser.parse_args()
@@ -164,6 +164,9 @@ def main():
         if args.stage == 'baseline':
             for label, variants in [('audio', ['full', 'no-audio']), ('render', ['full', 'no-render', 'cpu-devices'])]:
                 run(label, ['tools/task_core_probe.py', *common, '--output', str(out/label), '--variants', *variants])
+        elif args.stage == 'core-cost':
+            run('core-cost', ['tools/core_cost_probe.py', '--sigma', sigma,
+                '--source', str(core), '--output', str(out/'probe')])
         elif args.stage == 'row':
             run('row-comparison', ['tools/compare_core.py', '--sigma', sigma,
                 '--baseline', str(core), '--candidate', str(ROOT/'build/windows-sprite-row-candidate'),
