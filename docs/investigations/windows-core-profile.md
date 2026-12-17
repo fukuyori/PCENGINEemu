@@ -1,5 +1,7 @@
 # Windows通常Forth処理の残負荷と改善候補
 
+> 現在の採否は[既存候補一覧](emulator-optimization-inventory.md)を参照。本文末尾の取得モデル評価は後に実施済みで、ST1は[Windows直列再測定](windows-speed-remeasurement.md)でも不採用。本文の「次の判断事項」を未着手の評価指示として読まない。
+
 > 後続#2914: [通常処理の削減余地の再調査](windows-core-cost-screening.md)で、frame121〜240全体のprofileと背景/sprite/合成の除外診断を追加した。今回の範囲では大幅改善の根拠を得られず、Forth本体実装には進まない。
 
 > 2026-12-17再測定完了: 他タスク並行の申告前の速度値は履歴として保持する。現在の採否は#2909配下の直列再測定による[新しい速度値と負荷レビュー](windows-speed-remeasurement.md)を根拠にする。画像・state・PCM・profile演算数の確認と、速度の採否を区別する。

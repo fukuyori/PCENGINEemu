@@ -1,5 +1,7 @@
 # 命令実行・周辺クロックの残存負荷と次の改善案
 
+> 現在の扱い: 本書は初期候補の選定履歴。FETCH局所統合は後に不採用、PSGゼロ寄与短絡は現行実装に含まれる。周辺集約も後続の別frame engineへ進んでいる。「次の改善案」を現在の未着手候補として再登録せず、[既存候補と採否の一覧](emulator-optimization-inventory.md)を参照する。
+
 2026-12-13。統合改善後の `build/perf-after/report.json` と生profile、現在の `cpu.fs` / `bus.fs` / `system.fs` / `psg.fs` を照合した調査。今回は実装や追加の性能測定を行っていない。各ファイルのSHA-256は同reportの固定ソースと一致した。既存の改善と基準は[コア性能](core-performance.md)、window / PCM経路は[再生計測](playback-timing.md)を参照。
 
 通常デモの600frame再生は約19.27fpsで、約9.99秒分の生成に31.14秒かかる。約60fpsへは速度約3.1倍、同じ仕事のwall time約68%削減が必要になる。以下の小改善だけでこの差を解消できる根拠はない。

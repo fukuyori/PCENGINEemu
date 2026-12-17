@@ -1,5 +1,7 @@
 # 残る通常Forth演算の削減契約（#2300）
 
+> 現在の扱い: 本文は1874131基準の初回比較とsolid採用までの履歴。その後a4d376aでregister行処理等と組み合わせたPSG共有計算が採用されたため、「cacheなしgain共有は本体未反映」という初回結論だけで現行コードを判断しない。[後続の採用記録](steady-71c73d6.md)と[現行候補一覧](emulator-optimization-inventory.md)を参照。
+
 2026-12-14。基準は1874131。追加候補は#2299配下へ実装前に登録した。#2297のCPU専有計測中は設計・試験準備だけを行い、CPUを使う試験・microbenchmarkは同時実行しない。元coreを変更せず、隔離copyへ1候補ずつ適用して比較する。対象は通常Sigma/Forthであり、外部Sigma本体や既定binaryを変更しない。
 
 根拠は#2280の固定source profileと#2296の適用範囲である。PongはNZ10,426/FLAG!23,817/IRQ-VECTOR31,009 calls、DRAW-BG約139万SELF/1frame、sixはGAIN9,294 callsだった。profileはinlineを止めたVM演算数で、今回の採用後coreのwall時間内訳とは呼ばない。PongのCPU命令列は既存の終端・全capture一致を維持しており、命令の省略・乱数待ちskipを新候補へ混ぜない。

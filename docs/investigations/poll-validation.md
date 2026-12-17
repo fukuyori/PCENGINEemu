@@ -1,5 +1,7 @@
 # VDC status poll合成の独立比較（#2166）
 
+> 現在の扱い: 本文の既定OFF・初回不採用は当時の記録。後に一時busy後のretry方式と位置判定整理が採用され、現行はPOLL-ENGINE=0/POLL-RETRY=1である。[retryの採用](forth-optimization.md)、[位置判定整理](steady-71c73d6.md)、[現行候補一覧](emulator-optimization-inventory.md)を参照。
+
 2026-12-14。#2165の固定実装と旧scalarを比較し、165比較・773snapshotで一致した。比較対象は106個のscalar、ハーネスが保存するRAM/テストROM/VRAM/SATB/描画・キャッシュ等の全配列、callback状態、出力PCM全6,519,928 bytesである。性能や聴感の評価ではない。
 
 ## 固定した対象と再現

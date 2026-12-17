@@ -1,5 +1,7 @@
 # 周辺イベント集約の期限と観測境界
 
+> 現在の扱い: 本文の共通scalarへ判定を加えた試作は退行により不採用。その後、scalarとBATCHを分ける[別frame engine](dual-frame-loop.md)が採用され、再probeも追加済み。同じ初期試作を新案として繰り返さず、[現行候補一覧](emulator-optimization-inventory.md)と区別して読む。
+
 2026-12-13、基準 `78596fdadd987a754a8a0b27bafac20de81b5426`。**通常経路への採用は保留。標準SYSTEMは基準のscalar実装を維持する。** 以下は[保存した試作patch](../experiments/event-batching.patch)の設計であり、標準実装への導入済み機能を説明するものではない。
 
 試作は現在の命令境界モデルを保持するための設計で、実機精度を追加しない。[残存負荷](core-next.md)から、RUN-FRAME内部の安全な命令末尾だけを集約した。公開DEVICE-TICK / MACHINE-STEP、zero tick、I/O、block転送はscalarを維持する。
